@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 07: Set Operations</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar operasi himpunan di PostgreSQL: UNION, UNION ALL, INTERSECT, dan EXCEPT. Pengguna memilih kolom tiap query, menyalakan ALL, mematikan baris data, melihat hasil bertanda asal baris, diagram Venn, pesan error, dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5em}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+th.key{color:var(--ink);box-shadow:inset 0 -2px 0 currentColor}
+td.sel{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+tr.x td{background:var(--l-bg)}
+tr.y td{background:var(--r-bg)}
+tr.both td{background:var(--m-bg)}
+.msg{border-radius:8px;padding:10px 12px;font:.84rem/1.55 var(--fm);background:var(--warn-bg);color:var(--warn)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 07 dari 20 · PostgreSQL</p><h1>Set Operations</h1>
+<p class="intro">Pelajari UNION, INTERSECT, dan EXCEPT. Pilih kolom tiap query, nyalakan ALL, matikan baris data, dan lihat hasil gabungan beserta asal tiap barisnya.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="06-Lab_Grouping_Rows.html">← Lab 06: Grouping Rows</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="08-Lab_PostgreSQL_Data_Types.html">Lab 08: PostgreSQL Data Types →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const CN=['produk','kategori','harga'],TYPE={produk:'text',kategori:'text',harga:'integer'};
+const mk=a=>a.map(r=>({produk:r[0],kategori:r[1],harga:r[2],on:true}));
+const fresh=()=>({a:mk([['Kopi Gayo','Minuman',45000],['Teh Tarik','Minuman',18000],['Roti Bakar','Makanan',25000],['Roti Bakar','Makanan',25000],['Es Jeruk','Minuman',15000],['Es Jeruk','Minuman',15000],['Pisang Goreng','Camilan',12000],['Air Mineral',null,5000]]),
+b:mk([['Teh Tarik','Minuman',18000],['Es Jeruk','Minuman',15000],['Es Jeruk','Minuman',15000],['Mie Ayam','Makanan',28000],['Keripik','Camilan',18000],['Roti Bakar','Makanan',25000],['Air Mineral',null,5000]])});
+let D=fresh(),tab='union',QA={},cols={a:['produk','kategori'],b:['produk','kategori']},ALL={union:false,intersect:false,except:false},swap=false;
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const KW=/(--[^\n]*)|\b(SELECT|FROM|UNION|INTERSECT|EXCEPT|ALL|WHERE|IS|NULL|ORDER|BY|NOT|EXISTS|JOIN|ON|INNER)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,k)=>c?`<span class="n">${c}</span>`:`<span class="k">${k}</span>`);
+const OP=()=>tab.toUpperCase();
+const key=r=>JSON.stringify(r);
+const cnt=arr=>{const m=new Map();arr.forEach(r=>m.set(key(r),(m.get(key(r))||0)+1));return m};
+const rowsOf=s=>D[s].filter(r=>r.on).map(r=>cols[s].map(c=>r[c]));
+/* ---------- mesin ---------- */
+function run(){const a=cols.a,b=cols.b,sw=swap&&tab==='except',all=ALL[tab];
+if(!a.length||!b.length)return{err:'Pilih minimal satu kolom pada tiap query.'};
+if(a.length!==b.length)return{err:`ERROR:  each ${OP()} query must have the same number of columns`};
+for(let i=0;i<a.length;i++)if(TYPE[a[i]]!==TYPE[b[i]])return{err:`ERROR:  ${OP()} types ${TYPE[a[i]]} and ${TYPE[b[i]]} cannot be matched`};
+let X=rowsOf('a'),Y=rowsOf('b'),fc=a,fx='A',fy='B';
+if(sw){[X,Y]=[Y,X];fc=b;fx='B';fy='A'}
+const cx=cnt(X),cy=cnt(Y),seen=new Set(),out=[];
+if(tab==='union'){[...X,...Y].forEach(r=>{const k=key(r);if(all)out.push(r);else if(!seen.has(k)){seen.add(k);out.push(r)}})}
+if(tab==='intersect')X.forEach(r=>{const k=key(r);if(!cy.has(k)||seen.has(k))return;seen.add(k);const n=all?Math.min(cx.get(k),cy.get(k)):1;for(let i=0;i<n;i++)out.push(r)});
+if(tab==='except')X.forEach(r=>{const k=key(r);if(seen.has(k))return;seen.add(k);const n=all?Math.max(cx.get(k)-(cy.get(k)||0),0):(cy.has(k)?0:1);for(let i=0;i<n;i++)out.push(r)});
+const lab=r=>{const k=key(r),ix=cx.has(k),iy=cy.has(k);return ix&&iy?'both':ix?'x':'y'};
+return{fc,fx,fy,nx:X.length,ny:Y.length,rows:out.map(r=>({r,t:lab(r)}))}}
+function sqlText(){const a=cols.a.join(', ')||'?',b=cols.b.join(', ')||'?',sw=swap&&tab==='except';
+return`SELECT ${sw?b:a}\nFROM ${sw?'toko_b':'toko_a'}\n${OP()}${ALL[tab]?' ALL':''}\nSELECT ${sw?a:b}\nFROM ${sw?'toko_a':'toko_b'};`}
+/* ---------- Venn ---------- */
+function venn(){const f='fill="var(--m)" fill-opacity=".5"',sw=swap&&tab==='except';
+const lens=`<circle cx="125" cy="50" r="38" clip-path="url(#cl)" ${f}/>`;
+let body='';
+if(tab==='union')body=`<circle cx="75" cy="50" r="38" ${f}/><circle cx="125" cy="50" r="38" ${f}/>`;
+if(tab==='intersect')body=lens;
+if(tab==='except')body=sw?`<circle cx="125" cy="50" r="38" ${f}/><circle cx="75" cy="50" r="38" clip-path="url(#cr)" fill="var(--surface)"/>`:`<circle cx="75" cy="50" r="38" ${f}/><circle cx="125" cy="50" r="38" clip-path="url(#cl)" fill="var(--surface)"/>`;
+return`<svg viewBox="0 0 200 100" role="img" aria-label="Diagram Venn ${tab}"><defs><clipPath id="cl"><circle cx="75" cy="50" r="38"/></clipPath><clipPath id="cr"><circle cx="125" cy="50" r="38"/></clipPath></defs>${body}
+<circle cx="75" cy="50" r="38" fill="none" stroke="var(--l)" stroke-width="2"/><circle cx="125" cy="50" r="38" fill="none" stroke="var(--r)" stroke-width="2"/>
+<text x="52" y="54" text-anchor="middle" font-size="12" fill="var(--ink)">A</text><text x="148" y="54" text-anchor="middle" font-size="12" fill="var(--ink)">B</text></svg>`}
+/* ---------- konten ---------- */
+const INFO={
+union:{t:'UNION: menggabungkan hasil',lead:'UNION menumpuk hasil dua query menjadi satu hasil. Berbeda dengan JOIN yang menambah kolom ke samping, operasi himpunan menambah baris ke bawah. UNION menghapus baris kembar, sedangkan UNION ALL mempertahankannya.',awas:['Jumlah kolom harus sama dan tipe datanya harus cocok posisi demi posisi. Coba tombol contoh error di lab.','Nama kolom hasil diambil dari query pertama.','UNION ALL lebih cepat karena tidak mencari duplikat. Pakai UNION hanya jika memang perlu menghapus duplikat.','Saat menghapus duplikat, dua NULL dianggap sama.'],coba:'Coba: bandingkan hasil UNION dan UNION ALL. Perhatikan jumlah baris dan baris Air Mineral dengan kategori NULL.',extra:['Urutan hasil tidak dijamin','SELECT produk, kategori\nFROM toko_a\nUNION\nSELECT produk, kategori\nFROM toko_b\nORDER BY produk;']},
+intersect:{t:'INTERSECT: irisan hasil',lead:'INTERSECT mengembalikan baris yang muncul di hasil kedua query. Secara default duplikat dihapus. Dengan ALL, baris kembar dipertahankan sebanyak yang paling sedikit di antara kedua sisi.',awas:['Syarat kolom sama seperti UNION: jumlah sama dan tipe cocok.','Dua NULL dianggap sama pada INTERSECT. Ini berbeda dari JOIN dengan =, yang tidak pernah mencocokkan NULL.','INTERSECT ALL: Es Jeruk muncul 2 kali di A dan 2 kali di B, jadi tampil 2 kali. Roti Bakar 2 kali di A dan 1 kali di B, jadi tampil 1 kali.'],coba:'Coba: nyalakan ALL dan lihat baris Es Jeruk bertambah.',extra:['Hasil serupa dengan INNER JOIN','SELECT DISTINCT a.produk, a.kategori\nFROM toko_a AS a\nINNER JOIN toko_b AS b\n  ON a.produk = b.produk AND a.kategori IS NOT DISTINCT FROM b.kategori;']},
+except:{t:'EXCEPT: selisih hasil',lead:'EXCEPT mengembalikan baris dari query pertama yang tidak ada di query kedua. Urutan query menentukan hasil: A EXCEPT B berbeda dengan B EXCEPT A.',awas:['Gunakan tombol Tukar urutan untuk melihat B EXCEPT A.','EXCEPT ALL mengurangi jumlah kemunculan: Roti Bakar 2 di A dikurangi 1 di B menyisakan 1.','Tanpa ALL, duplikat dihapus dan baris yang ada di kedua sisi dibuang seluruhnya.'],coba:'Coba: bandingkan A EXCEPT B dengan B EXCEPT A, lalu nyalakan ALL.',extra:['Hasil serupa dengan NOT EXISTS','SELECT DISTINCT a.produk, a.kategori\nFROM toko_a AS a\nWHERE NOT EXISTS (\n  SELECT 1 FROM toko_b AS b\n  WHERE a.produk = b.produk\n    AND a.kategori IS NOT DISTINCT FROM b.kategori\n);']}};
+const LINK={union:'postgresql-union',intersect:'postgresql-intersect',except:'postgresql-except'};
+const QZ={union:[['Apa beda UNION dan UNION ALL?',['UNION menghapus duplikat, UNION ALL mempertahankannya','UNION ALL menghapus duplikat','Tidak ada bedanya'],0,'UNION ALL hanya menumpuk hasil, sehingga lebih cepat.'],['Apa syarat kolom pada UNION?',['Nama kolom harus sama','Jumlah kolom sama dan tipe data cocok','Tidak ada syarat'],1,'Pencocokan dilakukan berdasarkan posisi, bukan nama.']],
+intersect:[['INTERSECT mengembalikan?',['Baris yang ada di kedua hasil','Semua baris kedua hasil','Baris yang hanya ada di hasil pertama'],0,'INTERSECT adalah irisan dua hasil.'],['Bagaimana INTERSECT memperlakukan dua nilai NULL?',['Dianggap sama','Dianggap berbeda','Menyebabkan error'],0,'Operasi himpunan menganggap NULL sama saat membandingkan baris.']],
+except:[['A EXCEPT B sama dengan B EXCEPT A?',['Ya','Tidak, urutan menentukan hasil'],1,'Hasilnya adalah baris di A yang tidak ada di B, dan sebaliknya.'],['EXCEPT mengembalikan?',['Baris di hasil pertama yang tidak ada di hasil kedua','Baris di kedua hasil','Semua baris dari kedua hasil'],0,'Itulah selisih himpunan.']]};
+/* ---------- tampilan ---------- */
+function src(s,title,cls){const sel=cols[s];return`<div class="tbl"><div class="tt"><span class="dot ${cls}"></span>${title}</div><div class="scroll"><table><thead><tr><th></th>${CN.map(c=>`<th class="${sel.includes(c)?'key':''}">${c}</th>`).join('')}</tr></thead><tbody>${D[s].map((r,i)=>`<tr class="${r.on?'':'off'}"><td class="cb"><input type="checkbox" data-on="${s}" data-i="${i}"${r.on?' checked':''} aria-label="Sertakan baris ${i+1} tabel ${s}"></td>${CN.map(c=>`<td class="${sel.includes(c)?'sel':''}">${nv(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+const colSel=(s,t)=>`<div class="row"><b>query ${s.toUpperCase()}</b>${CN.map(c=>`<label class="chk"><input type="checkbox" data-col="${s}" data-c="${c}"${cols[s].includes(c)?' checked':''}> ${c}</label>`).join('')}<span class="why">FROM ${t}</span></div>`;
+function quiz(){return QZ[tab].map((x,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(x[0])}</p>${x[1].map((o,j)=>`<button class="opt${a!=null?(j===x[2]?' right':j===a?' wwrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===x[2]?'Benar. ':'Belum tepat. '}${h(x[3])}</p>`:''}</div>`}).join('').replace(/wwrong/g,'wrong')}
+function page(){const i=INFO[tab],r=run(),sw=swap&&tab==='except';
+const T={x:`${r.fx} saja`,y:`${r.fy} saja`,both:'ada di keduanya'};
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<div class="venn">${venn()}<p>Biru: query A (toko_a). Oranye: query B (toko_b). Area hijau: baris yang masuk ke hasil.</p></div><p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${LINK[tab]}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card"><h2>Lab <span class="ctx">toko_a dan toko_b</span></h2>${colSel('a','toko_a')}${colSel('b','toko_b')}
+<div class="row"><label class="chk"><input type="checkbox" id="all"${ALL[tab]?' checked':''}> ALL</label>${tab==='except'?`<label class="chk"><input type="checkbox" id="swap"${swap?' checked':''}> Tukar urutan (B EXCEPT A)</label>`:''}<button class="btn" data-pre="0" type="button">Reset kolom</button><button class="btn" data-pre="1" type="button">Contoh error: jumlah kolom</button><button class="btn" data-pre="2" type="button">Contoh error: tipe data</button></div>
+<pre>${hl(sqlText())}</pre>${r.err?`<div class="msg">${h(r.err)}</div>`:''}
+<div class="tables">${src('a','toko_a (query A)','l')}${src('b','toko_b (query B)','r')}</div>
+${r.err?'':`<div class="tt"><span class="dot m"></span>Hasil</div><div class="sum">Query pertama menghasilkan <b>${r.nx}</b> baris, query kedua <b>${r.ny}</b> baris. Hasil ${OP()}${ALL[tab]?' ALL':''}: <b>${r.rows.length}</b> baris. Urutan baris hasil tidak dijamin.</div>
+<div class="scroll"><table><thead><tr>${r.fc.map(c=>`<th>${c}</th>`).join('')}<th>asal</th></tr></thead><tbody>${r.rows.length?r.rows.map(x=>`<tr class="${x.t}">${x.r.map(v=>`<td>${nv(v)}</td>`).join('')}<td class="st">${T[x.t]}</td></tr>`).join(''):`<tr><td colspan="${r.fc.length+1}"><span class="null">tidak ada baris</span></td></tr>`}</tbody></table></div>
+<div class="legend"><span><i style="background:var(--l)"></i>hanya ${r.fx}</span><span><i style="background:var(--r)"></i>hanya ${r.fy}</span><span><i style="background:var(--m)"></i>ada di keduanya</span></div>`}
+<h3>${i.extra[0]}</h3><pre>${hl(i.extra[1])}</pre></section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+const TABS=[['union','UNION'],['intersect','INTERSECT'],['except','EXCEPT']];
+function tabs(){$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('')}
+function go(t){tab=t;tabs();page()}
+const PRE=[{a:['produk','kategori'],b:['produk','kategori']},{a:['produk','kategori'],b:['produk']},{a:['produk'],b:['harga']}];
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.t)return go(d.t);
+if(d.q!==undefined){QA[tab+d.q]=+d.o;return $('quiz').innerHTML=quiz()}
+if(d.pre!==undefined){cols={a:[...PRE[+d.pre].a],b:[...PRE[+d.pre].b]};return page()}
+if(b.id==='reset'){D=fresh();cols={a:[...PRE[0].a],b:[...PRE[0].b]};ALL={union:false,intersect:false,except:false};swap=false;return page()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.on){D[d.on][+d.i].on=t.checked;return page()}
+if(d.col){const a=cols[d.col],i=a.indexOf(d.c);if(t.checked&&i<0){a.push(d.c);a.sort((x,y)=>CN.indexOf(x)-CN.indexOf(y))}if(!t.checked&&i>=0)a.splice(i,1);return page()}
+if(t.id==='all'){ALL[tab]=t.checked;return page()}
+if(t.id==='swap'){swap=t.checked;return page()}});
+const EXTRA={"union": {"tag": "Menumpuk hasil dua query", "syn": "SELECT kolom FROM tabel_a\nUNION [ALL]\nSELECT kolom FROM tabel_b;"}, "intersect": {"tag": "Baris yang ada di kedua hasil", "syn": "SELECT kolom FROM tabel_a\nINTERSECT [ALL]\nSELECT kolom FROM tabel_b;"}, "except": {"tag": "Baris di hasil pertama saja", "syn": "SELECT kolom FROM tabel_a\nEXCEPT [ALL]\nSELECT kolom FROM tabel_b;"}};
+Object.keys(EXTRA).forEach(k=>Object.assign(INFO[k],EXTRA[k]));
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'union');
+
+</script></body></html>

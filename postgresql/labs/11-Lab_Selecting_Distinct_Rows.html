@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 11: Selecting Distinct Rows</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar PostgreSQL SELECT DISTINCT dan DISTINCT ON pada tabel inventories. Pilih kolom dan urutan, lihat baris mana yang dipertahankan atau dibuang sebagai duplikat beserta query SQL-nya, bandingkan dengan SELECT biasa, kerjakan tantangan dengan pengecekan otomatis, dan jawab kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.play{display:flex;flex-direction:column;gap:14px}
+.btn.p[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.count{font:600 2rem/1 var(--fd);color:var(--l)}
+.cnt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+tr.keep td:first-child{box-shadow:inset 4px 0 var(--ok)}
+tr.keep td{font-weight:500}
+tr.drop td{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+tr.drop td:first-child{box-shadow:inset 4px 0 var(--no)}
+.ch{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px}
+.ch .btn{flex:none}
+.ch>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.msg.good{background:var(--ok-bg);color:var(--ok)}
+.msg.bad{font-family:var(--fb);font-size:.88rem}
+.pat{display:flex;flex-direction:column;gap:8px}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 11 dari 20 · PostgreSQL</p><h1>Selecting Distinct Rows</h1>
+<p class="intro">Ubah kolom dan urutan, lalu lihat baris mana yang PostgreSQL pertahankan dan mana yang dibuang sebagai duplikat. Data yang dipakai adalah tabel inventories berisi stok HP per gudang.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="10-Lab_Common_Table_Expression_CTE.html">← Lab 10: Common Table Expression (CTE)</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="12-Lab_Database_Views.html">Lab 12: Database Views →</a></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|DISTINCT ON|DISTINCT|FROM|ORDER BY|GROUP BY|ASC|DESC|COUNT|AS|ON|WHERE|NULL)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const D=[[1,'iPhone 16','Apple','San Jose',50],[2,'iPhone 16','Apple','San Francisco',30],[3,'iPhone 16 Pro','Apple','San Jose',40],[4,'iPhone 16 Pro','Apple','San Francisco',20],[5,'iPhone 16 Pro Max','Apple','San Francisco',25],[6,'Galaxy S22','Samsung','San Jose',50],[7,'Galaxy S22','Samsung','San Francisco',30],[8,'Galaxy S22 Ultra','Samsung','San Francisco',20],[9,'Galaxy Z Fold 4','Samsung','San Jose',55],[10,'Galaxy Z Fold 4','Samsung','San Francisco',35]].map(r=>({id:r[0],product_name:r[1],brand:r[2],warehouse:r[3],quantity:r[4]}));
+const COLS=['id','product_name','brand','warehouse','quantity'];
+const S0=()=>({mode:'distinct',cols:['product_name'],key:'product_name',ord:'quantity',dir:'DESC'});
+let S=S0(),CR={},QA={},tab='distinct';
+const TABS=[['distinct','SELECT DISTINCT'],['on','DISTINCT ON']];
+const K=(x,c)=>c.map(k=>x[k]).join('\u0001');
+const cmp=(a,b,c,d)=>{const v=a[c]<b[c]?-1:a[c]>b[c]?1:0;return d==='DESC'?-v:v};
+const M=()=>tab==='on'?'on':S.mode;
+function compute(){const m=M();
+if(m==='all'){const rows=[...D].sort((a,b)=>cmp(a,b,S.cols[0],'ASC')||a.id-b.id);return{src:rows.map(r=>({r,st:'keep'})),out:rows,cols:S.cols}}
+if(m==='distinct'){const seen=new Set();const src=D.map(r=>{const k=K(r,S.cols);const st=seen.has(k)?'drop':'keep';seen.add(k);return{r,st}});
+const out=src.filter(x=>x.st==='keep').map(x=>x.r).sort((a,b)=>{for(const c of S.cols){const v=cmp(a,b,c,'ASC');if(v)return v}return 0});return{src,out,cols:S.cols}}
+const rows=[...D].sort((a,b)=>cmp(a,b,S.key,'ASC')||cmp(a,b,S.ord,S.dir)||a.id-b.id);let last=null;
+const src=rows.map(r=>{const st=r[S.key]===last?'drop':'keep';last=r[S.key];return{r,st}});return{src,out:src.filter(x=>x.st==='keep').map(x=>x.r),cols:COLS}}
+function sqlText(){const m=M();
+if(m==='all')return`SELECT ${S.cols.join(', ')}\nFROM inventories\nORDER BY ${S.cols[0]};`;
+if(m==='distinct')return`SELECT DISTINCT ${S.cols.join(', ')}\nFROM inventories\nORDER BY ${S.cols.join(', ')};`;
+return`SELECT DISTINCT ON (${S.key}) *\nFROM inventories\nORDER BY ${S.key}, ${S.ord} ${S.dir};`}
+const NOTES={all:'Tanpa DISTINCT, setiap baris ikut tampil, jadi nilai yang sama muncul berulang. Pilih kolom, lalu pindah ke mode SELECT DISTINCT untuk membandingkan.',
+distinct:'DISTINCT membandingkan kombinasi semua kolom yang dipilih. Satu kolom menghasilkan nilai unik, dua kolom atau lebih menghasilkan pasangan unik. Hasilnya sama dengan GROUP BY pada kolom yang sama tanpa fungsi agregat.',
+on:'DISTINCT ON membagi baris menjadi grup berdasarkan kolom di dalam tanda kurung, lalu hanya mengambil baris pertama tiap grup. Yang disebut pertama ditentukan oleh ORDER BY, dan ORDER BY harus diawali ekspresi yang sama dengan DISTINCT ON.'};
+const INFO={
+distinct:{t:'SELECT DISTINCT',tag:'Menghapus baris duplikat dari hasil',lead:'SELECT DISTINCT hanya menyisakan satu baris untuk setiap kombinasi unik dari kolom yang dipilih. Baris yang nilainya sama persis pada semua kolom itu dianggap duplikat.',
+syn:'SELECT DISTINCT kolom_1 [, kolom_2, ...]\nFROM nama_tabel\n[ORDER BY ...];',
+awas:['DISTINCT berlaku untuk seluruh kombinasi kolom di daftar SELECT, bukan hanya kolom pertama.','Menambah kolom bisa membuat jumlah baris hasil bertambah, karena kombinasinya makin beragam.','NULL dianggap sama dengan NULL, jadi banyak baris NULL digabung menjadi satu.','Dengan DISTINCT, kolom di ORDER BY harus ada di daftar SELECT.'],coba:'Coba: pilih hanya brand, lalu centang warehouse dan lihat jumlah barisnya bertambah. Bandingkan dengan mode SELECT biasa.',link:'postgresql-select-distinct',
+extra:[['Menghitung nilai unik','SELECT COUNT(DISTINCT brand) AS jumlah_brand\nFROM inventories;'],['Setara dengan GROUP BY','SELECT brand, warehouse\nFROM inventories\nGROUP BY brand, warehouse;'],['Nilai unik dengan filter','SELECT DISTINCT product_name\nFROM inventories\nWHERE quantity > 30\nORDER BY product_name;']],note:'Pada data lab ini, COUNT(DISTINCT brand) bernilai 2 dan pasangan brand dengan warehouse ada 4. COUNT(DISTINCT ...) mengabaikan NULL, sedangkan SELECT DISTINCT mempertahankan satu baris NULL.'},
+on:{t:'DISTINCT ON',tag:'Satu baris pertama untuk setiap grup',lead:'DISTINCT ON (kolom) mengambil baris pertama dari setiap grup nilai kolom tersebut. Ini fitur khusus PostgreSQL yang berguna untuk mengambil baris terbaru atau terbesar per grup.',
+syn:'SELECT DISTINCT ON (ekspresi_1 [, ...]) kolom_1, kolom_2\nFROM nama_tabel\nORDER BY ekspresi_1 [, ...], kolom_urut [ASC | DESC];',
+awas:['ORDER BY harus diawali ekspresi yang sama dengan DISTINCT ON, kalau tidak PostgreSQL menampilkan error.','Baris yang dianggap pertama ditentukan oleh urutan setelah kolom grup. Tanpa urutan itu, baris yang terpilih tidak bisa diprediksi.','Hasil mengikuti urutan ORDER BY. Untuk mengurutkan ulang menurut kolom lain, bungkus dalam subquery.','DISTINCT ON tidak ada di standar SQL, jadi query ini tidak berjalan di semua database.'],coba:'Coba: pilih DISTINCT ON product_name, ubah urutan quantity dari DESC ke ASC, lalu lihat baris yang dipertahankan berganti.',link:'postgresql-select-distinct-on',
+extra:[['Baris terbaru per grup','SELECT DISTINCT ON (product_name) *\nFROM inventories\nORDER BY product_name, id DESC;'],['Mengurutkan ulang hasil','SELECT *\nFROM (\n  SELECT DISTINCT ON (product_name) *\n  FROM inventories\n  ORDER BY product_name, quantity DESC\n) AS t\nORDER BY quantity DESC;'],['Beberapa kolom grup','SELECT DISTINCT ON (brand, warehouse) *\nFROM inventories\nORDER BY brand, warehouse, quantity DESC;']],note:'Karena id naik seiring baris dimasukkan, id DESC menjadi cara umum mengambil baris terbaru per grup. Pada kolom tanggal, polanya sama dengan ORDER BY kolom_grup, tanggal DESC.'}};
+const QZ={distinct:[['SELECT DISTINCT brand, warehouse FROM inventories. Apa yang dibandingkan untuk mencari duplikat?',['Hanya kolom brand','Pasangan nilai brand dan warehouse','Seluruh kolom tabel'],1,'DISTINCT membandingkan kombinasi semua kolom yang ada di daftar SELECT.'],['Tabel punya tiga baris dengan nilai NULL pada kolom yang sama. Hasil SELECT DISTINCT pada kolom itu?',['Satu baris NULL','Tiga baris NULL','Error'],0,'Untuk DISTINCT, NULL dianggap sama dengan NULL, sehingga digabung menjadi satu baris.'],['Query mana yang hasilnya setara dengan SELECT DISTINCT brand FROM inventories?',['SELECT brand FROM inventories GROUP BY brand','SELECT brand FROM inventories ORDER BY brand','SELECT COUNT(brand) FROM inventories'],0,'GROUP BY tanpa agregat mengelompokkan baris menjadi nilai unik, sama dengan DISTINCT.']],
+on:[['Pada DISTINCT ON (product_name), baris mana yang dipertahankan dari tiap grup?',['Baris pertama menurut ORDER BY','Baris dengan id terkecil, selalu','Semua baris'],0,'Yang dipertahankan adalah baris pertama setelah diurutkan oleh ORDER BY.'],['Mengapa ORDER BY product_name, quantity DESC dipasangkan dengan DISTINCT ON (product_name)?',['Agar baris dengan quantity terbesar jadi yang pertama di tiap grup','Supaya query lebih cepat','Karena DISTINCT ON butuh dua kolom'],0,'Kolom pertama mengelompokkan, kolom berikutnya menentukan baris yang terpilih.'],['SELECT DISTINCT ON (brand) * FROM inventories ORDER BY quantity. Apa yang terjadi?',['Error, karena ORDER BY tidak diawali brand','Berhasil dan mengambil stok terbesar','Berhasil dan mengambil id terkecil'],0,'Ekspresi DISTINCT ON harus cocok dengan ekspresi paling kiri di ORDER BY.']]};
+const CH=[
+{tab:'distinct',q:'Tampilkan daftar brand tanpa duplikat.',t:()=>M()==='distinct'&&S.cols.join()==='brand',h:'Gunakan mode SELECT DISTINCT dengan satu kolom saja: brand.'},
+{tab:'distinct',q:'Brand apa saja yang ada di gudang mana? Setiap pasangan cukup muncul sekali.',t:()=>M()==='distinct'&&S.cols.join()==='brand,warehouse',h:'Mode SELECT DISTINCT dengan dua kolom: brand dan warehouse. Hasilnya 4 baris.'},
+{tab:'on',q:'Untuk setiap produk, tampilkan satu gudang dengan stok terbanyak.',t:()=>S.key==='product_name'&&S.ord==='quantity'&&S.dir==='DESC',h:'DISTINCT ON (product_name), urutkan quantity DESC agar baris stok terbesar jadi yang pertama.'},
+{tab:'on',q:'Untuk setiap gudang, tampilkan satu produk dengan stok paling sedikit.',t:()=>S.key==='warehouse'&&S.ord==='quantity'&&S.dir==='ASC',h:'DISTINCT ON (warehouse) dengan quantity ASC.'}];
+function chHtml(){return CH.map((c,i)=>({c,i})).filter(x=>x.c.tab===tab).map(({c,i},n)=>{const r=CR[i];return`<div class="ch"><button class="btn" data-a="cek" data-i="${i}" type="button">Cek</button><div><div>${n+1}. ${c.q}</div>${r==null?'':r?'<div class="msg good">Benar. Lihat hasilnya di tabel pada kartu Lab.</div>':`<div class="msg bad"><b>Belum tepat.</b> ${c.h}</div>`}</div></div>`}).join('')}
+function labHtml(){const m=M(),R=compute(),on=m==='on',opt=(arr,v)=>arr.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+const ctl=on?`<div class="row"><label>DISTINCT ON <select data-a="k" aria-label="kolom DISTINCT ON">${opt(['product_name','brand','warehouse'],S.key)}</select></label><label>urutkan <select data-a="o" aria-label="kolom urutan">${opt(['quantity','warehouse','id'],S.ord)}</select></label><select data-a="d" aria-label="arah urutan">${opt(['DESC','ASC'],S.dir)}</select></div>`
+:`<div class="row"><button class="btn" data-a="mode" data-m="all" aria-pressed="${m==='all'}" type="button">SELECT biasa</button><button class="btn" data-a="mode" data-m="distinct" aria-pressed="${m==='distinct'}" type="button">SELECT DISTINCT</button></div><div class="row"><span class="why">Kolom:</span>${COLS.filter(x=>x!=='id').map(x=>`<label class="chk"><input type="checkbox" data-a="col" value="${x}"${S.cols.includes(x)?' checked':''}> ${x}</label>`).join('')}</div>`;
+const show=on?COLS:['id',...R.cols];
+return`<div class="play">${ctl}<pre>${hl(sqlText())}</pre><p class="msg">${NOTES[m]}</p>
+<div class="tables"><div class="tbl"><div class="tt"><span class="dot l"></span>${on?'inventories, diurutkan per grup':'inventories'}</div><div class="scroll"><table><thead><tr>${show.map(c=>`<th class="${on&&c===S.key?'key':''}">${c}</th>`).join('')}</tr></thead><tbody>${R.src.map(x=>`<tr class="${x.st}">${show.map(c=>`<td class="${on&&c===S.key?'key':''}">${x.r[c]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+<div class="tbl"><div class="tt"><span class="dot m"></span>hasil query</div><div class="cnt"><span class="count">${R.out.length}</span><span class="why">baris hasil dari ${D.length} baris sumber${m==='all'?'':` (${D.length-R.out.length} dibuang)`}</span></div><div class="scroll"><table><thead><tr>${R.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${R.out.map(r=>`<tr>${R.cols.map(c=>`<td>${r[c]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>
+<div class="legend"><span><i style="background:var(--ok)"></i>dipertahankan</span><span><i style="background:var(--no)"></i>dibuang sebagai duplikat</span></div></div>`}
+function quiz(){return QZ[tab].map((q,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${q[0]}</p>${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-a="ans" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${o}</button>`).join('')}${a!=null?`<p class="why"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`:''}</div>`}).join('')}
+function page(){const i=INFO[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2><p class="tag">${i.tag}</p><p class="lead">${i.lead}</p><pre>${hl(i.syn)}</pre><p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card"><h2>Lab</h2><div id="lab">${labHtml()}</div></section>
+<section class="card"><h2>Tantangan</h2><p class="why">Atur kontrol pada kartu Lab sampai query-nya menjawab pertanyaan, lalu tekan Cek.</p><div id="chs">${chHtml()}</div></section>
+<section class="card"><h2>Pola lain yang sering dipakai</h2>${i.extra.map(e=>`<div class="pat"><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}<p class="why">${i.note}</p></section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+function tabs(){$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-a="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('')}
+function go(t,noHash){tab=t;tabs();page();if(!noHash)try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}}
+const redo=()=>{CR={};$('lab').innerHTML=labHtml();$('chs').innerHTML=chHtml()};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const d=b.dataset;
+if(d.a==='tab')return go(d.t);
+if(d.a==='mode'){S.mode=d.m;return redo()}
+if(d.a==='cek'){CR[+d.i]=CH[+d.i].t();return $('chs').innerHTML=chHtml()}
+if(d.a==='ans'){QA[tab+d.q]=+d.o;return $('quiz').innerHTML=quiz()}});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset&&el.dataset.a;if(!a)return;
+const keep=()=>{const f=document.querySelector(`#lab [data-a="${a}"]${a==='col'?`[value="${el.value}"]`:''}`);return f};
+if(a==='k')S.key=el.value;else if(a==='o')S.ord=el.value;else if(a==='d')S.dir=el.value;
+else if(a==='col'){const v=[...document.querySelectorAll('#lab [data-a="col"]:checked')].map(x=>x.value);if(!v.length){el.checked=true;return}S.cols=COLS.filter(x=>v.includes(x))}else return;
+redo();const f=keep();if(f)f.focus()});
+$('reset').onclick=()=>{S=S0();CR={};QA={};page()};
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab)go(t,true)});
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'distinct',true);
+</script></body></html>

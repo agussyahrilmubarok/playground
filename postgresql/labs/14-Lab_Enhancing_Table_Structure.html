@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 14: Enhancing Table Structure</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar mengubah struktur tabel PostgreSQL: ALTER TABLE, sequence, identity column, ADD COLUMN, RENAME TABLE, RENAME COLUMN, dan DROP COLUMN. Jalankan operasi lewat formulir, lihat skema dan isi tabel berubah, baca log SQL dan pesan error ala PostgreSQL, kerjakan tantangan dengan pengecekan otomatis dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.row input[type=text]{width:9em}
+.row input.nm{width:5em}
+.lg{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;font:.8rem var(--fm)}
+.lg div{padding:7px 10px;border-bottom:1px solid var(--line);white-space:pre-wrap}
+.lg div:last-child{border-bottom:0}
+.lg .e{color:var(--warn)}
+.lg .o{color:var(--ok)}
+.lg .i{color:var(--muted)}
+.lg .z{color:var(--muted);font-family:var(--fb);border:0}
+.ch{display:flex;gap:12px;align-items:flex-start;padding-top:12px;border-top:1px solid var(--line)}
+.ch .btn{flex:none}
+.ch .fb{margin-top:2px}
+.okc{color:var(--ok)}
+.erc{color:var(--warn)}
+.tables{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tname{font:600 .8rem var(--fm);color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 14 dari 20 · PostgreSQL</p><h1>Enhancing Table Structure</h1>
+<p class="intro">Ubah struktur tabel dengan ALTER TABLE, sequence, dan identity column, lalu lihat skema serta isi tabel berubah. Kesalahan dijawab dengan pesan error seperti di PostgreSQL.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="13-Lab_Condition_Expressions.html">← Lab 13: Condition Expressions</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="15-Lab_Advanced_Text_Search.html">Lab 15: Advanced Text Search →</a></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('(?:[^']|'')*')|\b(ALTER|TABLE|ADD|DROP|COLUMN|RENAME|TO|IF|EXISTS|NOT|NULL|DEFAULT|SET|INSERT|INTO|VALUES|OVERRIDING|SYSTEM|VALUE|CREATE|SEQUENCE|START|WITH|INCREMENT|BY|SELECT|GENERATED|ALWAYS|AS|IDENTITY|UPDATE|WHERE|BEGIN|ROLLBACK|COMMIT|CASCADE|RESTRICT|PRIMARY|KEY|OWNED|RESTART|INDEX|FROM|nextval|currval|setval)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>`<pre>${hl(i.syn)}</pre>`};
+const TABS=['alter','seq','identity','addcol','rentbl','rencol','dropcol'];
+const TOP={alter:'add',seq:'seq',identity:'ins',addcol:'add',rentbl:'rentab',rencol:'rencol',dropcol:'drop'};
+let T,SQ,LOG,LAST,V,CR,QA,tab='alter';
+function init(){T={name:'products',pk:'products_pkey',idm:'ALWAYS',cols:[{n:'id',t:'INT',id:true,nn:true},{n:'name',t:'VARCHAR(100)',nn:true},{n:'price',t:'DECIMAL(10,2)',nn:true}],rows:[{id:1,name:'Kaos',price:'99.00'},{id:2,name:'Jaket',price:'349.00'}],next:3,byDef:false};SQ=null;LOG=[];LAST=null;V={};CR={};QA={}}
+const DEF={aop:'add',an:'stock',at:'INT',ann:false,ad:'',rt:'',dc:'',die:false,tt:'',nm:'SET NOT NULL',in:'Topi',ip:'79',man:false,mid:'100',ovr:false,sn:'order_seq',ss:'100',si:'10',sc:'nextval',sv:'500'};
+const has=n=>T.cols.some(c=>c.n===n),bad=n=>!/^[a-z_][a-z0-9_]*$/.test(n);
+const gv=id=>V[id]!==undefined?V[id]:DEF[id];
+const v=id=>String(gv(id)??'').trim(),ck=id=>!!gv(id);
+const colv=id=>{const x=V[id];return T.cols.some(c=>c.n===x)?x:(T.cols[0]?T.cols[0].n:'')};
+const OPN={add:'ADD COLUMN',rencol:'RENAME COLUMN',drop:'DROP COLUMN',rentab:'RENAME TO (nama tabel)',notnull:'ALTER COLUMN SET / DROP NOT NULL'};
+const NOTE={
+add:'ADD COLUMN menambah kolom di akhir tabel. Baris lama diisi nilai DEFAULT, atau NULL jika tidak ada default. Kolom NOT NULL tanpa DEFAULT ditolak karena baris lama akan melanggar aturan.',
+rencol:'RENAME COLUMN hanya mengganti nama. Tipe dan data tetap. Nama baru tidak boleh sama dengan kolom lain.',
+drop:'DROP COLUMN menghapus kolom beserta seluruh datanya. Tambahkan IF EXISTS agar hanya muncul NOTICE saat kolom tidak ada. Lab ini menahan agar minimal satu kolom tersisa.',
+rentab:'RENAME TO mengganti nama tabel. Kolom, data, dan constraint ikut pindah otomatis, tetapi nama constraint seperti products_pkey tidak ikut berubah.',
+notnull:'SET NOT NULL gagal jika masih ada baris NULL di kolom itu. DROP NOT NULL melonggarkan aturan, kecuali pada kolom primary key.',
+ins:'Kolom id adalah identity column dengan sequence implisit. Pada mode ALWAYS, mengisi id manual ditolak kecuali memakai OVERRIDING SYSTEM VALUE. Pada mode BY DEFAULT nilai manual diterima, tetapi sequence tidak ikut maju.',
+seq:'Sequence adalah objek terpisah penghasil angka berurutan. nextval() menaikkan dan mengembalikan nilai berikutnya, currval() mengembalikan nilai terakhir yang diambil sesi ini, setval() menyetel nilai terakhir.'};
+function curOp(){return tab==='alter'?gv('aop'):TOP[tab]}
+const qs=s=>"'"+s.replace(/'/g,"''")+"'";
+function sqlFor(){
+ const o=curOp(),t=T.name;
+ if(o==='add'){const d=v('ad');return`ALTER TABLE ${t}\nADD COLUMN ${v('an')||'…'} ${v('at')}${ck('ann')?' NOT NULL':''}${d?` DEFAULT ${d}`:''};`}
+ if(o==='rencol')return`ALTER TABLE ${t}\nRENAME COLUMN ${colv('rf')||'…'} TO ${v('rt')||'…'};`;
+ if(o==='drop')return`ALTER TABLE ${t}\nDROP COLUMN ${ck('die')?'IF EXISTS ':''}${v('dc')||'…'};`;
+ if(o==='rentab')return`ALTER TABLE ${t}\nRENAME TO ${v('tt')||'…'};`;
+ if(o==='notnull')return`ALTER TABLE ${t}\nALTER COLUMN ${colv('nc')||'…'} ${v('nm')};`;
+ if(o==='ins'){const m=ck('man');return`INSERT INTO ${t} (${m?'id, ':''}name, price)\n${m&&ck('ovr')?'OVERRIDING SYSTEM VALUE\n':''}VALUES (${m?(v('mid')||'…')+', ':''}${qs(v('in'))}, ${v('ip')||'…'});`}
+ if(!SQ)return`CREATE SEQUENCE ${v('sn')||'…'}\nSTART ${v('ss')||1} INCREMENT ${v('si')||1};`;
+ const c=v('sc');return c==='setval'?`SELECT setval('${SQ.n}', ${v('sv')||'…'});`:`SELECT ${c}('${SQ.n}');`;
+}
+function typeErr(n,ty,d){
+ const raw=d.replace(/^'(.*)'$/,'$1'),q=/^'.*'$/.test(d);
+ if(ty==='INT')return /^-?\d+$/.test(raw)?null:`invalid input syntax for type integer: "${raw}"`;
+ if(ty==='DECIMAL(10,2)')return /^-?\d+(\.\d+)?$/.test(raw)?null:`invalid input syntax for type numeric: "${raw}"`;
+ if(ty==='BOOLEAN')return /^(true|false|t|f|yes|no|on|off|1|0)$/i.test(raw)?null:`invalid input syntax for type boolean: "${raw}"`;
+ if(ty==='DATE')return q&&/^\d{4}-\d{2}-\d{2}$/.test(raw)?null:`invalid input syntax for type date: "${raw}"`;
+ if(q)return null;
+ return /^-?\d+$/.test(d)?`column "${n}" is of type ${ty.toLowerCase().replace('varchar(50)','character varying')} but default expression is of type integer`:'cannot use column reference in DEFAULT expression';
+}
+function push(s,e,m,n){LOG.unshift({s,e,m,n});if(LOG.length>30)LOG.pop()}
+function run(){
+ const s=sqlFor(),o=curOp();let e=null,m='',nt='';
+ if(o==='add'){const n=v('an');let d=v('ad');if(d.toUpperCase()==='NULL')d='';
+  if(bad(n))e='syntax error: nama kolom harus huruf kecil, angka, atau _';
+  else if(has(n))e=`column "${n}" of relation "${T.name}" already exists`;
+  else if(d&&(e=typeErr(n,v('at'),d))){}
+  else if(ck('ann')&&!d&&T.rows.length)e=`column "${n}" of relation "${T.name}" contains null values`;
+  else{T.cols.push({n,t:v('at'),nn:ck('ann'),d});T.rows.forEach(r=>r[n]=d?d.replace(/^'(.*)'$/,'$1'):null);LAST=n;m='ALTER TABLE'}}
+ else if(o==='rencol'){const f=colv('rf'),t=v('rt'),c=T.cols.find(x=>x.n===f);
+  if(!c)e='tabel tidak punya kolom';
+  else if(bad(t))e='syntax error: nama kolom harus huruf kecil, angka, atau _';
+  else if(has(t))e=`column "${t}" of relation "${T.name}" already exists`;
+  else{c.n=t;T.rows.forEach(r=>{r[t]=r[f];delete r[f]});LAST=t;m='ALTER TABLE'}}
+ else if(o==='drop'){const n=v('dc');
+  if(!has(n)){if(ck('die')){m='ALTER TABLE';nt=`NOTICE: column "${n}" of relation "${T.name}" does not exist, skipping`}else e=`column "${n}" of relation "${T.name}" does not exist`}
+  else if(T.cols.length===1)e='batasan lab ini: minimal satu kolom harus tersisa (PostgreSQL sendiri mengizinkan tabel tanpa kolom)';
+  else{T.cols=T.cols.filter(c=>c.n!==n);T.rows.forEach(r=>delete r[n]);m='ALTER TABLE'}}
+ else if(o==='rentab'){const t=v('tt');
+  if(bad(t))e='syntax error: nama tabel harus huruf kecil, angka, atau _';
+  else if(t===T.name)e=`relation "${t}" already exists`;
+  else{T.name=t;m='ALTER TABLE'}}
+ else if(o==='notnull'){const c=T.cols.find(x=>x.n===colv('nc'));
+  if(!c)e='tabel tidak punya kolom';
+  else if(v('nm')==='SET NOT NULL'){if(T.rows.some(r=>r[c.n]==null))e=`column "${c.n}" of relation "${T.name}" contains null values`;else{c.nn=true;LAST=c.n;m='ALTER TABLE'}}
+  else if(c.id)e=`column "${c.n}" is in a primary key`;
+  else{c.nn=false;LAST=c.n;m='ALTER TABLE'}}
+ else if(o==='ins'){const ip=v('ip');
+  if(!has('id')||!has('name')||!has('price'))e='latihan ini butuh kolom id, name, dan price. Tekan Reset lab dulu.';
+  else if(!v('in'))e='isi name';
+  else if(v('in').length>100)e='value too long for type character varying(100)';
+  else if(!/^-?\d+(\.\d+)?$/.test(ip))e=`invalid input syntax for type numeric: "${ip}"`;
+  else if(Math.abs(parseFloat(ip))>=1e8)e='numeric field overflow\nDETAIL: A field with precision 10, scale 2 must round to an absolute value less than 10^8.';
+  else if(ck('man')&&!/^-?\d+$/.test(v('mid')))e=`invalid input syntax for type integer: "${v('mid')}"`;
+  else if(ck('man')&&Math.abs(+v('mid'))>2147483647)e='integer out of range';
+  else if(ck('man')&&T.idm==='ALWAYS'&&!ck('ovr'))e='cannot insert a non-DEFAULT value into column "id"\nDETAIL: Column "id" is an identity column defined as GENERATED ALWAYS.\nHINT: Use OVERRIDING SYSTEM VALUE to override.';
+  else{const man=ck('man'),id=man?parseInt(v('mid'),10):T.next++;
+   if(T.rows.some(r=>r.id===id))e=`duplicate key value violates unique constraint "${T.pk}"\nDETAIL: Key (id)=(${id}) already exists.`;
+   else{const r={};T.cols.forEach(c=>r[c.n]=c.d?c.d.replace(/^'(.*)'$/,'$1'):null);Object.assign(r,{id,name:v('in'),price:parseFloat(ip).toFixed(2)});T.rows.push(r);LAST='row'+id;m='INSERT 0 1';if(man&&!ck('ovr')&&T.idm==='BY DEFAULT')T.byDef=true}}}
+ else if(!SQ){const n=v('sn'),a=v('ss')||'1',b=v('si')||'1';
+  if(bad(n))e='syntax error: nama sequence harus huruf kecil, angka, atau _';
+  else if(!/^-?\d+$/.test(a))e=`syntax error at or near "${a}"`;
+  else if(!/^-?\d+$/.test(b))e=`syntax error at or near "${b}"`;
+  else if(+b===0)e='INCREMENT must not be zero';
+  else if(+b>0&&+a<1)e=`START value (${a}) cannot be less than MINVALUE (1)`;
+  else if(+b<0&&+a>-1)e=`START value (${a}) cannot be greater than MAXVALUE (-1)`;
+  else{SQ={n,inc:+b,start:+a,cur:null};m='CREATE SEQUENCE'}}
+ else{const c=v('sc');
+  if(c==='nextval'){SQ.cur=SQ.cur===null?SQ.start:SQ.cur+SQ.inc;m=`nextval = ${SQ.cur}`}
+  else if(c==='currval'){if(SQ.cur===null)e=`currval of sequence "${SQ.n}" is not yet defined in this session`;else m=`currval = ${SQ.cur}`}
+  else{const x=v('sv');
+   if(!/^-?\d+$/.test(x))e=`invalid input syntax for type bigint: "${x}"`;
+   else{const lo=SQ.inc>0?1:-9223372036854775808,hi=SQ.inc>0?9223372036854775807:-1;
+    if(+x<lo||+x>hi)e=`setval: value ${x} is out of bounds for sequence "${SQ.n}" (${SQ.inc>0?'1..9223372036854775807':'-9223372036854775808..-1'})`;
+    else{SQ.cur=+x;m=`setval = ${x}`}}}}
+ push(s,e,m,nt);render();
+}
+function dropSeq(){if(!SQ)return;push(`DROP SEQUENCE ${SQ.n};`,null,'DROP SEQUENCE');SQ=null;render()}
+function setMode(val){const s=`ALTER TABLE ${T.name}\nALTER COLUMN id SET GENERATED ${val};`;
+ if(!has('id'))push(s,`column "id" of relation "${T.name}" does not exist`);else{T.idm=val;push(s,null,'ALTER TABLE')}render()}
+function field(id,lab,type,w){const x=gv(id);return`<label>${lab} <input type="text" data-v="${id}" value="${h(x)}"${w?` class="${w}"`:''}></label>`}
+function sel(id,lab,opts,re){const x=gv(id);return`<label>${lab} <select data-v="${id}"${re?' data-re="1"':''}>${opts.map(o=>`<option${o===x?' selected':''}>${h(o)}</option>`).join('')}</select></label>`}
+function chk(id,lab){return`<label class="chk"><input type="checkbox" data-v="${id}"${ck(id)?' checked':''}> ${lab}</label>`}
+function colSel(id,lab){const c=colv(id);return`<label>${lab} <select data-v="${id}">${T.cols.map(x=>`<option${x.n===c?' selected':''}>${h(x.n)}</option>`).join('')}</select></label>`}
+const GO='<button class="btn p" data-a="run" type="button">Jalankan</button>';
+function ctrl(){const o=curOp();let x=tab==='alter'?sel('aop','Operasi',Object.keys(OPN),1).replace(/<option>(\w+)/g,'<option>$1'):'';
+ if(tab==='alter')x=`<label>Operasi <select data-v="aop" data-re="1">${Object.keys(OPN).map(k=>`<option value="${k}"${k===o?' selected':''}>${OPN[k]}</option>`).join('')}</select></label>`;
+ if(o==='add')x+=field('an','nama')+sel('at','tipe',['INT','VARCHAR(50)','TEXT','BOOLEAN','DATE','DECIMAL(10,2)'])+chk('ann','NOT NULL')+`<label>DEFAULT <input type="text" data-v="ad" value="${h(gv('ad'))}" placeholder="kosong = NULL"></label>`;
+ else if(o==='rencol')x+=colSel('rf','dari')+field('rt','menjadi');
+ else if(o==='drop')x+=`<label>kolom <input type="text" data-v="dc" value="${h(gv('dc'))}" list="cl" placeholder="nama kolom"></label><datalist id="cl">${T.cols.map(c=>`<option value="${h(c.n)}">`).join('')}</datalist>`+chk('die','IF EXISTS');
+ else if(o==='rentab')x+=field('tt','nama baru');
+ else if(o==='notnull')x+=colSel('nc','kolom')+sel('nm','aksi',['SET NOT NULL','DROP NOT NULL']);
+ else if(o==='ins')x+=`<label>mode <select data-a="idm">${['ALWAYS','BY DEFAULT'].map(k=>`<option${k===T.idm?' selected':''}>${k}</option>`).join('')}</select></label>`+field('in','name')+field('ip','price','','nm')+chk('man','isi id manual')+field('mid','id','','nm')+chk('ovr','OVERRIDING SYSTEM VALUE');
+ else if(!SQ)x+=field('sn','nama')+field('ss','START','','nm')+field('si','INCREMENT','','nm');
+ else x+=sel('sc','perintah',['nextval','currval','setval'])+field('sv','nilai setval','','nm');
+ x+=GO+(o==='seq'&&SQ?'<button class="btn d" data-a="dseq" type="button">DROP SEQUENCE</button>':'');
+ return`<div class="row">${x}</div>`}
+function schema(){return'<table><thead><tr><th>kolom</th><th>tipe</th><th>aturan</th></tr></thead><tbody>'+T.cols.map(c=>`<tr class="${c.n===LAST?'new':''}"><td>${h(c.n)}</td><td>${h(c.t)}</td><td>${h([c.id?'PK, IDENTITY '+T.idm:'',c.nn&&!c.id?'NOT NULL':'',c.d?'DEFAULT '+c.d:''].filter(Boolean).join(', '))}</td></tr>`).join('')+'</tbody></table>'}
+function data(){return'<table><thead><tr>'+T.cols.map(c=>`<th>${h(c.n)}</th>`).join('')+'</tr></thead><tbody>'+T.rows.map(r=>`<tr class="${'row'+r.id===LAST?'new':''}">`+T.cols.map(c=>`<td>${r[c.n]==null?'<span class="null">NULL</span>':h(r[c.n])}</td>`).join('')+'</tr>').join('')+'</tbody></table>'}
+function logHtml(){return LOG.length?LOG.map(x=>`<div>${hl(x.s)}\n${x.e?`<span class="e">ERROR: ${h(x.e)}</span>`:`<span class="o">${h(x.m)}</span>`}${x.n?`\n<span class="i">${h(x.n)}</span>`:''}</div>`).join(''):'<div class="z">Belum ada perintah. Atur formulir lalu tekan Jalankan.</div>'}
+function lab(){const o=curOp();
+ return`<section class="card"><h2>Lab</h2>${ctrl()}<pre id="sql">${hl(sqlFor())}</pre><p class="narr">${NOTE[o]}</p>
+<div class="tables"><div class="tbl"><div class="tt"><span class="dot l"></span>skema tabel ${h(T.name)}</div><div class="scroll">${schema()}</div><p class="tname">constraint: ${h(T.pk)} · identity berikutnya: ${T.next}${SQ?` · sequence ${h(SQ.n)}, currval: ${SQ.cur??'belum dipanggil'}`:''}</p></div>
+<div class="tbl"><div class="tt"><span class="dot m"></span>isi tabel</div><div class="scroll">${data()}</div></div></div>
+<div class="tbl"><div class="tt"><span class="dot r"></span>log SQL (terbaru di atas)</div><div class="lg">${logHtml()}</div></div></section>`}
+const CH=[
+ {q:'Tambahkan kolom stock bertipe INT yang wajib diisi, dengan nilai awal 0 untuk produk lama.',t:()=>T.cols.some(c=>c.n==='stock'&&c.t==='INT'&&c.nn&&c.d==='0'),h:'ADD COLUMN: nama stock, tipe INT, centang NOT NULL, DEFAULT 0.'},
+ {q:'Ganti nama kolom name menjadi product_name.',t:()=>has('product_name')&&!has('name'),h:'RENAME COLUMN: dari name menjadi product_name.'},
+ {q:'Isi id = 100 secara manual pada tabel tanpa error.',t:()=>T.rows.some(r=>r.id===100),h:'Centang isi id manual dan OVERRIDING SYSTEM VALUE (atau ubah mode ke BY DEFAULT). Kolom name dan price harus masih ada.'},
+ {q:'Buat sequence yang menghasilkan 100, 110, 120, lalu panggil nextval tiga kali.',t:()=>!!SQ&&SQ.start===100&&SQ.inc===10&&SQ.cur===120,h:'START 100, INCREMENT 10, lalu nextval tiga kali tanpa setval.'},
+ {q:'Ganti nama tabel products menjadi catalog.',t:()=>T.name==='catalog',h:'RENAME TO: catalog.'},
+ {q:'Hapus kolom price dari tabel.',t:()=>!has('price'),h:'DROP COLUMN: price.'},
+ {q:'Ubah mode identity menjadi BY DEFAULT, lalu isi id = 100 manual tanpa OVERRIDING SYSTEM VALUE.',t:()=>T.byDef&&T.rows.some(r=>r.id===100),h:'Pilih mode BY DEFAULT, centang isi id manual, biarkan OVERRIDING SYSTEM VALUE tidak dicentang.'}];
+const CHT={alter:[0,1,5,4],seq:[3],identity:[2,6],addcol:[0],rentbl:[4],rencol:[1],dropcol:[5]};
+function chall(){return`<section class="card"><h2>Tantangan</h2><p class="sm">Jalankan operasi yang tepat di Lab, lalu tekan Cek. Status tabel saat ini yang diperiksa, jadi pakai Reset lab untuk mengulang.</p>${CHT[tab].map((i,n)=>{const c=CH[i],r=CR[i];return`<div class="ch"><button class="btn" data-a="chk" data-i="${i}" type="button">Cek</button><div><b>${n+1}. ${c.q}</b><div class="sm fb" aria-live="polite">${r===true?'<b class="okc">Benar.</b>':r===false?`<b class="erc">Belum tepat.</b> ${c.h}`:''}</div></div></div>`}).join('')}</section>`}
+const INFO={
+alter:{t:'ALTER TABLE',tag:'Mengubah struktur tabel yang sudah ada',lead:'ALTER TABLE mengubah definisi tabel tanpa membuatnya ulang: menambah atau menghapus kolom, mengubah aturan kolom, sampai mengganti nama. Beberapa aksi bisa digabung dalam satu pernyataan, dipisah koma.',
+syn:'ALTER TABLE nama_tabel\n  ADD COLUMN kolom tipe [DEFAULT nilai] [NOT NULL],\n  DROP COLUMN kolom,\n  ALTER COLUMN kolom SET NOT NULL;\n\nALTER TABLE nama_tabel RENAME COLUMN lama TO baru;\nALTER TABLE nama_tabel RENAME TO nama_baru;',
+awas:['ADD, DROP, dan ALTER COLUMN boleh digabung dengan koma. RENAME harus menjadi perintah tersendiri.','SET NOT NULL gagal selama masih ada baris NULL di kolom itu. Isi dulu dengan UPDATE.','DDL di PostgreSQL bersifat transaksional, jadi ALTER TABLE di dalam BEGIN bisa dibatalkan dengan ROLLBACK.','Banyak bentuk ALTER TABLE mengunci tabel selama berjalan, jadi berhati-hatilah pada tabel besar yang sedang ramai dipakai.'],
+coba:'Coba: pilih operasi ADD COLUMN tanpa DEFAULT, lalu pilih SET NOT NULL pada kolom baru itu. Ditolak karena barisnya NULL.',
+extra:[['Beberapa aksi sekaligus','ALTER TABLE products\n  ADD COLUMN stock INT NOT NULL DEFAULT 0,\n  ADD COLUMN aktif BOOLEAN DEFAULT true;'],['Mengisi NULL lalu mengetatkan aturan','UPDATE products SET stock = 0 WHERE stock IS NULL;\nALTER TABLE products ALTER COLUMN stock SET NOT NULL;'],['Mencoba dengan aman di transaksi','BEGIN;\nALTER TABLE products DROP COLUMN price;\nROLLBACK;  -- kolom price kembali']],note:'Bentuk RENAME tidak bisa digabung dengan aksi lain, jadi ganti nama selalu dijalankan sebagai pernyataan terpisah.',link:'postgresql-alter-table'},
+seq:{t:'Sequence',tag:'Penghasil angka berurutan',lead:'Sequence adalah objek terpisah yang menghasilkan angka berurutan, biasa dipakai untuk nilai kunci unik. nextval() mengambil nilai berikutnya, currval() melihat nilai terakhir yang diambil sesi ini.',
+syn:'CREATE SEQUENCE [IF NOT EXISTS] nama\n  [START [WITH] awal]\n  [INCREMENT [BY] langkah]\n  [MINVALUE min] [MAXVALUE maks] [CYCLE];\n\nSELECT nextval(\'nama\');',
+awas:['nextval tidak ikut dibatalkan oleh ROLLBACK, jadi angka bisa berlubang.','currval sebelum nextval di sesi yang sama menghasilkan error.','Sequence tidak otomatis terhubung ke kolom. Hubungkan lewat DEFAULT nextval(...) atau identity column.','setval menyetel nilai terakhir. Pemanggilan nextval berikutnya menghasilkan nilai itu ditambah INCREMENT.'],
+coba:'Coba: buat sequence dengan START 100 INCREMENT 10, panggil currval dulu dan lihat errornya, lalu nextval tiga kali.',
+extra:[['Dipakai sebagai DEFAULT kolom','CREATE SEQUENCE order_seq;\nCREATE TABLE orders (\n  id bigint DEFAULT nextval(\'order_seq\') PRIMARY KEY\n);'],['Terikat pada kolom pemiliknya','ALTER SEQUENCE order_seq OWNED BY orders.id;'],['Menyetel ulang nilai','SELECT setval(\'order_seq\', 500);\nALTER SEQUENCE order_seq RESTART WITH 1;']],note:'OWNED BY membuat sequence ikut terhapus saat kolom atau tabelnya dihapus.',link:'postgresql-sequence'},
+identity:{t:'Identity Column',tag:'Kolom bernomor otomatis versi standar SQL',lead:'Identity column adalah kolom yang nilainya diambil otomatis dari sequence internal. Ini cara standar SQL dan pengganti modern untuk SERIAL.',
+syn:'kolom tipe GENERATED { ALWAYS | BY DEFAULT } AS IDENTITY\n  [( opsi_sequence )]\n\nALTER TABLE nama_tabel\n  ALTER COLUMN kolom SET GENERATED BY DEFAULT;',
+awas:['Mode ALWAYS menolak nilai manual kecuali memakai OVERRIDING SYSTEM VALUE.','Mode BY DEFAULT menerima nilai manual, tetapi sequence tidak tahu dan tetap berjalan dari urutannya sendiri.','Identity tidak otomatis unik. Tambahkan PRIMARY KEY atau UNIQUE.','Seperti sequence, angka yang terpakai tidak kembali saat ROLLBACK atau INSERT gagal.'],
+coba:'Coba: ubah mode ke BY DEFAULT, isi id manual 3 (identity berikutnya juga 3), lalu tambah baris tanpa id manual. Muncul duplicate key.',
+extra:[['Mengatur awal dan langkah','CREATE TABLE tiket (\n  id INT GENERATED ALWAYS AS IDENTITY (START WITH 1000 INCREMENT BY 1) PRIMARY KEY,\n  judul TEXT\n);'],['Menimpa nilai pada mode ALWAYS','INSERT INTO tiket (id, judul)\nOVERRIDING SYSTEM VALUE\nVALUES (1, \'Tiket khusus\');'],['Menyetel ulang urutan','ALTER TABLE tiket ALTER COLUMN id RESTART WITH 5000;']],note:'Setelah memasukkan nilai manual, sesuaikan urutan dengan RESTART WITH agar tidak bentrok di kemudian hari.',link:'postgresql-identity-column'},
+addcol:{t:'Tambah kolom',tag:'Menambah kolom baru di akhir tabel',lead:'ADD COLUMN menambahkan kolom ke tabel yang sudah ada. Baris lama diisi nilai DEFAULT kolom itu, atau NULL jika tidak ada default.',
+syn:'ALTER TABLE nama_tabel\n  ADD COLUMN [IF NOT EXISTS] kolom tipe\n  [DEFAULT nilai] [NOT NULL];',
+awas:['Kolom baru selalu ditaruh di akhir. Posisi tidak bisa dipilih.','NOT NULL tanpa DEFAULT gagal jika tabel sudah berisi baris, karena baris lama akan menjadi NULL.','Nama kolom yang sudah ada menghasilkan error, kecuali memakai IF NOT EXISTS.','Sejak PostgreSQL 11, menambah kolom dengan DEFAULT konstanta berjalan cepat karena tabel tidak ditulis ulang.'],
+coba:'Coba: tambah stock INT dengan NOT NULL tanpa DEFAULT dan lihat errornya, lalu isi DEFAULT 0.',
+extra:[['Beberapa kolom sekaligus','ALTER TABLE products\n  ADD COLUMN stock INT NOT NULL DEFAULT 0,\n  ADD COLUMN catatan TEXT;'],['Aman dijalankan ulang','ALTER TABLE products\n  ADD COLUMN IF NOT EXISTS stock INT DEFAULT 0;'],['NOT NULL bertahap','ALTER TABLE products ADD COLUMN stok_awal INT;\nUPDATE products SET stok_awal = 0;\nALTER TABLE products ALTER COLUMN stok_awal SET NOT NULL;']],note:'Dengan IF NOT EXISTS, kolom yang sudah ada hanya memunculkan NOTICE dan perintah dilewati.',link:'postgresql-add-column'},
+rentbl:{t:'Ubah nama tabel',tag:'Mengganti nama tabel tanpa menyentuh data',lead:'RENAME TO mengganti nama tabel. Kolom, data, index, dan constraint ikut pindah ke nama baru secara otomatis.',
+syn:'ALTER TABLE [IF EXISTS] nama_lama\n  RENAME TO nama_baru;',
+awas:['Query dan kode aplikasi yang masih memakai nama lama langsung gagal.','Nama constraint dan sequence tidak ikut berubah. products_pkey tetap bernama itu setelah tabel menjadi catalog.','Nama baru tidak boleh bentrok dengan tabel, view, index, atau sequence lain di skema yang sama.','Perubahan nama bersifat transaksional dan bisa dibatalkan dengan ROLLBACK.'],
+coba:'Coba: ganti nama tabel menjadi catalog, lalu isi id duplikat di tab Identity Column dan lihat nama constraint pada pesan error.',
+extra:[['Hanya jika tabel ada','ALTER TABLE IF EXISTS products RENAME TO catalog;'],['Merapikan nama constraint dan index','ALTER INDEX products_pkey RENAME TO catalog_pkey;'],['Merapikan nama sequence identity','ALTER SEQUENCE products_id_seq RENAME TO catalog_id_seq;']],note:'Merapikan nama bersifat opsional. Tidak ada yang rusak bila nama lama dibiarkan, hanya kurang konsisten.',link:'postgresql-rename-table'},
+rencol:{t:'Ubah nama kolom',tag:'Mengganti nama kolom tanpa mengubah isinya',lead:'RENAME COLUMN hanya mengganti nama kolom. Tipe data, isi, dan constraint kolom itu tetap sama.',
+syn:'ALTER TABLE nama_tabel\n  RENAME [COLUMN] nama_lama TO nama_baru;',
+awas:['Hanya nama yang berubah. Tipe, data, dan constraint tidak tersentuh.','Nama baru tidak boleh sama dengan kolom lain di tabel itu.','Satu perintah hanya mengganti satu kolom, dan RENAME tidak bisa digabung dengan aksi lain.','Query atau kode aplikasi yang masih memakai nama lama akan gagal.'],
+coba:'Coba: ganti name menjadi price dan lihat error already exists. Lalu ganti menjadi product_name dan perhatikan isi tabel tetap sama.',
+extra:[['Kata COLUMN boleh dihilangkan','ALTER TABLE products RENAME name TO product_name;'],['Mengganti beberapa kolom','BEGIN;\nALTER TABLE products RENAME name TO product_name;\nALTER TABLE products RENAME price TO unit_price;\nCOMMIT;'],['Hanya jika tabel ada','ALTER TABLE IF EXISTS products\n  RENAME COLUMN name TO product_name;']],note:'Beberapa perubahan nama dibungkus transaksi agar berhasil semua atau tidak sama sekali.',link:'postgresql-rename-column'},
+dropcol:{t:'Hapus kolom',tag:'Menghapus kolom beserta datanya',lead:'DROP COLUMN menghapus kolom dan seluruh isinya dari tabel. Index dan constraint yang melibatkan kolom itu ikut terhapus.',
+syn:'ALTER TABLE nama_tabel\n  DROP COLUMN [IF EXISTS] kolom\n  [CASCADE | RESTRICT];',
+awas:['Data di kolom itu hilang. Di luar transaksi tidak ada tombol undo.','Kolom yang tidak ada menghasilkan error. Dengan IF EXISTS hanya muncul NOTICE.','RESTRICT (bawaan) menolak jika ada objek lain yang bergantung, misalnya view. CASCADE ikut menghapus objek itu.','Ruang disk tidak langsung kembali. Kolom hanya ditandai terhapus dan ruangnya baru terpakai ulang saat baris ditulis ulang.'],
+coba:'Coba: hapus kolom stock yang belum ada, dengan dan tanpa IF EXISTS. Bandingkan error dengan NOTICE di log.',
+extra:[['Beberapa kolom sekaligus','ALTER TABLE products\n  DROP COLUMN catatan,\n  DROP COLUMN stock;'],['Ikut menghapus objek yang bergantung','ALTER TABLE products DROP COLUMN price CASCADE;'],['Cadangkan dulu','CREATE TABLE products_backup AS\nSELECT id, price FROM products;\nALTER TABLE products DROP COLUMN price;']],note:'CASCADE bisa menghapus view dan constraint tanpa pertanyaan lagi. Periksa dulu apa yang bergantung pada kolomnya.',link:'postgresql-drop-column'}};
+const QZ={
+alter:[['Aksi mana yang harus menjadi perintah ALTER TABLE tersendiri?',['ADD COLUMN','RENAME COLUMN','DROP COLUMN'],1,'RENAME tidak bisa digabung dengan aksi lain. ADD, DROP, dan ALTER COLUMN boleh digabung dengan koma.'],['Kolom stock berisi NULL di beberapa baris. Hasil ALTER COLUMN stock SET NOT NULL?',['Berhasil, NULL diganti 0','Gagal karena kolom berisi NULL','Baris yang NULL dihapus'],1,'PostgreSQL menolak dengan error contains null values. Isi dulu dengan UPDATE.'],['ALTER TABLE dijalankan di dalam BEGIN lalu ROLLBACK. Apa yang terjadi?',['Perubahan tetap berlaku','Perubahan dibatalkan','Error karena DDL tidak boleh di transaksi'],1,'DDL di PostgreSQL transaksional, jadi bisa dibatalkan.']],
+seq:[['Sequence dibuat dengan START 100 INCREMENT 10. Hasil nextval pertama?',['100','110','1'],0,'Pemanggilan pertama mengembalikan nilai START.'],['currval dipanggil sebelum nextval di sesi yang sama. Hasilnya?',['0','Error: belum didefinisikan di sesi ini','NULL'],1,'currval hanya valid setelah nextval pernah dipanggil di sesi itu.'],['Transaksi memanggil nextval lalu ROLLBACK. Nilai sequence?',['Kembali seperti semula','Tetap maju, angka itu terlewat','Sequence terhapus'],1,'Sequence tidak transaksional, jadi angka tidak dikembalikan.']],
+identity:[['Kolom id GENERATED ALWAYS. INSERT dengan id manual tanpa OVERRIDING SYSTEM VALUE?',['Berhasil','Ditolak dengan error','id diabaikan diam-diam'],1,'PostgreSQL menolak nilai manual pada mode ALWAYS.'],['Apa beda BY DEFAULT dengan ALWAYS?',['BY DEFAULT menerima nilai manual, ALWAYS menolaknya kecuali di-override','BY DEFAULT lebih cepat','ALWAYS hanya untuk bigint'],0,'Keduanya sama-sama otomatis. Bedanya ada pada sikap terhadap nilai manual.'],['Mode BY DEFAULT, id 3 diisi manual, lalu identity otomatis juga sampai ke 3. Hasilnya?',['Identity lompat ke 4','duplicate key value violates unique constraint','Baris lama ditimpa'],1,'Sequence tidak tahu nilai manual, jadi nilai 3 bentrok dengan primary key.']],
+addcol:[['Tabel berisi baris. ADD COLUMN x INT NOT NULL tanpa DEFAULT. Hasilnya?',['Berhasil, x berisi 0','Gagal karena baris lama akan NULL','Berhasil, x berisi NULL'],1,'Baris lama tidak punya nilai, jadi aturan NOT NULL dilanggar.'],['Di mana kolom baru diletakkan?',['Di akhir','Di awal','Di posisi pilihan'],0,'PostgreSQL selalu menambah kolom di akhir.'],['ADD COLUMN IF NOT EXISTS pada kolom yang sudah ada?',['Error','Dilewati dengan NOTICE','Kolom ditimpa'],1,'Perintah dilewati dan hanya muncul NOTICE.']],
+rentbl:[['Setelah RENAME TO, bagaimana data tabel?',['Tetap utuh','Disalin lalu dihapus','Hilang'],0,'Hanya nama yang berubah.'],['Tabel products punya primary key products_pkey. Setelah diganti menjadi catalog, nama constraint?',['Otomatis catalog_pkey','Tetap products_pkey','Dihapus'],1,'Nama constraint dan index tidak ikut berubah, kecuali diganti sendiri.'],['Aplikasi masih menjalankan SELECT * FROM products setelah rename. Hasilnya?',['Tetap jalan','Error: relation "products" does not exist','Diarahkan otomatis ke catalog'],1,'Nama lama sudah tidak ada.']],
+rencol:[['RENAME COLUMN mengubah apa?',['Hanya nama kolom','Nama dan tipe','Nama dan isi data'],0,'Tipe dan data tidak tersentuh.'],['Mengganti nama menjadi nama kolom lain yang sudah ada?',['Error already exists','Kolom digabung','Menimpa kolom lama'],0,'Nama kolom harus unik dalam satu tabel.'],['Bisakah RENAME COLUMN digabung dengan ADD COLUMN dalam satu ALTER TABLE?',['Ya, dipisah koma','Tidak, RENAME harus perintah tersendiri'],1,'Hanya aksi seperti ADD, DROP, dan ALTER COLUMN yang bisa digabung.']],
+dropcol:[['DROP COLUMN pada kolom yang tidak ada, tanpa IF EXISTS?',['Dilewati','Error does not exist','Kolom dibuat'],1,'Tanpa IF EXISTS, kolom yang tidak ada menjadi error.'],['DROP COLUMN IF EXISTS pada kolom yang tidak ada?',['Error','NOTICE lalu dilewati','Tabel dihapus'],1,'Hanya muncul NOTICE.'],['Sebuah view memakai kolom yang akan dihapus. Hasil DROP COLUMN tanpa CASCADE?',['Ditolak','View ikut terhapus','View diam-diam salah'],0,'RESTRICT adalah bawaan dan menolak jika ada objek yang bergantung.']]};
+function quiz(){return`<section class="card"><h2>Uji pemahaman</h2>${QZ[tab].map((q,i)=>{const k=tab+i,a=QA[k];return`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'right':j===a?'wrong':''}" data-a="ans" data-k="${k}" data-o="${j}" type="button" ${a==null?'':'disabled'}>${o}</button>`).join('')}${a==null?'':`<p class="why"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`}</div>`}).join('')}</section>`}
+function page(){const i=INFO[tab];return`<div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="sm"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>${lab()}${chall()}
+<section class="card"><h2>Pola lain yang sering dipakai</h2>${i.extra.map(e=>`<div><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}<p class="why">${i.note}</p></section>${quiz()}`}
+$('tabs').innerHTML=TABS.map(k=>`<button class="tab" data-a="tab" data-t="${k}" type="button">${INFO[k].t}</button>`).join('');
+function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));$('app').innerHTML=page()}
+function go(t){tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render()}
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(!el)return;const a=el.dataset.a;
+ if(a==='tab')go(el.dataset.t);else if(a==='run')run();else if(a==='dseq')dropSeq();
+ else if(a==='chk'){const i=+el.dataset.i;CR[i]=!!CH[i].t();render()}
+ else if(a==='ans'){QA[el.dataset.k]=+el.dataset.o;render()}});
+$('reset').addEventListener('click',()=>{init();render()});
+function onIn(e){const el=e.target;if(!el.dataset)return;
+ if(el.dataset.a==='idm'&&e.type==='change'){setMode(el.value);return}
+ if(el.dataset.v){V[el.dataset.v]=el.type==='checkbox'?el.checked:el.value;
+  if(el.dataset.re)render();else{const p=$('sql');if(p)p.innerHTML=hl(sqlFor())}}}
+document.addEventListener('input',onIn);document.addEventListener('change',onIn);
+window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==tab){tab=t;render()}});
+init();tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'alter';render();
+</script></body></html>

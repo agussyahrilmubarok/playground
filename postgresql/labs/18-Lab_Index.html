@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 18: Index</title>
+<meta name="claude:search" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+pre.err{color:var(--warn)}
+pre.okp{color:var(--m)}
+.fl{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+input[type=text]{min-width:0;flex:1 1 180px}
+.scroll.tall{max-height:300px;overflow:auto;position:relative}
+.tall th{position:sticky;top:0}
+th.key{box-shadow:inset 0 -2px 0 currentColor;color:var(--ink)}
+td.w{white-space:normal;min-width:200px}
+tr.rd td:first-child{box-shadow:inset 3px 0 var(--r)}
+tr.pg td{background:var(--surface2);color:var(--muted);font-size:.72rem;padding:3px 10px}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--warn-bg);color:var(--warn)}
+.msg.good{background:var(--m-bg);color:var(--m)}
+.ok{color:var(--m);font-weight:600}
+.no{color:var(--warn);font-weight:600}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat div{background:var(--surface2);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column}
+.stat b{font:700 1.3rem var(--fd)}
+.stat span{font-size:.78rem;color:var(--muted)}
+.barrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:8px;align-items:center;font:.8rem var(--fm)}
+.bar{height:10px;border-radius:5px;background:var(--r)}
+.bar.s2{background:var(--m)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 18 dari 20 · PostgreSQL</p><h1>Index</h1>
+<p class="intro">Pelajari Index, CREATE INDEX, DROP INDEX, Unique Index, Expression Index, Partial Index, dan Index-only Scan. Jalankan pencarian langkah demi langkah dan bandingkan berapa baris yang harus dibaca dengan dan tanpa indeks.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="17-Lab_Stored_Procedures.html">← Lab 17: Stored Procedures</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="19-Lab_Denormalized_Data_Types.html">Lab 19: Denormalized Data Types →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+/* ---------- util ---------- */
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+const q=v=>typeof v==='string'?`'${v}'`:v;
+const uniq=a=>[...new Set(a)].sort(cmp);
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|AS|CREATE|UNIQUE|INDEX|ON|DROP|IF|EXISTS|CONCURRENTLY|WHERE|AND|OR|ORDER|BY|DESC|INCLUDE|LOWER|INSERT|INTO|VALUES|NULL|NULLS|NOT|DISTINCT|CONFLICT|DO|NOTHING|EXPLAIN|ANALYZE|VACUUM|UPDATE|SET|ALTER|TABLE|CONSTRAINT)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,qq,k,n)=>c?`<span class="n">${c}</span>`:qq?`<span class="s">${qq}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+/* ---------- data ---------- */
+const ctid=a=>(a.forEach((r,i)=>{r.p=Math.floor(i/5);r.s=i%5+1}),a);
+const KATS=['Minuman','Makanan','Camilan'],PR=[5000,12000,15000,18000,25000,35000,45000],CUST=['Sari','Budi','Dewi','Andi','Rina','Joko'];
+const NAMES=['Kopi Gayo','Teh Tarik','Roti Bakar','Nasi Goreng','Pisang Goreng','Air Mineral','Es Jeruk','Mie Aceh','Soto Ayam','Bakso','Sate Ayam','Gado-gado','Es Teh','Jus Alpukat','Kopi Susu','Martabak','Tahu Isi','Tempe Mendoan','Onde-onde','Klepon','Es Cendol','Wedang Jahe','Nasi Uduk','Ketoprak','Siomay','Batagor','Cireng','Lemper','Bandrek','Rawon'];
+const UN=['Sari','Budi','Dewi','Andi','Rina','Joko','Wati','Agus','Lestari','Hadi','Putri','Eko','Fitri','Bayu','Citra','Dimas','Maya','Rizky','Nadia','Fajar','Intan','Galih','Mega','Yoga','Tari','Reza','Lina','Ilham','Sinta','Teguh'];
+const PROD=ctid(NAMES.map((n,i)=>({id:i+1,nama:n,kategori:KATS[(i*5)%3],harga:PR[(i*3+(i>>2))%7]})));
+const USERS=ctid(UN.map((n,i)=>({id:i+1,nama:n,email:(i%3===0?n:n.toLowerCase())+'@mail.com'})));
+const ORD=ctid(Array.from({length:30},(_,i)=>({id:i+1,pelanggan:CUST[(i*5)%6],total:PR[(i*2+1)%7],status:i%7===3?'proses':'selesai'})));
+const sortE=(rows,kf)=>[...rows].sort((a,b)=>cmp(kf(a),kf(b))||a.id-b.id).map(r=>({key:kf(r),row:r}));
+const freshS=()=>({index:{col:'harga',val:'15000',idx:false},create:{c1:'kategori',c2:'harga',mark:'c1',v:'Camilan'},drop:{gone:[],log:[],ifx:false,conc:false},
+unique:{uniq:true,nnd:false,rows:[{id:1,email:'budi@mail.com'},{id:2,email:'Sari@mail.com'},{id:3,email:'andi@mail.com'},{id:4,email:null}],log:[],input:'',next:5,last:null},
+expr:{idx:'none',val:'sari'},partial:{idx:'none',cust:'Budi',q:'proses'},only:{idx:'plain',sel:'harga',val:'15000',dirty:[]}});
+let S=freshS(),tab='index',pos=0,TOT=0,timer=null,QA={};
+/* ---------- mesin simulasi pemindaian ---------- */
+function sim(o){
+const ev=[],hits=[],read=new Set(),N=o.rows.length;let ex=0,hf=0;
+const snap=(msg,x)=>ev.push({msg,hits:[...hits],read:[...read],ex,hf,...x});
+if(!o.idx){
+o.rows.forEach(r=>{ex++;read.add(r.p);const m=o.match(r);if(m)hits.push(r);snap(`Seq Scan: baris id=${r.id} (halaman ${r.p}) ${m?'cocok.':'tidak cocok.'}`,{cur:r})});
+return{ev,plan:`Seq Scan on ${o.tbl}\n  Filter: (${o.cond})\n  Baris diperiksa: ${ex} dari ${N}\n  Halaman dibaca: ${read.size}`}}
+const I=o.idx,E=I.entries,T=I.target;let lo=0,hi=E.length;
+while(lo<hi){const mid=(lo+hi)>>1,c=cmp(E[mid].key,T);snap(`Binary search: entri #${mid+1} bernilai ${E[mid].key}. ${c<0?'Lebih kecil dari':'Sama atau lebih besar dari'} ${T}, ${c<0?'cari ke kanan.':'cari ke kiri.'}`,{ic:mid});if(c<0)lo=mid+1;else hi=mid}
+let k=lo;
+while(k<E.length&&cmp(E[k].key,T)===0){const r=E[k].row,m=o.match(r);if(m)hits.push(r);
+if(o.covered&&o.vis(r.p))snap(`Entri ${E[k].key} (ctid ${r.p},${r.s}): nilai dibaca dari indeks. Halaman ${r.p} all-visible, heap tidak dikunjungi.`,{ic:k});
+else{ex++;read.add(r.p);if(o.covered)hf++;snap(`Entri ${E[k].key}: ambil baris id=${r.id} di halaman ${r.p}${o.covered?' (Heap Fetch, halaman belum all-visible)':''}${m?'.':', tidak lolos filter tambahan.'}`,{ic:k,cur:r})}
+k++}
+if(k<E.length)snap(`Entri berikutnya bernilai ${E[k].key}, berbeda. Pencarian berhenti.`,{ic:k});
+else snap('Akhir indeks. Pencarian selesai.',{ic:E.length-1});
+return{ev,plan:`${o.covered?'Index Only Scan':'Index Scan'} using ${I.name} on ${o.tbl}\n  Index Cond: (${I.cond||o.cond})${I.filter?`\n  Filter: (${I.filter})`:''}\n  Baris heap diperiksa: ${ex} dari ${N}${o.covered?`\n  Heap Fetches: ${hf}`:''}`}}
+const sel=(p,opts,cur,l)=>`<label class="fl">${l}<select data-s="${p}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${h(v)}"${String(v)===String(cur)?' selected':''}>${h(t)}</option>`}).join('')}</select></label>`;
+const chk=(p,l,c)=>`<label class="chk"><input type="checkbox" data-s="${p}"${c?' checked':''}> ${l}</label>`;
+const stepBtns=n=>`<button class="btn p" data-a="step" type="button"${pos>=n?' disabled':''}>Langkah berikutnya</button><button class="btn" data-a="play" type="button">${timer?'Jeda':'Putar otomatis'}</button><button class="btn" data-a="end" type="button">Hasil akhir</button><button class="btn" data-a="back" type="button">Ulangi</button>`;
+function heapHtml(o,e){let last=-1,b='';
+o.rows.forEach(r=>{if(r.p!==last){last=r.p;const v=o.vis?o.vis(r.p):null;b+=`<tr class="pg"><td colspan="${o.cols.length+1}">Halaman ${r.p}${v===null?'':v?' · all-visible':' · ada baris berubah, belum di-VACUUM'}</td></tr>`}
+const cl=e&&e.cur===r?'cur':e&&e.hits.includes(r)?'hit':'',rd=e&&e.read.includes(r.p)?' rd':'';
+b+=`<tr class="${cl}${rd}"><td>(${r.p},${r.s})</td>${o.cols.map(c=>`<td>${nv(c[1](r))}</td>`).join('')}</tr>`});
+return`<div class="tbl"><div class="tt"><span class="dot l"></span>${o.tbl} (heap, 5 baris per halaman)</div><div class="scroll tall"><table><thead><tr><th>ctid</th>${o.cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div></div>`}
+function idxHtml(o,e){const I=o.idx,E=I.entries;
+return`<div class="tbl"><div class="tt"><span class="dot r"></span>${I.name} (${E.length} entri, terurut)</div><div class="scroll tall"><table><thead><tr><th class="key">${I.label}</th>${I.xl?`<th>${I.xl}</th>`:''}<th>ctid</th></tr></thead><tbody>${E.map((x,i)=>`<tr class="${e&&e.ic===i?'cur':e&&e.hits.includes(x.row)?'hit':''}"><td>${nv(x.key)}</td>${I.xl?`<td>${nv(I.xf(x.row))}</td>`:''}<td>(${x.row.p},${x.row.s})</td></tr>`).join('')}</tbody></table></div></div>`}
+function simView(o,ctl,sql,msg,pre){
+const R=sim(o),n=R.ev.length;if(pos>n)pos=n;TOT=n;const e=pos?R.ev[pos-1]:null,pages=Math.ceil(o.rows.length/5);
+return`<pre>${hl(sql)}</pre>${msg?`<div class="msg">${msg}</div>`:''}${pre||''}<div class="row">${ctl}${stepBtns(n)}</div>
+<div class="narr" aria-live="polite">${e?h(e.msg):'Tekan Langkah berikutnya. Setiap langkah menunjukkan satu pembacaan, baik baris tabel (Seq Scan) maupun entri indeks.'}</div>
+<div class="tables"${o.idx?'':' style="grid-template-columns:minmax(0,1fr)"'}>${heapHtml(o,e)}${o.idx?idxHtml(o,e):''}</div>
+<div class="stat"><div><b>${e?e.ex:0}</b><span>baris heap diperiksa</span></div><div><b>${e?e.read.length:0}/${pages}</b><span>halaman heap dibaca</span></div><div><b>${e?e.hits.length:0}</b><span>baris cocok</span></div>${o.covered!==undefined?`<div><b>${e?e.hf:0}</b><span>Heap Fetches</span></div>`:''}</div>
+${pos===n&&n>0?`<pre>${h(R.plan)}</pre>`:''}
+<div class="legend"><span><i style="background:var(--l)"></i>sedang dibaca</span><span><i style="background:var(--m)"></i>baris cocok</span><span><i style="background:var(--r)"></i>halaman heap sudah dibaca</span></div>`}
+/* ---------- tampilan per topik ---------- */
+function vIndex(){const s=S.index,col=s.col,vals=col==='harga'?PR:col==='kategori'?KATS:['Bakso','Kopi Gayo','Rawon'],t=col==='harga'?+s.val:s.val,use=s.idx&&col==='harga';
+const sql=(s.idx?'CREATE INDEX idx_produk_harga ON produk (harga);\n\n':'-- tanpa indeks tambahan\n')+`SELECT * FROM produk\nWHERE ${col} = ${q(t)};`;
+const o={tbl:'produk',rows:PROD,cols:[['id',r=>r.id],['nama',r=>r.nama],['kategori',r=>r.kategori],['harga',r=>r.harga]],match:r=>r[col]===t,cond:`${col} = ${q(t)}`,
+idx:use?{name:'idx_produk_harga',label:'harga',target:t,entries:sortE(PROD,r=>r.harga)}:null};
+const ctl=sel('index.col',['harga','kategori','nama'],col,'Kolom dicari')+sel('index.val',vals.map(String),s.val,'Nilai')+chk('index.idx','Buat idx_produk_harga',s.idx);
+return simView(o,ctl,sql,s.idx&&col!=='harga'?`Indeks ada pada harga, tetapi query mencari ${col}. Indeks tidak bisa dipakai, jadi tetap Seq Scan.`:'')}
+function fixV(){const s=S.create;if(s.c2===s.c1)s.c2='none';if(s.c2==='none')s.mark='c1';const col=s.mark==='c2'?s.c2:s.c1;s.v=String(uniq(PROD.map(r=>r[col]))[0])}
+function vCreate(){const s=S.create,c1=s.c1,c2=s.c2,two=c2!=='none',all=['kategori','harga','nama'],mc=s.mark==='c2'&&two?c2:c1;
+const E=[...PROD].sort((a,b)=>cmp(a[c1],b[c1])||(two?cmp(a[c2],b[c2]):0)||a.id-b.id),isM=r=>String(r[mc])===s.v;
+let cnt=0,blocks=0,prev=false;E.forEach(r=>{const m=isM(r);if(m){cnt++;if(!prev)blocks++}prev=m});
+const name=`idx_produk_${c1}${two?'_'+c2:''}`,sql=`CREATE INDEX ${name}\nON produk (${c1}${two?', '+c2:''});`,mid=E[10],v1=q(mid[c1]),v2=q(mid[c2]);
+const vd=[[`WHERE ${c1} = ${v1}`,true,'Kolom paling kiri dipakai, indeks bisa menyempit ke satu rentang.']];
+if(two){vd.push([`WHERE ${c2} = ${v2}`,false,`${c2} bukan kolom paling kiri. Entri dengan ${c2} sama tersebar di seluruh indeks, jadi tidak efisien.`]);vd.push([`WHERE ${c1} = ${v1} AND ${c2} = ${v2}`,true,'Kedua kolom sesuai urutan indeks, pencarian paling sempit.']);vd.push([`ORDER BY ${c1}, ${c2}`,true,'Urutan indeks sama dengan ORDER BY, tidak perlu langkah sort.'])}else vd.push([`ORDER BY ${c1}`,true,'Indeks sudah terurut, tidak perlu langkah sort.']);
+const ctl=sel('create.c1',all,c1,'Kolom 1')+sel('create.c2',[['none','(tidak ada)'],...all.filter(x=>x!==c1)],c2,'Kolom 2')+(two?sel('create.mark',[['c1','kolom 1'],['c2','kolom 2']],s.mark,'Tandai entri dengan'):'')+sel('create.v',uniq(PROD.map(r=>r[mc])).map(String),s.v,`${mc} =`);
+return`<pre>${hl(sql)}</pre><div class="row">${ctl}</div>
+<div class="narr">Ada <b>${cnt}</b> entri dengan ${mc} = ${h(s.v)}, tersebar dalam <b>${blocks}</b> blok berurutan. ${blocks===1?'Semuanya berdampingan, jadi indeks cukup membaca satu rentang.':'Entri terpisah-pisah, jadi indeks tidak bisa membaca satu rentang saja.'}</div>
+<div class="tt"><span class="dot r"></span>${name} (${E.length} entri, terurut)</div>
+<div class="scroll tall"><table><thead><tr><th class="key">${c1}</th>${two?`<th class="key">${c2}</th>`:''}<th>ctid</th></tr></thead><tbody>${E.map(r=>`<tr class="${isM(r)?'hit':''}"><td>${nv(r[c1])}</td>${two?`<td>${nv(r[c2])}</td>`:''}<td>(${r.p},${r.s})</td></tr>`).join('')}</tbody></table></div>
+<h3>Query mana yang bisa memanfaatkan indeks ini?</h3>
+<div class="scroll"><table><thead><tr><th>Query</th><th>Efisien?</th><th>Alasan</th></tr></thead><tbody>${vd.map(x=>`<tr><td>${h(x[0])}</td><td class="${x[1]?'ok':'no'}">${x[1]?'Ya':'Tidak'}</td><td class="w">${h(x[2])}</td></tr>`).join('')}</tbody></table></div>`}
+const IDXS=[['produk_pkey','id','PRIMARY KEY',310],['idx_produk_harga','harga','',128],['idx_produk_nama','nama','',42],['idx_produk_kategori','kategori','',0]];
+const WL=[['SELECT * FROM produk WHERE id = 7;','produk_pkey'],['SELECT * FROM produk WHERE harga = 15000;','idx_produk_harga'],["SELECT * FROM produk WHERE nama = 'Bakso';",'idx_produk_nama'],["SELECT * FROM produk WHERE kategori = 'Minuman';",null]];
+function dropIdx(name){const s=S.drop,gone=s.gone.includes(name),sql=`DROP INDEX ${s.conc?'CONCURRENTLY ':''}${s.ifx?'IF EXISTS ':''}${name};`;let res;
+if(name==='produk_pkey')res=['err',`ERROR:  cannot drop index produk_pkey because constraint produk_pkey on table produk requires it\nHINT:  You can drop constraint produk_pkey on table produk instead.`];
+else if(gone)res=s.ifx?['ok',`NOTICE:  index "${name}" does not exist, skipping\nDROP INDEX`]:['err',`ERROR:  index "${name}" does not exist`];
+else{s.gone.push(name);res=['ok','DROP INDEX']}
+s.log.unshift({sql,res});s.log=s.log.slice(0,4)}
+function vDrop(){const s=S.drop;
+const idx=IDXS.map(([n,c,k,u])=>{const g=s.gone.includes(n);return`<tr class="${g?'off':''}"><td>${n}</td><td>${c}</td><td>${k||'-'}</td><td>${g?'-':u}</td><td class="cb"><button class="btn" data-drop="${n}" type="button">DROP INDEX</button></td></tr>`}).join('');
+const wl=WL.map(([sq,n])=>{const ok=n&&!s.gone.includes(n),lost=n&&!ok;return`<tr><td>${h(sq)}</td><td class="${lost?'no':''}">${ok?'Index Scan using '+n:'Seq Scan on produk (30 baris)'+(n?'':', kategori hanya 3 nilai, terlalu banyak baris cocok')}</td></tr>`}).join('');
+const lg=s.log.length?s.log.map(l=>`<pre>${hl(l.sql)}</pre><pre class="${l.res[0]==='err'?'err':'okp'}">${h(l.res[1])}</pre>`).join(''):'<div class="narr">Klik DROP INDEX pada salah satu indeks. Hasil perintah muncul di sini.</div>';
+return`<pre>${hl(`DROP INDEX ${s.conc?'CONCURRENTLY ':''}${s.ifx?'IF EXISTS ':''}nama_indeks;`)}</pre>
+<div class="row">${chk('drop.ifx','IF EXISTS',s.ifx)}${chk('drop.conc','CONCURRENTLY',s.conc)}</div>
+<div class="tt"><span class="dot r"></span>Indeks pada tabel produk (idx_scan = berapa kali dipakai)</div>
+<div class="scroll"><table><thead><tr><th>indexrelname</th><th>kolom</th><th>jenis</th><th>idx_scan</th><th></th></tr></thead><tbody>${idx}</tbody></table></div>
+<h3>Hasil perintah</h3>${lg}
+<h3>Dampak pada query</h3><div class="scroll"><table><thead><tr><th>Query</th><th>Rencana eksekusi</th></tr></thead><tbody>${wl}</tbody></table></div>`}
+function dupInfo(n){const seen=new Set();let nulls=0;for(const r of n.rows){if(r.email===null){nulls++;if(n.nnd&&nulls>1)return'null'}else{if(seen.has(r.email))return r.email;seen.add(r.email)}}return null}
+function ins(val){const s=S.unique,sql=`INSERT INTO pengguna (email)\nVALUES (${val===null?'NULL':`'${val}'`});`;let res;
+const dup=s.uniq&&(val!==null?s.rows.some(r=>r.email===val):s.nnd&&s.rows.some(r=>r.email===null));
+if(dup)res=['err',`ERROR:  duplicate key value violates unique constraint "uq_pengguna_email"\nDETAIL:  Key (email)=(${val===null?'null':val}) already exists.`];
+else{const twin=val!==null&&s.rows.some(r=>r.email===val);s.rows.push({id:s.next,email:val});s.last=s.next;s.next++;res=['ok','INSERT 0 1'+(!s.uniq&&twin?'\n-- tanpa unique index, duplikat ikut tersimpan':'')]}
+s.log.unshift({sql,res});s.log=s.log.slice(0,4)}
+function vUnique(){const s=S.unique;
+const sql=(s.uniq?`CREATE UNIQUE INDEX uq_pengguna_email\nON pengguna (email)${s.nnd?'\nNULLS NOT DISTINCT':''};`:'-- tanpa unique index')+"\n\nINSERT INTO pengguna (email)\nVALUES ('email_baru');";
+const lg=s.log.length?s.log.map(l=>`<pre>${hl(l.sql)}</pre><pre class="${l.res[0]==='err'?'err':'okp'}">${h(l.res[1])}</pre>`).join(''):'<div class="narr">Coba tombol INSERT di atas. Hasil perintah muncul di sini.</div>';
+return`<pre>${hl(sql)}</pre>
+<div class="row">${chk('unique.uniq','UNIQUE INDEX pada email',s.uniq)}${chk('unique.nnd','NULLS NOT DISTINCT (PostgreSQL 15+)',s.nnd)}</div>
+<div class="row"><input type="text" id="uin" value="${h(s.input)}" placeholder="ketik email lalu INSERT" aria-label="Email baru"><button class="btn p" data-act="ins" type="button">INSERT</button><button class="btn" data-ins="budi@mail.com" type="button">Email sudah ada</button><button class="btn" data-ins="BUDI@mail.com" type="button">Beda huruf besar</button><button class="btn" data-ins="__null" type="button">NULL</button></div>
+<div class="tables"><div class="tbl"><div class="tt"><span class="dot l"></span>pengguna (${s.rows.length} baris)</div><div class="scroll tall"><table><thead><tr><th>id</th><th class="${s.uniq?'key':''}">email</th></tr></thead><tbody>${s.rows.map(r=>`<tr class="${r.id===s.last?'new':''}"><td>${r.id}</td><td>${nv(r.email)}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="tbl"><div class="tt"><span class="dot m"></span>Hasil perintah</div>${lg}</div></div>`}
+function vExpr(){const s=S.expr,t=s.val+'@mail.com',use=s.idx==='expr';
+const pre={none:'-- tanpa indeks\n',plain:'CREATE INDEX idx_pengguna_email\nON pengguna (email);\n\n',expr:'CREATE INDEX idx_pengguna_email_lower\nON pengguna (LOWER(email));\n\n'}[s.idx];
+const sql=pre+`SELECT * FROM pengguna\nWHERE LOWER(email) = '${t}';`;
+const o={tbl:'pengguna',rows:USERS,cols:[['id',r=>r.id],['nama',r=>r.nama],['email',r=>r.email]],match:r=>r.email.toLowerCase()===t,cond:`lower(email) = '${t}'`,
+idx:use?{name:'idx_pengguna_email_lower',label:'LOWER(email)',target:t,entries:sortE(USERS,r=>r.email.toLowerCase())}:null};
+const ctl=sel('expr.idx',[['none','tanpa indeks'],['plain','indeks biasa pada email'],['expr','expression index LOWER(email)']],s.idx,'Indeks')+sel('expr.val',['sari','andi','wati','hadi','budi'],s.val,'Cari nama');
+return simView(o,ctl,sql,s.idx==='plain'?'Indeks biasa menyimpan email apa adanya (misalnya Sari@mail.com). Query memakai LOWER(email), nilai yang tidak tersimpan di indeks, sehingga indeks tidak dipakai dan PostgreSQL tetap Seq Scan.':'')}
+function vPartial(){const s=S.partial,withS=s.q==='proses',cond=`pelanggan = '${s.cust}'`;
+const full=sortE(ORD,r=>r.pelanggan),part=sortE(ORD.filter(r=>r.status==='proses'),r=>r.pelanggan);
+const pre={none:'-- tanpa indeks\n',full:'CREATE INDEX idx_pesanan_pelanggan\nON pesanan (pelanggan);\n\n',part:"CREATE INDEX idx_pesanan_pelanggan_proses\nON pesanan (pelanggan)\nWHERE status = 'proses';\n\n"}[s.idx];
+const sql=pre+`SELECT * FROM pesanan\nWHERE ${cond}${withS?"\n  AND status = 'proses'":''};`;
+let idx=null,msg='';
+if(s.idx==='full')idx={name:'idx_pesanan_pelanggan',label:'pelanggan',target:s.cust,entries:full,cond,filter:withS?"status = 'proses'":''};
+if(s.idx==='part'){if(withS)idx={name:'idx_pesanan_pelanggan_proses',label:'pelanggan',target:s.cust,entries:part,cond};else msg="Query tidak memuat kondisi status = 'proses'. PostgreSQL tidak bisa memastikan semua baris yang dicari ada di partial index, jadi indeks tidak dipakai dan terjadi Seq Scan."}
+const o={tbl:'pesanan',rows:ORD,cols:[['id',r=>r.id],['pelanggan',r=>r.pelanggan],['total',r=>r.total],['status',r=>r.status]],match:r=>r.pelanggan===s.cust&&(!withS||r.status==='proses'),cond:cond+(withS?" AND status = 'proses'":''),idx};
+const bar=`<div class="barrow"><span>indeks penuh</span><div class="bar" style="width:${full.length/30*100}%"></div><span>${full.length} entri</span></div><div class="barrow"><span>partial index</span><div class="bar s2" style="width:${part.length/30*100}%"></div><span>${part.length} entri</span></div>`;
+const ctl=sel('partial.idx',[['none','tanpa indeks'],['full','indeks penuh (pelanggan)'],['part',"partial: WHERE status = 'proses'"]],s.idx,'Indeks')+sel('partial.cust',CUST,s.cust,'Pelanggan')+sel('partial.q',[['proses',"dengan status = 'proses'"],['semua','tanpa kondisi status']],s.q,'Query');
+return`<div class="tt"><span class="dot m"></span>Perbandingan ukuran indeks (jumlah entri)</div>${bar}`+simView(o,ctl,sql,msg)}
+function vOnly(){const s=S.only,inc=s.idx==='include',t=+s.val,cols=s.sel==='*'?['*']:s.sel.split(', '),has=inc?['harga','nama']:['harga'],cov=cols.every(c=>c!=='*'&&has.includes(c));
+const sql=`CREATE INDEX idx_produk_harga${inc?'_nama':''}\nON produk (harga)${inc?'\nINCLUDE (nama)':''};\n\nSELECT ${s.sel} FROM produk\nWHERE harga = ${t};`;
+const o={tbl:'produk',rows:PROD,cols:[['id',r=>r.id],['nama',r=>r.nama],['kategori',r=>r.kategori],['harga',r=>r.harga]],match:r=>r.harga===t,cond:`harga = ${t}`,covered:cov,vis:p=>!s.dirty.includes(p),
+idx:{name:'idx_produk_harga'+(inc?'_nama':''),label:'harga',target:t,entries:sortE(PROD,r=>r.harga),xl:inc?'nama (INCLUDE)':'',xf:r=>r.nama}};
+const ctl=sel('only.idx',[['plain','Indeks (harga)'],['include','Indeks (harga) INCLUDE (nama)']],s.idx,'Indeks')+sel('only.sel',['harga','harga, nama','*'],s.sel,'SELECT')+sel('only.val',PR.map(String),s.val,'harga =')+`<button class="btn" data-act="upd" type="button">UPDATE baris id 1-15</button><button class="btn" data-act="vac" type="button">VACUUM produk</button>`;
+const msg=cov?'':`Kolom ${s.sel==='*'?'* (semua kolom)':s.sel} tidak seluruhnya ada di indeks, jadi PostgreSQL memakai Index Scan biasa dan membaca heap untuk tiap baris.`;
+return simView(o,ctl,sql,msg)}
+/* ---------- konten ---------- */
+const INFO={
+index:{t:'Index',tag:'Mempercepat pencarian tanpa membaca seluruh tabel',lead:'Index adalah struktur data terpisah (secara default B-tree) yang menyimpan nilai kolom terurut beserta alamat barisnya (ctid). Dengan indeks, PostgreSQL melompat langsung ke baris yang dicari, tidak perlu memeriksa semua baris seperti pada Seq Scan.',awas:['Indeks hanya membantu jika kolom yang dicari memang diindeks. Pilih kolom nama atau kategori dan lihat Seq Scan tetap dipakai.','Indeks memperlambat INSERT, UPDATE, dan DELETE karena ikut diperbarui, dan memakan ruang disk.','Pada tabel kecil, atau kondisi yang cocok dengan banyak baris, planner bisa memilih Seq Scan karena lebih murah. Lab ini menampilkan perilaku idealnya.','Pencarian di indeks terurut memakai binary search: jumlah langkah tumbuh logaritmis, bukan linear.'],coba:'Coba: pilih harga = 15000, jalankan tanpa indeks lalu dengan indeks, dan bandingkan jumlah baris yang diperiksa.',ex:['Melihat rencana eksekusi','EXPLAIN ANALYZE\nSELECT * FROM produk WHERE harga = 15000;']},
+create:{t:'CREATE INDEX',tag:'Membuat indeks pada satu atau beberapa kolom',lead:'CREATE INDEX membuat indeks pada satu atau beberapa kolom. Pada indeks multikolom, urutan kolom menentukan cara data diurutkan: pertama berdasarkan kolom pertama, lalu kolom kedua untuk nilai kolom pertama yang sama.',awas:['Indeks (a, b) efisien untuk filter pada a, atau pada a dan b. Filter hanya pada b umumnya tidak efisien (aturan kolom paling kiri).','Indeks (a, b) juga bisa dipakai untuk ORDER BY a, b tanpa langkah sort terpisah.','Letakkan kolom yang paling sering difilter dengan = di depan.','Jangan membuat indeks untuk setiap kolom. Tiap indeks menambah biaya penulisan.'],coba:'Coba: tandai entri berdasarkan kolom 1, lalu kolom 2, dan bandingkan apakah entri yang ditandai berdampingan atau tersebar.',ex:['Opsi yang umum dipakai','CREATE INDEX IF NOT EXISTS idx_produk_harga\nON produk (harga DESC);\n\n-- tanpa menghalangi penulisan tabel\nCREATE INDEX CONCURRENTLY idx_produk_nama\nON produk (nama);']},
+drop:{t:'DROP INDEX',tag:'Menghapus indeks yang tidak diperlukan',lead:'DROP INDEX menghapus indeks dari database. Tabel dan datanya tidak berubah, hanya jalur akses yang hilang. Query yang bergantung pada indeks itu bisa menjadi lebih lambat, sedangkan penulisan data menjadi lebih ringan.',awas:['Periksa pg_stat_user_indexes (kolom idx_scan) sebelum menghapus. Indeks dengan idx_scan nol dalam waktu lama adalah kandidat.','Indeks yang menopang PRIMARY KEY atau UNIQUE constraint tidak bisa dihapus dengan DROP INDEX. Gunakan ALTER TABLE ... DROP CONSTRAINT.','IF EXISTS membuat PostgreSQL memberi NOTICE, bukan error, bila indeks tidak ada. CONCURRENTLY menghindari penguncian tulis, tetapi tidak bisa dijalankan di dalam transaksi.','Indeks pada kolom dengan sedikit nilai berbeda (seperti kategori) sering tidak dipakai planner, sehingga aman dihapus.'],coba:'Coba: hapus idx_produk_kategori (tidak dipakai), lalu idx_produk_harga dan amati rencana query. Terakhir coba hapus produk_pkey.',ex:['Mencari indeks yang tidak terpakai',`SELECT indexrelname, idx_scan\nFROM pg_stat_user_indexes\nWHERE relname = 'produk'\nORDER BY idx_scan;`]},
+unique:{t:'Unique Index',tag:'Menjamin tidak ada nilai kembar',lead:'Unique index menolak baris yang nilainya sudah ada pada kolom terindeks. Selain menjaga integritas data, indeks ini juga dipakai untuk pencarian cepat. PRIMARY KEY dan UNIQUE constraint membuat unique index secara otomatis.',awas:['NULL dianggap berbeda satu sama lain, sehingga beberapa baris dengan email NULL boleh ada. Pada PostgreSQL 15 ke atas, NULLS NOT DISTINCT mengubah perilaku ini.','Huruf besar dan kecil dianggap berbeda: Budi@mail.com dan budi@mail.com sama-sama diterima. Solusinya expression index pada LOWER(email).','Membuat unique index pada tabel yang sudah berisi duplikat akan gagal. Bersihkan datanya dahulu.','Pelanggaran memunculkan error 23505 (unique_violation) yang bisa ditangani aplikasi, atau diabaikan dengan ON CONFLICT.'],coba:'Coba: masukkan email yang sudah ada, lalu variasi huruf besar, lalu NULL dua kali dengan NULLS NOT DISTINCT mati dan menyala.',ex:['Mengabaikan duplikat',"INSERT INTO pengguna (email)\nVALUES ('a@mail.com')\nON CONFLICT (email) DO NOTHING;"]},
+expr:{t:'Expression Index',tag:'Indeks pada hasil sebuah ekspresi',lead:'Expression index menyimpan hasil ekspresi atau fungsi, bukan nilai kolom mentahnya. Query yang memakai ekspresi yang sama persis pada WHERE bisa memakai indeks ini, misalnya pencarian email tanpa memedulikan huruf besar atau kecil.',awas:['Indeks biasa pada email tidak dipakai untuk WHERE LOWER(email) = ..., karena nilai yang tersimpan berbeda dari hasil ekspresi.','Ekspresi di query harus sama dengan ekspresi saat indeks dibuat.','Fungsi pada ekspresi harus IMMUTABLE (hasilnya selalu sama untuk input yang sama).','Ekspresi dihitung pada setiap INSERT dan UPDATE, jadi ekspresi yang berat menambah biaya penulisan.'],coba:'Coba: pilih indeks biasa lalu jalankan, kemudian pilih expression index dan bandingkan.',ex:['Menjamin email unik tanpa peduli huruf','CREATE UNIQUE INDEX uq_pengguna_email_lower\nON pengguna (LOWER(email));']},
+partial:{t:'Partial Index',tag:'Hanya mengindeks sebagian baris',lead:"Partial index hanya memuat baris yang memenuhi kondisi WHERE saat indeks dibuat. Indeksnya lebih kecil dan lebih murah dirawat, dan efektif jika query hampir selalu menyasar subset kecil, misalnya pesanan yang masih diproses.",awas:["Planner memakai partial index hanya jika kondisi query pasti mencakup kondisi indeks. Query tanpa status = 'proses' tidak bisa memakainya.",'Baris yang tidak memenuhi kondisi tidak masuk indeks, jadi INSERT dan UPDATE pada baris itu tidak menambah beban indeks.','Partial index bisa dipasangkan dengan UNIQUE, misalnya hanya satu pesanan aktif per pelanggan.','Kondisi pada indeks bersifat tetap. Jika definisi "aktif" berubah, indeks perlu dibuat ulang.'],coba:'Coba: bandingkan ukuran indeks penuh dan partial, lalu pilih query tanpa kondisi status dan perhatikan partial index tidak dipakai.',ex:['Unik hanya untuk sebagian baris',"CREATE UNIQUE INDEX uq_pesanan_aktif\nON pesanan (pelanggan)\nWHERE status = 'proses';"]},
+only:{t:'Index-only Scan',tag:'Menjawab query dari indeks tanpa membaca tabel',lead:'Index-only scan mengambil semua kolom yang dibutuhkan langsung dari indeks, tanpa mengunjungi heap (tabel). Syaratnya: semua kolom di SELECT dan WHERE ada di indeks, dan halaman heap terkait ditandai all-visible di visibility map.',awas:['SELECT * hampir tidak pernah bisa memakai index-only scan, karena indeks tidak memuat semua kolom.','INCLUDE menambahkan kolom ke indeks sebagai muatan tambahan (PostgreSQL 11+) tanpa dipakai sebagai kunci pencarian.','Setelah UPDATE atau DELETE, halaman tidak lagi all-visible sampai VACUUM berjalan. PostgreSQL perlu membaca heap untuk memeriksa visibilitas (Heap Fetches).','Indeks yang lebih lebar lebih besar dan lebih mahal dirawat. Tambahkan kolom hanya untuk query yang sering dan penting.'],coba:'Coba: pilih indeks INCLUDE (nama) dan SELECT harga, nama. Klik UPDATE dan perhatikan Heap Fetches naik, lalu klik VACUUM untuk mengembalikannya.',ex:['Menjalankan VACUUM dan memeriksa rencana','VACUUM produk;\n\nEXPLAIN (ANALYZE)\nSELECT harga, nama FROM produk\nWHERE harga = 15000;']}};
+const LINK={index:'postgresql-index',create:'postgresql-create-index',drop:'postgresql-drop-index',unique:'postgresql-unique-index',expr:'postgresql-expression-index',partial:'postgresql-partial-indexes',only:'postgresql-index-only-scans'};
+const QZ={index:[['Apa yang dilakukan PostgreSQL pada Seq Scan?',['Melompat langsung ke baris lewat indeks','Memeriksa baris tabel satu per satu','Membuat indeks sementara'],1,'Seq Scan membaca seluruh tabel dan memeriksa tiap baris.'],["Ada indeks pada harga. Query WHERE nama = 'Bakso' akan?",['Index Scan memakai indeks harga','Seq Scan, karena nama tidak diindeks','Error'],1,'Indeks hanya membantu pencarian pada kolom yang diindeks.'],['Apa harga yang dibayar saat menambah banyak indeks?',['SELECT menjadi lebih lambat','INSERT, UPDATE, DELETE lebih berat dan ruang disk bertambah','Tabel tidak bisa diubah'],1,'Setiap indeks harus ikut diperbarui saat data berubah.']],
+create:[["Indeks (kategori, harga). Query mana yang paling cocok?",['WHERE harga = 15000',"WHERE kategori = 'Minuman'",'Keduanya sama efisien'],1,'Kolom paling kiri (kategori) harus ada pada kondisi.'],['Pada indeks (a, b), data diurutkan?',['Berdasarkan b lalu a','Berdasarkan a, lalu b untuk nilai a yang sama','Acak'],1,'Kolom pertama menentukan urutan utama.'],['Indeks (a, b) dapat membantu ORDER BY?',['a, b','b, a','Tidak pernah'],0,'Urutan indeks sama dengan ORDER BY a, b, sehingga tidak perlu sort.']],
+drop:[['Cara menghapus indeks produk_pkey yang menopang PRIMARY KEY?',['DROP INDEX produk_pkey','ALTER TABLE produk DROP CONSTRAINT produk_pkey','DELETE FROM produk'],1,'Indeks yang dimiliki constraint harus dihapus lewat constraint-nya.'],['Fungsi IF EXISTS pada DROP INDEX?',['Menghapus lebih cepat','Memberi NOTICE, bukan error, bila indeks tidak ada','Menghapus semua indeks'],1,'Perintah tetap berjalan tanpa error.'],['Kolom mana pada pg_stat_user_indexes yang menunjukkan seberapa sering indeks dipakai?',['idx_scan','indisunique','relpages'],0,'idx_scan menghitung berapa kali indeks dipindai.']],
+unique:[['Dua baris dengan email NULL pada unique index (perilaku default)?',['Ditolak','Diterima, karena NULL dianggap berbeda','Hanya satu yang diterima'],1,'NULL tidak sama dengan NULL, kecuali memakai NULLS NOT DISTINCT.'],['Unique index pada email. Budi@mail.com dan budi@mail.com?',['Dianggap sama, ditolak','Dianggap berbeda, keduanya diterima','Error sintaks'],1,'Perbandingan teks peka huruf besar-kecil. Pakai unique index pada LOWER(email) untuk mencegahnya.'],['Kode error PostgreSQL untuk pelanggaran unique?',['23505','42P01','22012'],0,'23505 adalah unique_violation.']],
+expr:[['Indeks biasa pada email. Apakah dipakai untuk WHERE LOWER(email) = ...?',['Ya','Tidak, ekspresinya berbeda dari nilai tersimpan','Hanya jika tabel kecil'],1,'Indeks menyimpan email apa adanya, bukan hasil LOWER.'],['Syarat fungsi pada expression index?',['IMMUTABLE','VOLATILE','Harus fungsi agregat'],0,'Hasilnya harus selalu sama untuk input yang sama.'],['Kapan ekspresi pada indeks dihitung?',['Pada setiap SELECT','Saat INSERT, UPDATE, dan pembuatan indeks','Hanya sekali saat server menyala'],1,'Nilai ekspresi disimpan di indeks, jadi dihitung saat data ditulis.']],
+partial:[["Partial index WHERE status = 'proses'. Bagaimana dengan query tanpa kondisi status?",['Tetap memakainya','Tidak bisa memakainya','Error'],1,'Indeks tidak memuat semua baris, jadi hasilnya bisa tidak lengkap.'],['Keuntungan utama partial index?',['Indeks lebih kecil dan lebih murah dirawat','Mempercepat semua query','Menggantikan primary key'],0,'Hanya subset baris yang diindeks.'],['Baris yang tidak memenuhi kondisi indeks saat INSERT?',['Ikut masuk indeks','Tidak masuk indeks','Ditolak'],1,'Karena itu penulisan baris tersebut tidak menambah beban indeks.']],
+only:[['Syarat Index-only Scan?',['Semua kolom yang dibutuhkan ada di indeks dan halaman all-visible','Tabel harus kosong','Indeks harus UNIQUE'],0,'Keduanya harus terpenuhi agar heap tidak perlu dikunjungi.'],['Mengapa SELECT * jarang bisa index-only?',['Indeks tidak memuat semua kolom','SELECT * dilarang','Terlalu lambat'],0,'Kolom yang tidak ada di indeks harus diambil dari heap.'],['Apa fungsi VACUUM di sini?',['Memperbarui visibility map sehingga heap tidak perlu dibaca','Menghapus indeks','Menyalin tabel'],0,'Halaman yang bersih ditandai all-visible, sehingga Heap Fetches turun.']]};
+/* ---------- render ---------- */
+const VIEW={index:vIndex,create:vCreate,drop:vDrop,unique:vUnique,expr:vExpr,partial:vPartial,only:vOnly};
+function quiz(){return QZ[tab].map((x,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(x[0])}</p>${x[1].map((o,j)=>`<button class="opt${a!=null?(j===x[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===x[2]?'Benar. ':'Belum tepat. '}${h(x[3])}</p>`:''}</div>`}).join('')}
+function page(){const i=INFO[tab],v=VIEW[tab]();
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${LINK[tab]}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card"><h2>Lab</h2>${v}</section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`;
+document.querySelectorAll('.scroll.tall').forEach(b=>{const r=b.querySelector('tr.cur');if(r)b.scrollTop=Math.max(0,r.offsetTop-b.clientHeight/2)})}
+const TABS=[['index','INDEX'],['create','CREATE INDEX'],['drop','DROP INDEX'],['unique','UNIQUE'],['expr','EXPRESSION'],['partial','PARTIAL'],['only','INDEX-ONLY SCAN']];
+function tabs(){$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('')}
+const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+function go(t){stop();tab=t;pos=0;tabs();page()}
+const HOOK={'index.col':()=>{const s=S.index;s.val=String(s.col==='harga'?PR[2]:s.col==='kategori'?KATS[0]:'Bakso')},'create.c1':fixV,'create.c2':fixV,'create.mark':fixV};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.t)return go(d.t);
+if(d.q!==undefined){QA[tab+d.q]=+d.o;return $('quiz').innerHTML=quiz()}
+if(b.id==='reset'){stop();S=freshS();pos=0;return page()}
+if(d.drop){dropIdx(d.drop);return page()}
+if(d.ins!==undefined){ins(d.ins==='__null'?null:d.ins);return page()}
+if(d.act==='ins'){const v=($('uin').value||'').trim();if(v){S.unique.input='';ins(v)}return page()}
+if(d.act==='upd'){stop();S.only.dirty=[0,1,2];pos=0;return page()}
+if(d.act==='vac'){stop();S.only.dirty=[];pos=0;return page()}
+if(d.a==='step'){pos=Math.min(pos+1,TOT);return page()}
+if(d.a==='end'){stop();pos=TOT;return page()}
+if(d.a==='back'){stop();pos=0;return page()}
+if(d.a==='play'){if(timer){stop();return page()}if(pos>=TOT)pos=0;timer=setInterval(()=>{pos++;if(pos>=TOT)stop();page()},TOT>20?450:1000);return page()}});
+document.addEventListener('change',e=>{const t=e.target,p=t.dataset.s;if(!p)return;stop();const[a,b]=p.split('.'),v=t.type==='checkbox'?t.checked:t.value;
+if(a==='unique'&&(b==='uniq'||b==='nnd')){const n={...S.unique,[b]:v};if(n.uniq){const d=dupInfo(n);if(d){S.unique.log.unshift({sql:`CREATE UNIQUE INDEX uq_pengguna_email\nON pengguna (email)${n.nnd?'\nNULLS NOT DISTINCT':''};`,res:['err',`ERROR:  could not create unique index "uq_pengguna_email"\nDETAIL:  Key (email)=(${d}) is duplicated.`]});S.unique.log=S.unique.log.slice(0,4);pos=0;return page()}}}
+S[a][b]=v;if(HOOK[p])HOOK[p]();pos=0;page()});
+document.addEventListener('input',e=>{if(e.target.id==='uin')S.unique.input=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='uin'){const v=e.target.value.trim();if(v){S.unique.input='';ins(v);page()}}});
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'index');
+
+</script></body></html>

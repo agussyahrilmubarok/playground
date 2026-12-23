@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 09: Subquery</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar subquery di PostgreSQL: subquery di WHERE, SELECT, FROM, JOIN, correlated subquery, IN, EXISTS, ANY, dan ALL. Simulasi per baris, data yang bisa diubah, SQL, pesan error, dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+select{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+th.key{box-shadow:inset 0 -2px 0 currentColor}
+tr.m td{}
+tr.lo td{background:var(--l-bg)}
+tr.ro td{background:var(--r-bg)}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--warn-bg);color:var(--warn)}
+input[type=checkbox]{accent-color:var(--l)}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:6em}
+select{max-width:100%}
+.btn.d:hover:not(:disabled){background:var(--warn);filter:brightness(1.1)}
+.step{display:flex;flex-direction:column;gap:8px;min-width:0}
+.step h3 i{font:500 .75rem var(--fm);font-style:normal;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+tr.t td{background:var(--m-bg)}
+tr.f td{color:var(--muted)}
+tr.u td{background:var(--r-bg)}
+tr.t td.st{color:var(--m)}
+tr.u td.st{color:var(--r)}
+.msg.info{background:var(--surface2);color:var(--ink)}
+.score{font:500 .85rem var(--fm);color:var(--muted)}
+details .tables{margin-top:10px}
+.btn.p:hover:not(:disabled){background:var(--accent);filter:brightness(1.25)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 09 dari 20 · PostgreSQL</p><h1>Subquery</h1>
+<p class="intro">Pelajari subquery, correlated subquery, IN, EXISTS, ANY, dan ALL. Lihat hasil query bagian dalam lebih dulu, lalu bagaimana query luar memakainya.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="08-Lab_PostgreSQL_Data_Types.html">← Lab 08: PostgreSQL Data Types</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="10-Lab_Common_Table_Expression_CTE.html">Lab 10: Common Table Expression (CTE) →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const BASE_P=[[1,'Kopi Gayo','Minuman',45000],[2,'Teh Tarik','Minuman',18000],[3,'Roti Bakar','Makanan',25000],[4,'Nasi Goreng','Makanan',35000],[5,'Es Jeruk','Minuman',15000],[6,'Pisang Goreng','Camilan',12000],[7,'Keripik','Camilan',18000],[8,'Air Mineral',null,5000]];
+const BASE_I=[[1,1,20],[1,2,5],[2,1,0],[3,2,12],[4,1,8],[5,2,30],[6,3,40],[null,2,7]];
+const PC=['produk_id','nama','kategori','harga'],IC=['produk_id','gudang_id','jumlah'];
+const mk=(a,c)=>a.map(r=>({...Object.fromEntries(c.map((k,i)=>[k,r[i]])),on:true}));
+const fresh=()=>({p:mk(BASE_P,PC),i:mk(BASE_I,IC)});
+const S0=()=>({
+sub:{place:'WHERE',op:'>',fn:'AVG(harga)',kat:'semua',outer:'AVG',inner:'COUNT(*)',min:'10'},
+cor:{ex:'termahal per kategori'},
+in:{act:'SELECT',not:false,gud:'1',nonull:false,two:false},
+ex:{act:'SELECT',not:false,gud:'semua',min:'(tanpa)',cor:true},
+any:{op:'>',kat:'Makanan',nul:false},
+all:{op:'>',kat:'Minuman',nul:false}});
+let DB=fresh(),S=S0(),tab='sub',pos=0,timer=null,QA={},msg='';
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(typeof v==='number'?Math.round(v*100)/100:v);
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|WHERE|AS|JOIN|LEFT|ON|USING|IN|NOT|EXISTS|ANY|ALL|AND|IS|NULL|UNION|UPDATE|SET|DELETE|RETURNING|GROUP|BY|MAX|MIN|AVG|SUM|COUNT)\b|\b(\d+(?:\.\d+)?)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+/* ---------- mesin: logika tiga nilai (true, false, null) ---------- */
+const P=()=>DB.p.filter(r=>r.on),I=()=>DB.i.filter(r=>r.on);
+const cmp=(a,op,b)=>a==null||b==null?null:({'=':a===b,'<>':a!==b,'>':a>b,'<':a<b,'>=':a>=b,'<=':a<=b})[op];
+const anyOf=(v,op,list)=>{const t=list.map(x=>cmp(v,op,x));return t.includes(true)?true:t.includes(null)?null:false};
+const allOf=(v,op,list)=>{const t=list.map(x=>cmp(v,op,x));return t.includes(false)?false:t.includes(null)?null:true};
+const neg=v=>v===null?null:!v;
+const agg=(fn,vals)=>{const v=vals.filter(x=>x!=null);if(fn==='COUNT')return v.length;if(!v.length)return null;const s=v.reduce((a,b)=>a+b,0);return fn==='SUM'?s:fn==='AVG'?s/v.length:fn==='MAX'?Math.max(...v):Math.min(...v)};
+const katW=k=>k==='semua'?'':`\n  WHERE kategori = '${k}'`;
+const katF=k=>P().filter(r=>k==='semua'||r.kategori===k);
+const pick=(r,cols)=>Object.fromEntries(cols.map(c=>[c,r[c]]));
+const MANY='ERROR:  more than one row returned by a subquery used as an expression';
+/* ---------- tab 1: letak subquery ---------- */
+function runSub(){const s=S.sub;
+if(s.place==='WHERE'||s.place==='SELECT'){
+ const many=s.fn==='harga',src=katF(s.kat),fn=s.fn.slice(0,3);
+ const innerSql=`SELECT ${s.fn}\n  FROM produk${katW(s.kat)}`;
+ const inner=many?src.map(r=>({harga:r.harga})):[{[fn.toLowerCase()]:agg(fn,src.map(r=>r.harga))}];
+ const icols=[many?'harga':fn.toLowerCase()];
+ const err=inner.length>1&&(s.place==='SELECT'||P().length)?MANY:'';
+ const val=inner.length?inner[0][icols[0]]:null;
+ if(s.place==='WHERE'){const marks=P().map(r=>({r,v:cmp(r.harga,s.op,val)}));
+  return{sql:`SELECT nama, harga\nFROM produk\nWHERE harga ${s.op} (\n  ${innerSql}\n);`,innerSql,icols,inner,err,val,marks,cols:['nama','harga'],rows:marks.filter(m=>m.v===true).map(m=>pick(m.r,['nama','harga']))}}
+ return{sql:`SELECT nama, harga, (\n  ${innerSql}\n) AS pembanding\nFROM produk;`,innerSql,icols,inner,err,val,cols:['nama','harga','pembanding'],rows:P().map(r=>({nama:r.nama,harga:r.harga,pembanding:val}))}}
+if(s.place==='FROM'){
+ const col=s.inner==='COUNT(*)'?'jumlah_produk':'total_harga',g=new Map();
+ P().forEach(r=>{if(!g.has(r.kategori))g.set(r.kategori,[]);g.get(r.kategori).push(r.harga)});
+ const inner=[...g].map(([k,v])=>({kategori:k,[col]:s.inner==='COUNT(*)'?v.length:agg('SUM',v)}));
+ const innerSql=`SELECT kategori, ${s.inner} AS ${col}\n  FROM produk\n  GROUP BY kategori`,out=s.outer.toLowerCase();
+ return{sql:`SELECT ${s.outer}(${col})\nFROM (\n  ${innerSql}\n) AS t;`,innerSql,icols:['kategori',col],inner,cols:[out],rows:[{[out]:agg(s.outer,inner.map(r=>r[col]))}]}}
+const inner=I().filter(r=>r.jumlah>+s.min).map(r=>pick(r,IC));
+const innerSql=`SELECT produk_id, gudang_id, jumlah\n  FROM inventori\n  WHERE jumlah > ${s.min}`,rows=[];
+P().forEach(p=>inner.forEach(i=>{if(cmp(p.produk_id,'=',i.produk_id))rows.push({nama:p.nama,gudang_id:i.gudang_id,jumlah:i.jumlah})}));
+return{sql:`SELECT nama, gudang_id, jumlah\nFROM produk\nJOIN (\n  ${innerSql}\n) AS i USING (produk_id);`,innerSql,icols:IC,inner,cols:['nama','gudang_id','jumlah'],rows}}
+/* ---------- tab 2: correlated ---------- */
+const COR={
+'termahal per kategori':{fn:'MAX',op:'='},
+'di atas rata-rata kategori':{fn:'AVG',op:'>'},
+'total stok per produk':{fn:'SUM'}};
+function runCor(){const e=COR[S.cor.ex],stok=e.fn==='SUM';
+const steps=P().map(p=>{const read=stok?I().filter(i=>cmp(i.produk_id,'=',p.produk_id)):P().filter(x=>cmp(x.kategori,'=',p.kategori));
+ const val=agg(e.fn,read.map(x=>stok?x.jumlah:x.harga));
+ const keep=stok?true:cmp(p.harga,e.op,val);
+ const out=stok?{nama:p.nama,total_stok:val}:pick(p,['nama','kategori','harga']);
+ const now=stok?`SELECT SUM(jumlah) FROM inventori AS i WHERE i.produk_id = ${p.produk_id};`:`SELECT ${e.fn}(harga) FROM produk AS p2 WHERE p2.kategori = ${p.kategori==null?'NULL':`'${p.kategori}'`};`;
+ return{p,read,val,keep,out,now}});
+const sql=stok?`SELECT p.nama, (\n  SELECT SUM(i.jumlah)\n  FROM inventori AS i\n  WHERE i.produk_id = p.produk_id\n) AS total_stok\nFROM produk AS p;`
+:`SELECT p1.nama, p1.kategori, p1.harga\nFROM produk AS p1\nWHERE p1.harga ${e.op} (\n  SELECT ${e.fn}(p2.harga)\n  FROM produk AS p2\n  WHERE p2.kategori = p1.kategori\n);`;
+const join=stok?`SELECT p.nama, SUM(i.jumlah) AS total_stok\nFROM produk AS p\nLEFT JOIN inventori AS i ON i.produk_id = p.produk_id\nGROUP BY p.produk_id, p.nama;`
+:`SELECT p1.nama, p1.kategori, p1.harga\nFROM produk AS p1\nJOIN (\n  SELECT kategori, ${e.fn}(harga) AS acuan\n  FROM produk\n  GROUP BY kategori\n) AS g ON p1.kategori = g.kategori AND p1.harga ${e.op} g.acuan;`;
+return{sql,join,steps,stok,cols:stok?['nama','total_stok']:['nama','kategori','harga'],rows:steps.filter(s=>s.keep===true).map(s=>s.out)}}
+/* ---------- tab 3 & 4: IN dan EXISTS, juga untuk UPDATE / DELETE ---------- */
+function stmt(act,where){return act==='SELECT'?`SELECT p.nama, p.harga\nFROM produk AS p\nWHERE ${where};`:act==='UPDATE'?`UPDATE produk AS p\nSET harga = harga * 0.9\nWHERE ${where}\nRETURNING p.nama, p.harga;`:`DELETE FROM produk AS p\nWHERE ${where}\nRETURNING p.nama, p.harga;`}
+function finish(act,marks){const hit=marks.filter(m=>m.v===true);
+return{marks,hit:hit.map(m=>m.r),cols:['nama','harga'],rows:hit.map(m=>({nama:m.r.nama,harga:act==='UPDATE'?Math.round(m.r.harga*9/10):m.r.harga}))}}
+function runIn(){const s=S.in,w=[];
+if(s.gud!=='semua')w.push(`gudang_id = ${s.gud}`);if(s.nonull)w.push('produk_id IS NOT NULL');
+const src=I().filter(i=>(s.gud==='semua'||i.gudang_id===+s.gud)&&(!s.nonull||i.produk_id!=null));
+const cols=s.two?['produk_id','gudang_id']:['produk_id'];
+const innerSql=`SELECT ${cols.join(', ')}\n  FROM inventori${w.length?'\n  WHERE '+w.join(' AND '):''}`;
+const list=src.map(i=>i.produk_id),err=s.two?'ERROR:  subquery has too many columns':'';
+const marks=P().map(r=>{const v=anyOf(r.produk_id,'=',list);return{r,v:s.not?neg(v):v}});
+return{...finish(s.act,marks),sql:stmt(s.act,`p.produk_id ${s.not?'NOT ':''}IN (\n  ${innerSql}\n)`),innerSql,icols:cols,inner:src.map(i=>pick(i,cols)),err}}
+function runEx(){const s=S.ex,w=[];
+if(s.cor)w.push('i.produk_id = p.produk_id');if(s.gud!=='semua')w.push(`i.gudang_id = ${s.gud}`);if(s.min!=='(tanpa)')w.push(`i.jumlah > ${s.min}`);
+const innerSql=`SELECT 1\n  FROM inventori AS i${w.length?'\n  WHERE '+w.join('\n    AND '):''}`;
+const marks=P().map(r=>{const found=I().filter(i=>(!s.cor||cmp(i.produk_id,'=',r.produk_id))&&(s.gud==='semua'||i.gudang_id===+s.gud)&&(s.min==='(tanpa)'||i.jumlah>+s.min));return{r,v:s.not?!found.length:!!found.length,n:found.length}});
+return{...finish(s.act,marks),sql:stmt(s.act,`${s.not?'NOT ':''}EXISTS (\n  ${innerSql}\n)`),innerSql}}
+/* ---------- tab 5 & 6: ANY dan ALL ---------- */
+function runQ(kind){const s=S[kind],K=kind.toUpperCase(),isAny=kind==='any';
+const list=[...katF(s.kat).map(r=>r.harga),...(s.nul?[null]:[])];
+const innerSql=`SELECT harga\n  FROM produk${katW(s.kat)}${s.nul?'\n  UNION ALL SELECT NULL':''}`;
+const marks=P().map(r=>({r,v:(isAny?anyOf:allOf)(r.harga,s.op,list),each:list.map(x=>cmp(r.harga,s.op,x))}));
+const q=where=>`SELECT nama, kategori, harga\nFROM produk\nWHERE ${where};`;
+let alt=null;const gt=s.op[0]==='>',lt=s.op[0]==='<'&&s.op!=='<>';
+if(gt||lt){const fn=(gt===isAny)?'MIN':'MAX',val=agg(fn,list);
+ alt={fn,val,sql:q(`harga ${s.op} (\n  SELECT ${fn}(harga)\n  FROM (\n  ${innerSql}\n  ) AS s\n)`),rows:P().filter(r=>cmp(r.harga,s.op,val)===true).map(r=>pick(r,['nama','kategori','harga']))}}
+return{sql:q(`harga ${s.op} ${K} (\n  ${innerSql}\n)`),innerSql,icols:['harga'],inner:list.map(x=>({harga:x})),list,marks,alt,cols:['nama','kategori','harga'],rows:marks.filter(m=>m.v===true).map(m=>pick(m.r,['nama','kategori','harga']))}}
+const RUN={sub:runSub,cor:runCor,in:runIn,ex:runEx,any:()=>runQ('any'),all:()=>runQ('all')};
+/* ---------- konten ---------- */
+const INFO={
+sub:{t:'Subquery: query di dalam query',lead:'Subquery adalah query yang ditulis di dalam query lain. Query pembungkusnya disebut <i>outer query</i>. Bentuk hasil subquery menentukan tempatnya: satu nilai untuk SELECT dan WHERE, sekumpulan baris dan kolom untuk FROM dan JOIN.',awas:['Subquery selalu diapit tanda kurung.','Subquery yang dipakai sebagai satu nilai tidak boleh mengembalikan lebih dari satu baris. Pilih <code>harga</code> pada kontrol "ambil" untuk melihat errornya.','Jika subquery satu nilai tidak mengembalikan baris, nilainya NULL.','Subquery di FROM atau JOIN sebaiknya diberi alias. Sebelum PostgreSQL 16, alias di FROM wajib.'],coba:'Coba: WHERE harga > AVG, lalu pindahkan letak ke SELECT, FROM, dan JOIN.',link:'postgresql-subquery'},
+cor:{t:'Correlated Subquery: bergantung pada baris luar',lead:'Correlated subquery memakai nilai dari outer query, sehingga tidak bisa dijalankan sendirian. Secara konsep ia dihitung ulang untuk setiap baris luar.',awas:['Dihitung per baris, jadi bisa lambat pada tabel besar. Periksa dengan EXPLAIN dan pertimbangkan menulis ulang sebagai JOIN.','Beri alias berbeda (p1 dan p2) bila tabel yang sama dipakai di luar dan di dalam.','Air Mineral berkategori NULL: <code>p2.kategori = NULL</code> tidak pernah true, sehingga acuannya NULL.'],coba:'Coba: tekan Langkah berikutnya dan perhatikan nilai acuan berubah mengikuti kategori baris luar.',link:'postgresql-correlated-subquery'},
+in:{t:'Subquery dengan IN',lead:'<code>kolom IN (subquery)</code> bernilai true jika nilai kolom sama dengan salah satu nilai yang dikembalikan subquery. Dapat dipakai pada SELECT, UPDATE, dan DELETE.',awas:['Subquery untuk IN dengan satu kolom pembanding harus mengembalikan tepat satu kolom.','Jika subquery kosong, IN tidak meloloskan apa pun, sedangkan NOT IN meloloskan semua baris.','Jebakan NOT IN: satu NULL saja di hasil subquery membuat NOT IN tidak pernah true.'],coba:'Coba: centang NOT lalu pilih gudang 2. Hasilnya kosong karena ada stok tanpa produk_id. Kemudian centang "buang NULL".',link:'postgresql-where-in-subquery'},
+ex:{t:'EXISTS: apakah ada baris?',lead:'<code>EXISTS (subquery)</code> bernilai true jika subquery mengembalikan minimal satu baris. Isi kolomnya tidak dipakai, karena itu lazim ditulis <code>SELECT 1</code>.',awas:['EXISTS hanya menghasilkan true atau false, tidak pernah NULL.','Biasanya subquery dikorelasikan dengan baris luar. Tanpa korelasi, hasilnya sama untuk semua baris: semua lolos atau semua gugur.','NOT EXISTS aman terhadap NULL, sehingga sering lebih dipilih daripada NOT IN.'],coba:'Coba: matikan korelasi, lalu bandingkan DELETE dengan NOT EXISTS saat korelasi menyala.',link:'postgresql-exists'},
+any:{t:'ANY: cukup satu yang benar',lead:'<code>nilai operator ANY (subquery)</code> bernilai true jika perbandingan benar untuk <b>minimal satu</b> nilai hasil subquery. SOME adalah sinonim ANY.',awas:['<code>= ANY</code> sama artinya dengan IN.','Subquery kosong membuat ANY bernilai <b>false</b>. Sebagian tutorial menulis true, itu keliru.','Jika tidak ada yang true tetapi ada perbandingan dengan NULL, hasilnya NULL.','<code>&gt; ANY</code> mirip <code>&gt; MIN</code>, dan <code>&lt; ANY</code> mirip <code>&lt; MAX</code>.'],coba:'Coba: pilih kategori Beku (hasil subquery kosong), lalu pilih operator =.',link:'postgresql-any'},
+all:{t:'ALL: semuanya harus benar',lead:'<code>nilai operator ALL (subquery)</code> bernilai true jika perbandingan benar untuk <b>setiap</b> nilai hasil subquery.',awas:['Subquery kosong membuat ALL bernilai <b>true</b>, sehingga semua baris lolos.','<code>&gt; ALL</code> mirip <code>&gt; MAX</code>, tetapi berbeda saat hasil subquery kosong atau berisi NULL.','Satu NULL di hasil subquery membuat ALL tidak pernah true.','<code>&lt;&gt; ALL</code> sama artinya dengan NOT IN.'],coba:'Coba: pilih kategori Beku, lalu bandingkan dengan versi MAX di bawah hasil. Setelah itu centang NULL.',link:'postgresql-all'}};
+/* kuis: [soal, pilihan, indeks benar, penjelasan] */
+const QZ={
+sub:[['Subquery di WHERE harga = (...) boleh mengembalikan berapa baris?',['Paling banyak satu','Berapa saja','Minimal dua'],0,'Operator = membutuhkan satu nilai. Lebih dari satu baris menghasilkan error.'],['Subquery yang mengembalikan banyak baris dan kolom cocok diletakkan di?',['SELECT sebagai satu kolom','Sisi kanan operator >','FROM atau JOIN'],2,'FROM dan JOIN menerima sekumpulan baris dan kolom.'],['Apa nilai subquery satu nilai yang tidak mengembalikan baris?',['0','NULL','Error'],1,'Tidak ada baris berarti nilainya NULL.']],
+cor:[['Apa ciri correlated subquery?',['Selalu berada di FROM','Memakai kolom dari outer query','Tidak memakai WHERE'],1,'Ia bergantung pada baris yang sedang diproses di luar.'],['Mengapa Air Mineral tidak muncul pada "termahal per kategori"?',['Harganya paling murah','Kategorinya NULL sehingga subquery tidak menemukan baris','Karena tidak punya stok'],1,'NULL = NULL tidak bernilai true, jadi acuannya NULL.'],['Alternatif yang sering lebih cepat untuk tabel besar?',['JOIN dengan subquery yang sudah dikelompokkan','Menulis subquery dua kali','Menambah DISTINCT'],0,'Agregat dihitung sekali per kelompok. Tetap ukur dengan EXPLAIN.']],
+in:[['x NOT IN (1, 2, NULL) untuk x = 5 bernilai?',['true','false','NULL'],2,'5 <> NULL tidak diketahui, jadi seluruh hasilnya NULL.'],['Subquery IN kosong pada DELETE ... WHERE id IN (...). Akibatnya?',['Tidak ada baris terhapus','Semua baris terhapus','Error'],0,'Tidak ada nilai yang cocok.'],['p.produk_id IN (SELECT produk_id, gudang_id FROM inventori) akan?',['Memakai kolom pertama saja','Error karena kolom subquery terlalu banyak','Memakai kedua kolom'],1,'Jumlah kolom harus sesuai dengan sisi kiri.']],
+ex:[['Apa yang diperiksa EXISTS?',['Apakah kolom bernilai TRUE','Apakah subquery mengembalikan minimal satu baris','Jumlah baris tepat satu'],1,'Hanya keberadaan baris yang dilihat.'],['SELECT 1 dalam EXISTS berarti?',['Mengambil satu baris saja','Angka pengisi, hasil EXISTS tidak berubah','Mengambil kolom pertama'],1,'Isi SELECT tidak memengaruhi EXISTS.'],['EXISTS (SELECT NULL) bernilai?',['true','false','NULL'],0,'Ada satu baris, walau isinya NULL.']],
+any:[['harga > ANY (45000, 18000) untuk harga 25000?',['true','false','NULL'],0,'25000 > 18000, satu saja sudah cukup.'],['ANY terhadap subquery kosong bernilai?',['true','NULL','false'],2,'Tidak ada satu pun perbandingan yang true.'],['kolom = ANY (subquery) setara dengan?',['kolom IN (subquery)','EXISTS (subquery)','kolom = ALL (subquery)'],0,'Keduanya mencari minimal satu yang sama.']],
+all:[['harga > ALL (45000, 18000) untuk harga 25000?',['true','false','NULL'],1,'25000 tidak lebih besar dari 45000.'],['ALL terhadap subquery kosong bernilai?',['true','false','NULL'],0,'Tidak ada perbandingan yang gagal.'],['Apa padanan NOT IN?',['= ALL','<> ANY','<> ALL'],2,'Nilai harus berbeda dari semua anggota.']]};
+/* ---------- tampilan ---------- */
+const sel=(k,o,cur,label)=>`<select data-k="${k}" aria-label="${label||k}">${o.map(x=>`<option value="${h(x)}"${String(x)===String(cur)?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+const chk=(k,v,t)=>`<label class="chk"><input type="checkbox" data-k="${k}"${v?' checked':''}> ${t}</label>`;
+const row=(l,x)=>`<div class="row"><b>${l}</b>${x}</div>`;
+const table=(cols,rows,cls)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map((r,i)=>`<tr class="${cls?cls(i):''}">${cols.map(c=>`<td${c==='status'?' class="st"':''}>${c==='status'?h(r[c]):nv(r[c])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}"><span class="null">tidak ada baris</span></td></tr>`}</tbody></table></div>`;
+const tri=v=>v===true?'t':v===null?'u':'f';
+const marked=(marks,cols,labels,extra)=>table([...cols,...(extra?[extra[0]]:[]),'status'],marks.map(m=>({...m.r,...(extra?{[extra[0]]:extra[1](m)}:{}),status:m.v===true?'✓ '+labels[0]:m.v===null?'? NULL, '+labels[1]:'✗ '+labels[1]})),i=>tri(marks[i].v));
+const step=(n,title,body)=>`<div class="step"><h3><i>${n}</i>${title}</h3>${body}</div>`;
+const result=(r)=>`<div class="sum"><b>${r.rows.length}</b> baris dikembalikan.</div>${table(r.cols,r.rows)}`;
+const bad=t=>`<div class="msg">${h(t)}</div>`,note=t=>`<div class="msg info">${t}</div>`;
+function controls(){const s=S[tab];
+if(tab==='sub')return row('letak',sel('sub.place',['WHERE','SELECT','FROM','JOIN'],s.place,'letak subquery'))+
+ (s.place==='WHERE'||s.place==='SELECT'?(s.place==='WHERE'?row('pembanding','harga '+sel('sub.op',['=','<>','>','<','>=','<='],s.op,'operator')):'')+row('ambil',sel('sub.fn',['MAX(harga)','MIN(harga)','AVG(harga)','harga'],s.fn,'kolom subquery')+' dari kategori '+sel('sub.kat',['semua','Minuman','Makanan','Camilan','Beku'],s.kat,'kategori'))
+ :s.place==='FROM'?row('luar',sel('sub.outer',['AVG','MAX','MIN','SUM'],s.outer,'agregat luar'))+row('dalam',sel('sub.inner',['COUNT(*)','SUM(harga)'],s.inner,'agregat dalam')+' per kategori')
+ :row('jumlah >',sel('sub.min',['0','5','10','20','100'],s.min,'batas jumlah')));
+if(tab==='cor')return row('contoh',sel('cor.ex',Object.keys(COR),s.ex,'contoh'));
+if(tab==='in')return row('perintah',sel('in.act',['SELECT','UPDATE','DELETE'],s.act,'perintah')+chk('in.not',s.not,'NOT'))+row('gudang',sel('in.gud',['1','2','3','9','semua'],s.gud,'gudang')+chk('in.nonull',s.nonull,'buang NULL')+chk('in.two',s.two,'contoh error: dua kolom'));
+if(tab==='ex')return row('perintah',sel('ex.act',['SELECT','UPDATE','DELETE'],s.act,'perintah')+chk('ex.not',s.not,'NOT'))+row('syarat',chk('ex.cor',s.cor,'korelasi produk_id')+' gudang '+sel('ex.gud',['semua','1','2','3','9'],s.gud,'gudang')+' jumlah &gt; '+sel('ex.min',['(tanpa)','0','10','25','100'],s.min,'batas jumlah'));
+return row('operator','harga '+sel(tab+'.op',['=','<>','>','<','>=','<='],s.op,'operator')+' '+tab.toUpperCase())+row('subquery','harga kategori '+sel(tab+'.kat',['semua','Minuman','Makanan','Camilan','Beku'],s.kat,'kategori')+chk(tab+'.nul',s.nul,'tambahkan NULL'))}
+function out(){const r=RUN[tab](),s=S[tab],sql=`<pre>${hl(r.sql)}</pre>`;
+if(tab==='cor'){const n=r.steps.length;pos=Math.min(pos,n);const cur=pos?r.steps[pos-1]:null,done=r.steps.slice(0,pos).filter(x=>x.keep===true).map(x=>x.out);
+ const say=!cur?'Tekan Langkah berikutnya. Tiap langkah mengambil satu baris luar, lalu menjalankan subquery memakai nilai baris itu.'
+ :r.stok?`${h(cur.p.nama)}: subquery membaca ${cur.read.length} baris inventori, total_stok = ${nv(cur.val)}.`
+ :`${h(cur.p.nama)}: acuan = ${nv(cur.val)}. ${cur.p.harga} ${COR[s.ex].op} ${nv(cur.val)} bernilai <b>${cur.keep===null?'NULL':cur.keep}</b>, baris ${cur.keep===true?'masuk hasil':'tidak masuk hasil'}.`;
+ const icols=r.stok?IC:['nama','kategori','harga'];
+ return sql+`<div class="row"><button class="btn p" data-a="step" type="button"${pos>=n?' disabled':''}>Langkah berikutnya</button><button class="btn" data-a="play" type="button">${timer?'Jeda':'Putar otomatis'}</button><button class="btn" data-a="end" type="button">Hasil akhir</button><button class="btn" data-a="back" type="button">Ulangi</button></div><div class="narr" aria-live="polite">${say}</div>
+ <div class="tables">${step('1',`Baris luar (${pos} dari ${n})`,table(['nama','kategori','harga'],r.steps.map(x=>x.p),i=>i===pos-1?'cur':''))}${step('2','Subquery untuk baris ini',cur?`<pre>${hl(cur.now)}</pre>${table(icols,cur.read)}`:note('Belum dijalankan.'))}</div>
+ ${step('3','Hasil sejauh ini',`<div class="sum"><b>${done.length}</b> baris. Total hasil akhir: <b>${r.rows.length}</b> baris.</div>${table(r.cols,done)}`)}
+ <h3>Ditulis ulang dengan JOIN</h3><pre>${hl(r.join)}</pre>`}
+const inner=(title)=>step('1',title||'Subquery dijalankan',`<pre>${hl(r.innerSql.replace(/\n  /g,'\n')+';')}</pre>${r.inner?table(r.icols,r.inner):''}`);
+if(tab==='sub'){let two;
+ if(r.err)two=bad(r.err);
+ else if(s.place==='WHERE')two=`<div class="sum">Outer query membandingkan harga ${h(s.op)} <b>${nv(r.val)}</b>.</div>${marked(r.marks,['nama','harga'],['lolos','tersaring'])}${result(r)}`;
+ else two=result(r);
+ return sql+`<div class="tables">${inner()}${step('2','Outer query memakai hasilnya',two)}</div>`}
+if(tab==='in'||tab==='ex'){const act=s.act,labels=act==='SELECT'?['lolos','tersaring']:act==='UPDATE'?['diubah','tetap']:['dihapus','tetap'];
+ let first,second,extra='';
+ if(tab==='in'){first=inner();second=r.err?bad(r.err):marked(r.marks,['produk_id','nama','harga'],labels);
+  if(!r.err&&s.not&&r.inner.some(x=>x.produk_id==null))extra=note('Hasil subquery berisi NULL, sehingga NOT IN tidak pernah bernilai true.')}
+ else{first=step('1','Subquery diperiksa per baris luar',`<pre>${hl(r.innerSql.replace(/\n  /g,'\n')+';')}</pre>${table(IC,I())}`);second=marked(r.marks,['produk_id','nama','harga'],labels,['baris ditemukan',m=>m.n]);
+  if(!s.cor)extra=note('Tanpa korelasi, jawaban EXISTS sama untuk setiap produk.')}
+ const run=act==='SELECT'||r.err?'':`<div class="row"><button class="btn d" data-a="exec" type="button">Jalankan ${act}</button><span class="why">Mengubah tabel produk. Tombol Reset data mengembalikannya.</span></div>`;
+ return sql+extra+`<div class="tables">${first}${step('2','Outer query menguji tiap produk',second)}</div>`+(r.err?'':step('3',act==='SELECT'?'Hasil':'Pratinjau RETURNING',result(r)))+run+(msg?note(msg):'')}
+const K=tab.toUpperCase(),show=m=>{if(!r.list.length)return'(kosong)';const t=m.each.filter(x=>x===true).length,n=m.each.filter(x=>x===null).length;return`${t} dari ${r.list.length} true${n?`, ${n} NULL`:''}`};
+let alt='';
+if(r.alt){const same=JSON.stringify(r.alt.rows)===JSON.stringify(r.rows);
+ alt=`<h3>Dibandingkan dengan versi ${r.alt.fn}</h3><pre>${hl(r.alt.sql)}</pre><div class="msg ${same?'info':''}">${r.alt.fn} = ${nv(r.alt.val)}. Versi ini mengembalikan ${r.alt.rows.length} baris, versi ${K} ${r.rows.length} baris. ${same?'Sama untuk data ini.':'BERBEDA: hasil subquery kosong atau berisi NULL.'}</div>`}
+return sql+`<div class="tables">${inner()}${step('2',`Tiap harga diuji terhadap ${K==='ANY'?'minimal satu':'semua'} nilai`,marked(r.marks,['nama','harga'],['lolos','tersaring'],['perbandingan',show]))}</div>${step('3','Hasil',result(r))}${alt}`}
+function quiz(){const done=QZ[tab].map((q,i)=>QA[tab+i]).filter(a=>a!=null).length,ok=QZ[tab].filter((q,i)=>QA[tab+i]===q[2]).length;
+return`<div class="row"><span class="score">Skor tab ini: ${ok} benar dari ${done} dijawab (${QZ[tab].length} soal)</span>${done?'<button class="btn" data-a="requiz" type="button">Ulangi kuis</button>':''}</div>`+QZ[tab].map((x,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(x[0])}</p>${x[1].map((o,j)=>`<button class="opt${a!=null?(j===x[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===x[2]?'Benar. ':'Belum tepat. '}${h(x[3])}</p>`:''}</div>`}).join('')}
+const source=(key,name,cols)=>`<div class="tbl"><div class="tt">${name}</div><div class="scroll"><table><thead><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${DB[key].map((r,i)=>`<tr class="${r.on?'':'off'}"><td class="cb"><input type="checkbox" data-on="${key}" data-i="${i}"${r.on?' checked':''} aria-label="Sertakan baris ${i+1} tabel ${name}"></td>${cols.map(c=>`<td>${nv(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+const sources=()=>source('p','produk',PC)+source('i','inventori',IC);
+let srcOpen=false;
+function page(){const i=INFO[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card"><h2>Lab</h2><div class="ctrl" id="ctrl">${controls()}</div><div class="step" id="out" style="gap:14px">${out()}</div>
+<details id="src"${srcOpen?' open':''}><summary class="why">Tabel sumber: produk dan inventori (hilangkan centang untuk mematikan baris)</summary><div class="tables" id="srct">${sources()}</div></details></section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz" class="step">${quiz()}</div></section></div>`;
+$('src').addEventListener('toggle',e=>srcOpen=e.target.open)}
+const TABS=[['sub','Subquery'],['cor','Correlated'],['in','IN'],['ex','EXISTS'],['any','ANY'],['all','ALL']];
+const tabs=()=>$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('');
+const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+const redo=()=>$('out').innerHTML=out();
+function go(t){stop();tab=t;pos=0;msg='';tabs();page()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.t){go(d.t);try{history.replaceState(null,'','#'+d.t)}catch(_){}return}
+if(d.q!==undefined){QA[tab+d.q]=+d.o;return $('quiz').innerHTML=quiz()}
+if(d.a==='requiz'){QZ[tab].forEach((q,i)=>delete QA[tab+i]);return $('quiz').innerHTML=quiz()}
+if(b.id==='reset'){stop();DB=fresh();S=S0();pos=0;msg='';return page()}
+const total=()=>runCor().steps.length;
+if(d.a==='step'){pos=Math.min(pos+1,total());return redo()}
+if(d.a==='end'){stop();pos=total();return redo()}
+if(d.a==='back'){stop();pos=0;return redo()}
+if(d.a==='play'){if(timer){stop();return redo()}if(pos>=total())pos=0;timer=setInterval(()=>{pos++;if(pos>=total())stop();redo()},1300);return redo()}
+if(d.a==='exec'){const r=RUN[tab](),act=S[tab].act,ids=new Set(r.hit);
+ if(act==='UPDATE')r.hit.forEach(x=>x.harga=Math.round(x.harga*9/10));else DB.p=DB.p.filter(x=>!ids.has(x));
+ msg=`${act} ${ids.size}: ${ids.size} baris ${act==='UPDATE'?'diubah':'dihapus'}. Pratinjau di atas kini memakai data terbaru.`;redo();$('srct').innerHTML=sources()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.on){stop();DB[d.on][+d.i].on=t.checked;pos=0;msg='';redo();$('srct').innerHTML=sources();return}
+if(!d.k)return;stop();const[a,b]=d.k.split('.');S[a][b]=t.type==='checkbox'?t.checked:t.value;pos=0;msg='';$('ctrl').innerHTML=controls();redo();
+const again=document.querySelector(`[data-k="${d.k}"]`);if(again)again.focus()});
+const EXTRA={"sub": {"tag": "Query di dalam query", "syn": "SELECT kolom\nFROM tabel\nWHERE kolom > (SELECT AVG(kolom) FROM tabel);"}, "cor": {"tag": "Subquery yang memakai nilai baris luar", "syn": "SELECT kolom FROM tabel AS t1\nWHERE kolom > (\n  SELECT AVG(kolom) FROM tabel AS t2\n  WHERE t2.grup = t1.grup\n);"}, "in": {"tag": "Cocok dengan hasil subquery", "syn": "SELECT kolom FROM tabel\nWHERE kolom IN (SELECT kolom FROM tabel_lain);"}, "ex": {"tag": "Apakah subquery mengembalikan baris?", "syn": "SELECT kolom FROM tabel t\nWHERE EXISTS (\n  SELECT 1 FROM tabel_lain l WHERE l.id = t.id\n);"}, "any": {"tag": "Cukup satu perbandingan yang benar", "syn": "SELECT kolom FROM tabel\nWHERE kolom > ANY (SELECT kolom FROM tabel_lain);"}, "all": {"tag": "Semua perbandingan harus benar", "syn": "SELECT kolom FROM tabel\nWHERE kolom > ALL (SELECT kolom FROM tabel_lain);"}};
+Object.keys(EXTRA).forEach(k=>Object.assign(INFO[k],EXTRA[k]));
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'sub');
+
+</script></body></html>

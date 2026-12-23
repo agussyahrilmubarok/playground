@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 12: Database Views</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar View dan Materialized View di PostgreSQL. Ubah data tabel, lihat View selalu terbarui, lihat Materialized View menjadi basi lalu di-REFRESH, bandingkan jumlah baris yang dibaca, dan kerjakan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+@media(max-width:800px){.two,.tables{grid-template-columns:minmax(0,1fr)!important}.card{padding:16px}}
+select,input[type=number]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:.82rem var(--fm)}
+.chip{padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
+.chip.v{background:var(--m-bg);border-color:var(--m)}
+.chip.q{background:var(--l-bg);border-color:var(--l)}
+.tables{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.tables.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm);flex-wrap:wrap}
+td input[type=number]{width:96px;padding:2px 6px}
+tr.new td{background:var(--m-bg)}
+tr.old td{background:var(--r-bg)}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px}
+.badge.ok{background:var(--m-bg);color:var(--m)}
+.badge.st{background:var(--warn-bg);color:var(--warn)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:.92rem;min-height:3.2em}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--warn-bg);color:var(--warn);font-family:var(--fm)}
+.cmp td:first-child{font-weight:600;white-space:normal}
+.cmp td{white-space:normal}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 12 dari 20 · PostgreSQL</p><h1>Database Views</h1>
+<p class="intro">Pelajari View dan Materialized View. Ubah data tabel, lalu amati kapan hasil ikut berubah dan kapan tidak.</p></div>
+<div class="row"><button class="btn" data-a="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"><button class="tab" data-a="tab" data-t="view" type="button">View</button><button class="tab" data-a="tab" data-t="mv" type="button">Materialized View</button></nav>
+<main id="app"></main>
+<footer class="foot"><a href="11-Lab_Selecting_Distinct_Rows.html">← Lab 11: Selecting Distinct Rows</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="13-Lab_Condition_Expressions.html">Lab 13: Condition Expressions →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const fresh=()=>({prod:[[1,'Kopi Gayo',1,45000],[2,'Teh Tarik',1,18000],[3,'Roti Bakar',2,25000],[4,'Nasi Goreng',2,35000],[5,'Pisang Goreng',3,12000],[6,'Air Mineral',null,5000],[7,'Es Jeruk',1,15000]].map(r=>({id:r[0],nama:r[1],kat:r[2],harga:r[3],on:true})),
+kat:[[1,'Minuman'],[2,'Makanan'],[3,'Camilan'],[4,'Beku']].map(r=>({id:r[0],nama:r[1]}))});
+let D=fresh(),tab='view',min=0,flt='',snap=null,mvMode='DATA',info='',log='',prev=new Set(),QA={},nid=8;
+const $=id=>document.getElementById(id),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('[^']*')|\b(CREATE|OR|REPLACE|MATERIALIZED|VIEW|WITH|NO|DATA|REFRESH|CONCURRENTLY|DROP|IF|EXISTS|UNIQUE|INDEX|ON|CHECK|OPTION|SELECT|FROM|AS|JOIN|WHERE|AND|GROUP|BY|COUNT|SUM|AVG|ROUND|UPDATE|SET)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const rp=v=>'Rp '+v.toLocaleString('id-ID'),kn=id=>D.kat.find(k=>k.id===id)?.nama;
+const viewRows=()=>D.prod.filter(p=>p.on&&p.kat!=null&&p.harga>=min&&(!flt||kn(p.kat)===flt)).map(p=>({id:p.id,produk:p.nama,harga:p.harga,kategori:kn(p.kat)}));
+const agg=()=>{const m={};D.prod.filter(p=>p.on&&p.kat!=null).forEach(p=>{const n=kn(p.kat);(m[n]??={kategori:n,jumlah:0,total:0});m[n].jumlah++;m[n].total+=p.harga});
+return Object.values(m).map(x=>({...x,rata:Math.round(x.total/x.jumlah)})).sort((a,b)=>a.kategori.localeCompare(b.kategori))};
+const isStale=()=>snap&&JSON.stringify(agg())!==JSON.stringify(snap);
+const T=(cols,rows,cls)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr class="${cls?cls(r):''}">${cols.map(c=>`<td>${c[2]?c[2](r[c[1]]):h(r[c[1]])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="why">Tidak ada baris.</td></tr>`}</tbody></table></div>`;
+const baseT=()=>`<div class="tbl"><div class="tt"><span class="dot l"></span>produk (tabel dasar, bisa diubah)</div><div class="scroll"><table><thead><tr><th></th><th>produk_id</th><th>nama</th><th>kategori</th><th>harga</th></tr></thead><tbody>${D.prod.map(p=>`<tr class="${p.on?'':'off'}"><td class="cb"><input type="checkbox" data-a="on" data-id="${p.id}" ${p.on?'checked':''} aria-label="Sertakan ${h(p.nama)}"></td><td>${p.id}</td><td>${h(p.nama)}</td><td>${p.kat==null?'<span class="null">NULL</span>':h(kn(p.kat))}</td><td><input type="number" step="1000" min="0" data-a="price" data-id="${p.id}" value="${p.harga}" aria-label="Harga ${h(p.nama)}"></td></tr>`).join('')}</tbody></table></div></div>`;
+const INFO={
+view:{t:'View',tag:'Query yang disimpan dengan nama',lead:'View adalah query SELECT yang diberi nama dan disimpan di database. Kamu memakainya seperti tabel, tetapi View tidak menyimpan data sendiri. Setiap kali di-SELECT, query di dalamnya dijalankan ulang pada data terbaru.',
+awas:['Ubah harga atau centang baris di tabel produk: hasil View langsung ikut berubah, tanpa perintah tambahan.','View menyederhanakan JOIN yang rumit, tetapi tidak membuat query lebih cepat karena tetap dijalankan ulang.','Air Mineral tidak muncul karena kategorinya NULL dan View memakai INNER JOIN.','View bisa membatasi kolom dan baris yang boleh dilihat pengguna tertentu.'],
+coba:'Coba: geser filter harga minimum, tambah produk baru, lalu perhatikan baris hijau yang baru muncul di hasil View.',
+extra:[['Mengganti dan menghapus View',"CREATE OR REPLACE VIEW v_produk_mahal AS\nSELECT p.produk_id, p.nama AS produk, p.harga\nFROM produk AS p\nWHERE p.harga >= 30000;\n\nDROP VIEW IF EXISTS v_produk_mahal;"],['View sederhana bisa diubah (updatable)',"CREATE VIEW v_produk_murah AS\nSELECT produk_id, nama, harga\nFROM produk\nWHERE harga < 20000\nWITH CHECK OPTION;\n\nUPDATE v_produk_murah SET harga = 14000 WHERE produk_id = 5;"]],
+note:'View sederhana (satu tabel, tanpa agregasi) bisa di-INSERT, UPDATE, dan DELETE. View dengan JOIN seperti pada lab ini tidak otomatis bisa diubah. WITH CHECK OPTION menolak perubahan yang membuat baris keluar dari syarat WHERE.',link:'postgresql-view'},
+mv:{t:'Materialized View',tag:'Hasil query yang disimpan secara fisik',lead:'Materialized View menyimpan hasil query seperti sebuah tabel. SELECT hanya membaca hasil yang sudah jadi, jadi cepat untuk query berat. Harganya: datanya bisa basi sampai kamu menjalankan REFRESH.',
+awas:['Ubah harga di tabel produk: hasil query langsung berubah, tetapi snapshot Materialized View tetap lama dan lencananya berubah menjadi Basi.','REFRESH MATERIALIZED VIEW menghitung ulang seluruh hasil dan menimpa snapshot lama.','Materialized View cocok untuk laporan atau dashboard berat yang tidak harus real-time.','WITH NO DATA membuat strukturnya saja. SELECT akan error sampai REFRESH pertama dijalankan.'],
+coba:'Coba: ubah harga Kopi Gayo, klik SELECT dari MV (data lama), lalu REFRESH dan SELECT lagi.',
+extra:[['REFRESH tanpa mengunci pembaca',"CREATE UNIQUE INDEX ON mv_ringkasan_kategori (kategori);\n\nREFRESH MATERIALIZED VIEW CONCURRENTLY mv_ringkasan_kategori;"],['Menghapus Materialized View',"DROP MATERIALIZED VIEW IF EXISTS mv_ringkasan_kategori;"]],
+note:'CONCURRENTLY membuat pembaca tetap bisa SELECT selama refresh, tetapi butuh minimal satu unique index pada Materialized View dan biasanya lebih lambat.',link:'postgresql-materialized-views'}};
+const QZ={view:[['Apa yang disimpan PostgreSQL saat kamu menjalankan CREATE VIEW?',['Salinan seluruh data hasil query','Definisi query-nya saja','Index dari tabel dasar'],1,'View hanya menyimpan definisi query. Datanya selalu diambil dari tabel dasar.'],['Harga di tabel produk diubah. Apa yang terjadi pada SELECT berikutnya dari View?',['Hasil sudah memakai harga baru','Hasil memakai harga lama sampai REFRESH','Terjadi error'],0,'View menjalankan ulang query pada data terbaru, jadi tidak pernah basi.'],['Apakah View otomatis membuat query lebih cepat?',['Ya, karena hasilnya di-cache','Tidak, query di dalamnya tetap dijalankan setiap kali'],1,'Fungsi utama View adalah menyederhanakan dan membatasi akses, bukan mempercepat.']],
+mv:[['Apa perbedaan utama Materialized View dengan View?',['Materialized View menyimpan hasil query secara fisik','Materialized View tidak bisa di-SELECT','Materialized View selalu real-time'],0,'Hasil disimpan seperti tabel, sehingga cepat dibaca tetapi bisa basi.'],['Data tabel dasar berubah. Kapan Materialized View ikut berubah?',['Seketika','Setelah REFRESH MATERIALIZED VIEW dijalankan','Tidak pernah'],1,'Snapshot hanya diperbarui oleh REFRESH.'],['Syarat memakai REFRESH ... CONCURRENTLY?',['Tidak ada syarat','Materialized View punya minimal satu unique index','Harus WITH NO DATA'],1,'PostgreSQL butuh unique index untuk membandingkan baris lama dan baru.']]};
+function quiz(){return`<section class="card"><h2>Uji pemahaman</h2>${QZ[tab].map((q,i)=>{const k=tab+i,a=QA[k];return`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'right':j===a?'wrong':''}" data-a="ans" data-k="${k}" data-o="${j}" type="button" ${a==null?'':'disabled'}>${o}</button>`).join('')}${a==null?'':`<p class="why"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`}</div>`}).join('')}</section>`}
+function head(i){return`<div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}
+<div class="flow"><span class="chip">produk</span>+<span class="chip">kategori</span>→<span class="chip q">query</span>→<span class="chip v">${tab==='view'?'v_produk_mahal':'mv_ringkasan_kategori'}</span><span class="why">${tab==='view'?'dihitung saat dipanggil':'disimpan sebagai snapshot'}</span></div>
+<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>`}
+function extra(i){return`<section class="card"><h2>Perintah penting lainnya</h2>${i.extra.map(e=>`<div><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}<p class="why">${i.note}</p></section>`}
+const btns=(l)=>`<div class="row">${l.map(b=>`<button class="btn ${b[2]?'p':''}" data-a="${b[0]}" type="button">${b[1]}</button>`).join('')}</div>`;
+function pageView(){const rows=viewRows(),keys=new Set(rows.map(r=>r.id+'|'+r.harga)),pr=prev;prev=keys;
+const q=`SELECT * FROM v_produk_mahal${flt?`\nWHERE kategori = '${flt}'`:''};`;
+const exp=`SELECT p.produk_id, p.nama AS produk, p.harga, k.nama AS kategori\nFROM produk AS p\nJOIN kategori AS k ON p.kategori_id = k.kategori_id\nWHERE p.harga >= ${min}${flt?`\n  AND k.nama = '${flt}'`:''};`;
+return head(INFO.view)+`<section class="card"><h2>Lab <span class="ctx">View</span></h2>
+<pre>${hl(`CREATE VIEW v_produk_mahal AS\nSELECT p.produk_id, p.nama AS produk, p.harga, k.nama AS kategori\nFROM produk AS p\nJOIN kategori AS k ON p.kategori_id = k.kategori_id\nWHERE p.harga >= ${min};`)}</pre>
+<div class="row"><label>Harga minimum: <input type="number" step="5000" min="0" data-a="min" value="${min}"></label><label>Filter kategori: <select data-a="flt"><option value="">Semua</option>${D.kat.map(k=>`<option${k.nama===flt?' selected':''}>${k.nama}</option>`).join('')}</select></label></div>
+<div class="tables">${baseT()}<div class="tbl"><div class="tt"><span class="dot m"></span>hasil SELECT dari v_produk_mahal<span class="badge ok">${rows.length} baris</span></div>${T([['produk_id','id'],['produk','produk'],['harga','harga',rp],['kategori','kategori']],rows,r=>pr.has(r.id+'|'+r.harga)?'':'new')}</div></div>
+${btns([['add','Tambah produk baru (Minuman)',1]])}
+<div class="legend"><span><i style="background:var(--m-bg);border:1px solid var(--m)"></i>baris baru atau berubah sejak tampilan sebelumnya</span></div>
+<div class="narr">${log||'Ubah harga, centang atau hapus centang baris, lalu lihat hasil View. Tidak ada langkah REFRESH, karena View selalu membaca data terbaru.'}</div></section>
+<section class="card"><h2>Di balik layar</h2><p class="why">Kamu menulis:</p><pre>${hl(q)}</pre><p class="why">PostgreSQL menggabungkannya dengan definisi View dan menjalankan query ini pada tabel dasar, setiap kali:</p><pre>${hl(exp)}</pre><p class="why">Karena itu View selalu segar, tetapi pekerjaan JOIN dan filter diulang pada setiap pemanggilan.</p></section>`+extra(INFO.view)+quiz()}
+function pageMv(){const live=agg(),st=isStale(),sn=snap||[];
+const cols=[['kategori','kategori'],['jumlah','jumlah'],['rata','rata',rp],['total','total',rp]];
+const lk=new Map(sn.map(r=>[r.kategori,JSON.stringify(r)]));
+return head(INFO.mv)+`<section class="card"><h2>Lab <span class="ctx">Materialized View</span></h2>
+<pre>${hl(`CREATE MATERIALIZED VIEW mv_ringkasan_kategori AS\nSELECT k.nama AS kategori, COUNT(*) AS jumlah,\n       ROUND(AVG(p.harga)) AS rata, SUM(p.harga) AS total\nFROM produk AS p\nJOIN kategori AS k ON p.kategori_id = k.kategori_id\nGROUP BY k.nama\nWITH ${mvMode};`)}</pre>
+<div class="tables eq">${baseT()}<div class="tbl"><div class="tt"><span class="dot l"></span>query langsung (selalu terbaru)</div>${T(cols,live,r=>snap&&lk.get(r.kategori)!==JSON.stringify(r)?'new':'')}
+<div class="tt" style="margin-top:8px"><span class="dot m"></span>mv_ringkasan_kategori ${snap?`<span class="badge ${st?'st':'ok'}">${st?'Basi':'Segar'}</span>`:'<span class="badge st">Belum terisi</span>'}</div>
+${snap?T(cols,sn,r=>{const l=live.find(x=>x.kategori===r.kategori);return l&&JSON.stringify(l)===JSON.stringify(r)?'':'old'}):`<div class="msg">ERROR: materialized view "mv_ringkasan_kategori" has not been populated<br>HINT: Use the REFRESH MATERIALIZED VIEW command.</div>`}</div></div>
+${btns([['mvread','SELECT dari MV'],['mvlive','Jalankan query langsung'],['refresh','REFRESH MATERIALIZED VIEW',1],['nodata','Buat ulang WITH NO DATA']])}
+<div class="legend"><span><i style="background:var(--m-bg);border:1px solid var(--m)"></i>query langsung berbeda dari snapshot</span><span><i style="background:var(--r-bg);border:1px solid var(--r)"></i>baris snapshot yang sudah usang</span></div>
+<div class="narr">${info||'Ubah harga di tabel produk, lalu bandingkan query langsung dengan snapshot. Klik REFRESH untuk menyamakannya.'}</div></section>
+<section class="card"><h2>View atau Materialized View?</h2><div class="scroll"><table class="cmp"><thead><tr><th></th><th>View</th><th>Materialized View</th></tr></thead><tbody>
+<tr><td>Menyimpan data</td><td>Tidak, hanya definisi query</td><td>Ya, hasil query disimpan</td></tr>
+<tr><td>Kesegaran data</td><td>Selalu terbaru</td><td>Bisa basi sampai REFRESH</td></tr>
+<tr><td>Kecepatan baca</td><td>Sama dengan query aslinya</td><td>Cepat, membaca hasil jadi</td></tr>
+<tr><td>Bisa diberi index</td><td>Tidak</td><td>Ya</td></tr>
+<tr><td>Cocok untuk</td><td>Menyederhanakan query dan membatasi akses</td><td>Laporan dan agregasi berat</td></tr></tbody></table></div></section>`+extra(INFO.mv)+quiz()}
+function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));$('app').innerHTML=`<div class="wrap">${tab==='view'?pageView():pageMv()}</div>`}
+function act(a,el){const id=+el.dataset.id,p=D.prod.find(x=>x.id===id);
+if(a==='tab'){tab=el.dataset.t;prev=new Set(viewRows().map(r=>r.id+'|'+r.harga))}
+else if(a==='reset'){D=fresh();min=0;flt='';snap=agg();mvMode='DATA';info=log='';nid=8;QA={};prev=new Set(viewRows().map(r=>r.id+'|'+r.harga))}
+else if(a==='price'){const v=Math.max(0,+el.value||0);log=`Harga ${p.nama} diubah dari ${rp(p.harga)} menjadi ${rp(v)}. View langsung memakai harga baru.`;info=`Harga ${p.nama} diubah. Query langsung sudah memakai harga baru, snapshot MV belum.`;p.harga=v}
+else if(a==='on'){p.on=el.checked;log=`Baris ${p.nama} ${p.on?'dikembalikan ke':'dikeluarkan dari'} tabel produk. View langsung menyesuaikan.`;info=`Baris ${p.nama} ${p.on?'ditambahkan':'dihapus'}. Snapshot MV belum tahu.`}
+else if(a==='min'){min=Math.max(0,+el.value||0);log=`Definisi View diganti: WHERE p.harga >= ${min}. Di PostgreSQL ini setara CREATE OR REPLACE VIEW.`}
+else if(a==='flt'){flt=el.value;log=flt?`SELECT memakai filter tambahan kategori = ${flt}.`:'Filter kategori dihapus.'}
+else if(a==='add'){const n=nid++;D.prod.push({id:n,nama:'Produk Baru '+(n-7),kat:1,harga:20000,on:true});log=`INSERT ke tabel produk. Produk baru langsung muncul di View jika harganya memenuhi syarat.`}
+else if(a==='mvread'){info=snap?`SELECT dari MV membaca ${snap.length} baris yang sudah jadi.${isStale()?' Data ini sudah basi.':''}`:'SELECT gagal: MV belum terisi.'}
+else if(a==='mvlive'){const n=D.prod.filter(x=>x.on).length+D.kat.length;info=`Query langsung membaca ${n} baris tabel, menggabungkan, lalu mengelompokkan menjadi ${agg().length} baris. Pada tabel berjuta baris, selisihnya sangat besar.`}
+else if(a==='refresh'){snap=agg();mvMode='DATA';info=`REFRESH selesai. Snapshot dihitung ulang menjadi ${snap.length} baris dan sama dengan query langsung.`}
+else if(a==='nodata'){snap=null;mvMode='NO DATA';info='MV dibuat ulang tanpa data. Coba SELECT, lalu REFRESH.'}
+else if(a==='ans'){QA[el.dataset.k]=+el.dataset.o}
+render()}
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(el)act(el.dataset.a,el)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.a&&el.tagName!=='BUTTON')act(el.dataset.a,el)});
+snap=agg();prev=new Set(viewRows().map(r=>r.id+'|'+r.harga));render();
+
+</script></body></html>

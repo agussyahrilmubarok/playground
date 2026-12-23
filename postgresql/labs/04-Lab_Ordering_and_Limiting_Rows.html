@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 04: Ordering &amp; Limiting Rows</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar mengurutkan dan membatasi baris di PostgreSQL: ORDER BY, LIMIT dan OFFSET, FETCH FIRST dengan WITH TIES, serta IS NULL. Pengguna mengatur klausa lewat kontrol dan melihat SQL, urutan baris, serta baris mana yang dikembalikan.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 04 dari 20 · PostgreSQL</p><h1>Ordering &amp; Limiting Rows</h1>
+<p class="intro">Pelajari ORDER BY, LIMIT dengan OFFSET, FETCH, dan IS NULL. Atur klausa lewat kontrol, lihat SQL yang terbentuk, dan amati urutan serta baris mana yang dikembalikan.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="03-Lab_Working_with_Tables.html">← Lab 03: Working with Tables</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="05-Lab_Joining_Tables.html">Lab 05: Joining Tables →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const COLS=['id','nama','kategori','harga','stok'],NO='(tanpa)';
+const D=[[1,'Kopi Gayo','Minuman',45000,20],[2,'Teh Tarik','Minuman',18000,0],[3,'Roti Bakar','Makanan',25000,12],[4,'Nasi Goreng','Makanan',35000,8],[5,'Es Jeruk','Minuman',15000,30],[6,'Mie Ayam','Makanan',28000,null],[7,'Kopi Susu','Minuman',22000,15],[8,'Pisang Goreng','Camilan',12000,40],[9,'Keripik','Camilan',18000,null],[10,'Air Mineral',null,5000,100]].map(r=>Object.fromEntries(COLS.map((k,i)=>[k,r[i]])));
+const S0=()=>({order:{c1:'kategori',d1:'ASC',c2:'harga',d2:'DESC',nulls:'default'},limit:{c:'harga',d:'DESC',n:'3',off:'0'},fetch:{c:'harga',d:'ASC',n:'4',off:'0',kw:'FIRST',ties:'WITH TIES'},isnull:{col:'kategori',mode:'IS NULL'}});
+let S=S0(),tab='order',QA={};
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|WHERE|ORDER|BY|ASC|DESC|NULLS|FIRST|LAST|NEXT|LIMIT|OFFSET|FETCH|ROW|ROWS|ONLY|WITH|TIES|IS|NOT|NULL)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+/* ---------- mesin ---------- */
+const nf=(k,nulls)=>nulls==='NULLS FIRST'?true:nulls==='NULLS LAST'?false:k.d==='DESC';
+function sortRows(rows,keys,nulls){return rows.slice().sort((a,b)=>{for(const k of keys){const x=a[k.c],y=b[k.c];if(x==null&&y==null)continue;if(x==null)return nf(k,nulls)?-1:1;if(y==null)return nf(k,nulls)?1:-1;const r=typeof x==='number'?x-y:String(x).localeCompare(String(y),'id');if(r)return k.d==='DESC'?-r:r}return 0})}
+function keysOf(t){const s=S[t];if(t==='order')return s.c1===NO?[]:[{c:s.c1,d:s.d1},...(s.c2!==NO?[{c:s.c2,d:s.d2}]:[])];return s.c===NO?[]:[{c:s.c,d:s.d}]}
+function exec(t){const s=S[t];
+if(t==='isnull'){const rows=D.map(r=>{const v=r[s.col];const st=s.mode==='IS NULL'?v==null:s.mode==='IS NOT NULL'?v!=null:null;return{...r,_s:st===true?'t':st===null?'u':'f'}});return{rows,keys:[],n:rows.filter(r=>r._s==='t').length}}
+const keys=keysOf(t),nulls=t==='order'?s.nulls:'default';
+const rows=sortRows(D,keys,nulls).map(r=>({...r,_s:'t'}));
+if(t==='order')return{rows,keys,nulls,n:rows.length};
+const int=(v,def)=>{v=String(v).trim();if(v==='')return{v:def};if(!/^-?\d+$/.test(v))return{e:`ERROR:  invalid input syntax for type bigint: "${v}"`};if(+v<0)return{e:'ERROR:  LIMIT must not be negative'};return{v:+v}};
+const n=int(s.n,t==='fetch'?1:Infinity),o=int(s.off,0);
+const bad=n.e||(o.e&&o.e.replace('LIMIT','OFFSET'));if(bad)return{rows,keys,err:bad,n:0};
+if(t==='fetch'&&s.ties==='WITH TIES'&&!keys.length)return{rows,keys,err:'ERROR:  WITH TIES cannot be specified without ORDER BY clause',n:0};
+rows.forEach((r,i)=>r._s=i<o.v?'s':i<o.v+n.v?'t':'f');
+const L=o.v+n.v-1;
+if(t==='fetch'&&s.ties==='WITH TIES'&&n.v>0&&L<rows.length)for(let j=L+1;j<rows.length&&keys.every(k=>rows[j][k.c]===rows[L][k.c]);j++)rows[j]._s='tie';
+return{rows,keys,n:rows.filter(r=>r._s==='t'||r._s==='tie').length}}
+function sqlText(t){const s=S[t],keys=keysOf(t),nulls=t==='order'?s.nulls:'default';
+const head='SELECT id, nama, kategori, harga, stok\nFROM produk';
+if(t==='isnull')return`${head}\nWHERE ${s.col} ${s.mode};`;
+const ob=keys.length?'\nORDER BY '+keys.map(k=>`${k.c} ${k.d}${nulls!=='default'?' '+nulls:''}`).join(', '):'';
+const off=s.off&&s.off.trim()!==''&&s.off.trim()!=='0'?s.off.trim():'';
+if(t==='order')return head+ob+';';
+if(t==='limit')return head+ob+(s.n.trim()!==''?`\nLIMIT ${s.n.trim()}`:'')+(off?`\nOFFSET ${off}`:'')+';';
+const n=s.n.trim();return head+ob+(off?`\nOFFSET ${off} ROWS`:'')+`\nFETCH ${s.kw} ${n===''?'':n+' '}${n===''||n==='1'?'ROW':'ROWS'} ${s.ties};`}
+/* ---------- tampilan ---------- */
+const sel=(p,o,cur)=>`<select data-p="${p}">${o.map(x=>`<option${x===cur?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+const txt=(p,v)=>`<input type="text" data-p="${p}" data-live value="${h(v)}" inputmode="numeric" autocomplete="off" aria-label="${p}">`;
+const DIR=['ASC','DESC'],OC=[NO,...COLS];
+function cfg(){const s=S[tab];
+if(tab==='order')return`<div class="row"><b>urut 1</b>${sel('order.c1',OC,s.c1)}${s.c1===NO?'':sel('order.d1',DIR,s.d1)}</div>`+(s.c1===NO?'':`<div class="row"><b>urut 2</b>${sel('order.c2',OC,s.c2)}${s.c2===NO?'':sel('order.d2',DIR,s.d2)}</div><div class="row"><b>NULL</b>${sel('order.nulls',['default','NULLS FIRST','NULLS LAST'],s.nulls)}</div>`);
+if(tab==='limit')return`<div class="row"><b>ORDER BY</b>${sel('limit.c',OC,s.c)}${s.c===NO?'':sel('limit.d',DIR,s.d)}</div><div class="row"><b>LIMIT</b>${txt('limit.n',s.n)}<b>OFFSET</b>${txt('limit.off',s.off)}<button class="btn" data-next type="button">Halaman berikutnya</button></div>`;
+if(tab==='fetch')return`<div class="row"><b>ORDER BY</b>${sel('fetch.c',OC,s.c)}${s.c===NO?'':sel('fetch.d',DIR,s.d)}</div><div class="row"><b>OFFSET</b>${txt('fetch.off',s.off)}ROWS</div><div class="row"><b>FETCH</b>${sel('fetch.kw',['FIRST','NEXT'],s.kw)}${txt('fetch.n',s.n)}ROWS ${sel('fetch.ties',['ONLY','WITH TIES'],s.ties)}</div>`;
+return`<div class="row"><b>kolom</b>${sel('isnull.col',['kategori','stok'],s.col)}${sel('isnull.mode',['IS NULL','IS NOT NULL','= NULL','<> NULL'],s.mode)}</div>`}
+const LBL={t:'✓ dikembalikan',tie:'✓ seri (WITH TIES)',s:'dilewati (OFFSET)',f:{limit:'di luar LIMIT',fetch:'di luar FETCH'},u:'? NULL, tersaring'};
+function out(){const r=exec(tab),dml=tab==='limit'||tab==='fetch',keyc=r.keys.map(k=>k.c),L=LBL;
+const stat=r2=>tab==='isnull'?({t:'✓ lolos',f:'✗ tersaring',u:'? NULL, tersaring'}[r2._s]):dml?(r2._s==='f'?L.f[tab]:L[r2._s]):'';
+const showSt=tab!=='order';
+let note='';
+if(r.err)note=`<div class="msg bad">${h(r.err)}</div>`;
+else if(tab==='order'&&!r.keys.length)note=`<div class="msg bad">Tanpa ORDER BY, urutan baris tidak dijamin. Urutan di bawah hanya urutan penyimpanan dan bisa berubah.</div>`;
+else if(dml&&!r.keys.length)note=`<div class="msg bad">LIMIT/FETCH tanpa ORDER BY mengembalikan baris yang tidak pasti. Selalu pasangkan dengan ORDER BY.</div>`;
+else if(tab==='isnull'&&S.isnull.mode.includes('= NULL')||tab==='isnull'&&S.isnull.mode==='<> NULL')note=`<div class="msg">Perbandingan apa pun dengan NULL bernilai NULL, bukan true. Karena itu tidak ada baris yang lolos. Gunakan IS NULL atau IS NOT NULL.</div>`;
+const cols=COLS;
+return`<pre>${hl(sqlText(tab))}</pre>${note}<div class="res"><div class="sum"><b>${r.n}</b> ${tab==='order'?'baris ditampilkan':'baris dikembalikan'} dari ${D.length}${r.keys.length?'; diurutkan berdasarkan '+r.keys.map(k=>`${k.c} ${k.d}`).join(', '):''}.</div>
+<div class="scroll"><table><thead><tr>${tab!=='isnull'?'<th>#</th>':''}${cols.map(c=>`<th${keyc.includes(c)?' class="key"':''}>${c}${keyc.includes(c)?(r.keys.find(k=>k.c===c).d==='ASC'?' ▲':' ▼'):''}</th>`).join('')}${showSt?'<th>status</th>':''}</tr></thead><tbody>${r.rows.map((x,i)=>`<tr class="${x._s==='tie'?'t':x._s}">${tab!=='isnull'?`<td class="pos">${i+1}</td>`:''}${cols.map(c=>`<td${keyc.includes(c)?' class="key"':''}>${nv(x[c])}</td>`).join('')}${showSt?`<td class="st">${stat(x)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+${showSt?`<div class="legend">${tab==='isnull'?'<span><i style="background:var(--ok)"></i>kondisi true</span><span><i style="background:var(--no)"></i>kondisi false</span><span><i style="background:var(--nul)"></i>kondisi NULL</span>':'<span><i style="background:var(--ok)"></i>dikembalikan</span><span><i style="background:var(--no)"></i>dilewati atau di luar batas</span>'}</div>`:''}</div>`}
+const INFO={
+order:{t:'ORDER BY: mengurutkan baris',lead:'ORDER BY mengurutkan hasil berdasarkan satu atau beberapa kolom. Urutan default adalah ASC (naik); tambahkan DESC untuk menurun. Kolom kedua dipakai untuk memecah nilai yang kembar pada kolom pertama.',awas:['Tanpa ORDER BY, urutan baris tidak dijamin, walau terlihat konsisten.','Secara default NULL dianggap lebih besar dari nilai apa pun: ASC menaruh NULL di akhir, DESC di awal. Ubah dengan NULLS FIRST atau NULLS LAST.','Baris yang kembar pada semua kolom urut tetap berurutan tidak pasti. Tambahkan kolom unik, seperti id, sebagai penentu akhir.'],coba:'Coba: urutkan stok ASC lalu DESC, dan perhatikan posisi NULL berpindah.'},
+limit:{t:'LIMIT dan OFFSET: membatasi baris',lead:'LIMIT membatasi jumlah baris yang dikembalikan. OFFSET melewati sejumlah baris dari awal. Keduanya dipakai bersama untuk membuat halaman (pagination).',awas:['Selalu pasangkan LIMIT dengan ORDER BY, kalau tidak baris yang diambil tidak pasti.','Rumus halaman: OFFSET = (nomor halaman - 1) x LIMIT.','OFFSET yang besar tetap membaca dan membuang baris di depannya, sehingga lambat pada tabel besar.'],coba:'Coba: LIMIT 3, lalu tekan Halaman berikutnya beberapa kali.'},
+fetch:{t:'FETCH: padanan standar SQL untuk LIMIT',lead:'FETCH FIRST n ROWS ONLY bekerja seperti LIMIT n, dan OFFSET m ROWS seperti OFFSET m. Bedanya, FETCH mengikuti standar SQL dan punya opsi WITH TIES.',awas:['WITH TIES menyertakan baris tambahan yang nilai ORDER BY-nya sama dengan baris terakhir, sehingga hasil bisa lebih banyak dari n.','WITH TIES wajib disertai ORDER BY. Pilih (tanpa) di lab untuk melihat errornya.','FIRST dan NEXT, serta ROW dan ROWS, hanya beda tulisan dan artinya sama.'],coba:'Coba: urutkan harga ASC dengan n = 4. Pilih ONLY, lalu WITH TIES, dan lihat Keripik ikut karena harganya sama dengan Teh Tarik.'},
+isnull:{t:'IS NULL: memeriksa nilai NULL',lead:'NULL berarti nilai tidak diketahui. Karena itu NULL tidak bisa dibandingkan dengan = atau &lt;&gt;. Gunakan IS NULL dan IS NOT NULL.',awas:['kolom = NULL selalu bernilai NULL, jadi tidak pernah meloloskan baris.','Kolom kategori dan stok sengaja memiliki NULL. Bandingkan hasil IS NULL dengan IS NOT NULL.','Jumlah IS NULL ditambah IS NOT NULL sama dengan jumlah seluruh baris.'],coba:'Coba: pilih = NULL dan lihat semua baris menjadi oranye (kondisi NULL).'}};
+const LINK={order:'postgresql-order-by',limit:'postgresql-limit',fetch:'postgresql-fetch',isnull:'postgresql-is-null'};
+const QZ={order:[['Tanpa NULLS FIRST atau LAST, di mana ORDER BY stok ASC meletakkan NULL?',['Di awal','Di akhir','NULL dibuang'],1,'PostgreSQL menganggap NULL lebih besar, jadi ASC menaruhnya di akhir.'],['Apa arti ORDER BY kategori, harga DESC?',['Urut harga dulu, lalu kategori','Urut kategori, lalu harga menurun di tiap kategori','Urut kategori menurun saja'],1,'Kolom kedua hanya memecah nilai kembar pada kolom pertama.']],
+limit:[['LIMIT 3 OFFSET 3 mengembalikan baris yang mana?',['Baris 1 sampai 3','Baris 4 sampai 6','Baris 3 sampai 5'],1,'OFFSET 3 melewati tiga baris pertama, lalu LIMIT 3 mengambil tiga berikutnya.'],['Mengapa LIMIT perlu disertai ORDER BY?',['Agar lebih cepat','Karena tanpa itu baris yang diambil tidak pasti','Karena wajib secara sintaks'],1,'Tanpa urutan yang jelas, "tiga baris pertama" tidak punya arti tetap.']],
+fetch:[['FETCH FIRST 3 ROWS ONLY setara dengan?',['LIMIT 3','OFFSET 3','LIMIT 4'],0,'Keduanya mengambil tiga baris pertama.'],['Apa fungsi WITH TIES?',['Menggabungkan dua tabel','Menyertakan baris tambahan yang nilai urutnya sama dengan baris terakhir','Menghapus baris kembar'],1,'Hasilnya bisa melebihi n, dan klausa ini butuh ORDER BY.']],
+isnull:[['Apa hasil WHERE kategori = NULL?',['Baris yang kategorinya kosong','Tidak ada baris','Error'],1,'Perbandingan dengan NULL bernilai NULL, dan WHERE hanya meloloskan true.'],['Cara memilih baris yang stoknya terisi?',['stok IS NOT NULL','stok <> NULL','stok != 0'],0,'IS NOT NULL adalah cara yang benar.']]};
+function quiz(){return QZ[tab].map((q,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(q[0])}</p>${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===q[2]?'Benar. ':'Belum tepat. '}${h(q[3])}</p>`:''}</div>`}).join('')}
+function page(){const i=INFO[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${LINK[tab]}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card"><h2>Lab <span class="ctx">tabel produk</span></h2><div class="ctrl" id="cfg">${cfg()}</div><div class="res" id="out">${out()}</div></section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+const TABS=[['order','ORDER BY'],['limit','LIMIT'],['fetch','FETCH'],['isnull','IS NULL']];
+function tabs(){$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('')}
+function go(t){tab=t;tabs();page()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.t)return go(b.dataset.t);
+if(b.id==='reset'){S=S0();return page()}
+if(b.dataset.next!==undefined){const s=S.limit,n=parseInt(s.n,10)||0,o=parseInt(s.off,10)||0;s.off=String(o+n);return page()}
+if(b.dataset.q!==undefined){QA[tab+b.dataset.q]=+b.dataset.o;$('quiz').innerHTML=quiz()}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.p)return;const p=t.dataset.p.split('.');S[p[0]][p[1]]=t.value;
+if(!t.dataset.live)$('cfg').innerHTML=cfg();$('out').innerHTML=out()});
+const EXTRA={"order": {"tag": "Mengurutkan hasil", "syn": "SELECT kolom\nFROM tabel\nORDER BY kolom_1 [ASC | DESC], kolom_2 [ASC | DESC];"}, "limit": {"tag": "Membatasi jumlah baris", "syn": "SELECT kolom\nFROM tabel\nORDER BY kolom\nLIMIT jumlah OFFSET lewati;"}, "fetch": {"tag": "Padanan LIMIT sesuai standar SQL", "syn": "SELECT kolom\nFROM tabel\nORDER BY kolom\nOFFSET m ROWS\nFETCH FIRST n ROWS ONLY;"}, "isnull": {"tag": "Memeriksa nilai NULL", "syn": "SELECT kolom\nFROM tabel\nWHERE kolom IS NULL;  -- atau IS NOT NULL"}};
+Object.keys(EXTRA).forEach(k=>Object.assign(INFO[k],EXTRA[k]));
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'order');
+
+</script></body></html>

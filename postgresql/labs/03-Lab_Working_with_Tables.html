@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 03: Working with Tables</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar membuat tabel di PostgreSQL dengan studi kasus manajemen inventori: desain database, primary key, NOT NULL, DEFAULT, CHECK, UNIQUE, dan foreign key. Pengguna mengatur constraint, mencoba INSERT, dan melihat pesan error seperti PostgreSQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+ul,ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5em}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.form label{display:flex;flex-direction:column;gap:3px;font:.75rem var(--fm);color:var(--muted)}
+.form input{width:100%}
+.sub{font:600 .78rem var(--fb);color:var(--muted);margin-bottom:-6px}
+.msg{border-radius:8px;padding:10px 12px;font:.82rem/1.55 var(--fm);white-space:pre-wrap;background:var(--ok-bg);color:var(--ok)}
+.msg.bad{background:var(--warn-bg);color:var(--warn)}
+.erd{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ent{border:1px solid var(--line);border-radius:8px;overflow:hidden;font:.8rem var(--fm);min-width:170px}
+.ent b{display:block;background:var(--accent);color:var(--accent-ink);padding:5px 10px;font-weight:500}
+.ent span{display:block;padding:2px 10px}
+.rel{font:.8rem var(--fm);color:var(--muted);text-align:center}
+.cls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.ck{font-weight:600;font-size:.85rem}
+.ck.y{color:var(--ok)}
+.ck.x{color:var(--warn)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 03 dari 20 · PostgreSQL</p><h1>Working with Tables</h1>
+<p class="intro">Rancang tabel untuk sistem manajemen inventori, lalu coba constraint satu per satu: PRIMARY KEY, NOT NULL, DEFAULT, CHECK, UNIQUE, dan FOREIGN KEY. Jalankan INSERT dan lihat apa yang diterima atau ditolak.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="02-Lab_Filtering_Rows_in_a_Table.html">← Lab 02: Filtering Rows in a Table</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="04-Lab_Ordering_and_Limiting_Rows.html">Lab 04: Ordering &amp; Limiting Rows →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const CK=['produk_id','nama','sku','harga','stok','kategori_id'],NUMC=['produk_id','harga','stok','kategori_id'];
+const mkP=()=>[[1,'Laptop Pro','SKU-001',15000000,10,1],[2,'Pulpen Gel','SKU-002',5000,200,2],[3,'Sapu Lidi','SKU-003',12000,50,3]].map(r=>Object.fromEntries(CK.map((k,i)=>[k,r[i]])));
+const mkK=()=>[{kategori_id:1,nama:'Elektronik'},{kategori_id:2,nama:'Alat Tulis'},{kategori_id:3,nama:'Rumah Tangga'}];
+const UQ1='UNIQUE (sku)',UQ2='UNIQUE (nama, kategori_id)';
+const S0=()=>({pk:{on:true},nn:{on:true,nama:true,harga:true},def:{on:true,n:'0'},chk:{on:true,harga:true,stok:false},uq:{on:true,mode:UQ1},fk:{on:true,del:'RESTRICT'}});
+let P=mkP(),K=mkK(),S=S0(),tab='desain',res=null,V={},QA={},DS={},dsChk=false,dk='1';
+const BV={produk_id:'',nama:'Mouse Wireless',sku:'SKU-010',harga:'150000',stok:'5',kategori_id:'1'};
+const PRE={pk:[['ID duplikat',{produk_id:'1'}],['ID dikosongkan',{}],['ID baru (4)',{produk_id:'4'}]],
+nn:[['nama = NULL',{produk_id:'4',nama:'NULL'}],['harga dikosongkan',{produk_id:'4',harga:''}],['Data lengkap',{produk_id:'4'}]],
+def:[['stok dikosongkan',{produk_id:'4',stok:''}],['stok = NULL eksplisit',{produk_id:'4',stok:'NULL'}],['stok = 7',{produk_id:'4',stok:'7'}]],
+chk:[['harga negatif',{produk_id:'4',harga:'-5000'}],['stok negatif',{produk_id:'4',stok:'-1'}],['harga = NULL',{produk_id:'4',harga:'NULL'}]],
+uq:[['SKU kembar',{produk_id:'4',sku:'SKU-001'}],['SKU NULL (dicoba 2 kali)',{produk_id:'4',sku:'NULL'}],['nama + kategori kembar',{produk_id:'4',nama:'Sapu Lidi',kategori_id:'3'}]],
+fk:[['kategori 9 tidak ada',{produk_id:'4',kategori_id:'9'}],['kategori NULL',{produk_id:'4',kategori_id:'NULL'}],['kategori 2',{produk_id:'4',kategori_id:'2'}]]};
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const KW=/(--[^\n]*)|('[^']*')|\b(CREATE|TABLE|INSERT|INTO|VALUES|DEFAULT|PRIMARY|KEY|NOT|NULL|UNIQUE|CHECK|REFERENCES|ON|DELETE|CASCADE|RESTRICT|SET|FROM|WHERE|integer|text)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(/&quot;/g,'"').replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+/* ---------- DDL ---------- */
+function ddl(){const c=S[tab],on=c.on;
+const id='produk_id integer'+(on&&tab==='pk'?' PRIMARY KEY':'');
+const nm='nama text'+(on&&tab==='nn'&&c.nama?' NOT NULL':'');
+const sku='sku text'+(on&&tab==='uq'&&c.mode===UQ1?' UNIQUE':'');
+const hg='harga integer'+(on&&tab==='nn'&&c.harga?' NOT NULL':'')+(on&&tab==='chk'&&c.harga?' CHECK (harga >= 0)':'');
+const st='stok integer'+(on&&tab==='def'?' DEFAULT '+(c.n===''?'NULL':c.n):'')+(on&&tab==='chk'&&c.stok?' CHECK (stok >= 0)':'');
+const kt='kategori_id integer'+(on&&tab==='fk'?' REFERENCES kategori (kategori_id) ON DELETE '+c.del:'');
+const ex=on&&tab==='uq'&&c.mode===UQ2?[UQ2]:[];
+return(tab==='fk'?'CREATE TABLE kategori (\n  kategori_id integer PRIMARY KEY,\n  nama text NOT NULL\n);\n\n':'')+'CREATE TABLE produk (\n  '+[id,nm,sku,hg,st,kt,...ex].join(',\n  ')+'\n);'}
+function insSQL(){const f=CK.filter(c=>(V[c]||'').trim()!=='');if(!f.length)return'INSERT INTO produk DEFAULT VALUES;';
+return`INSERT INTO produk (${f.join(', ')})\nVALUES (${f.map(c=>{const r=V[c].trim();return r.toUpperCase()==='NULL'||NUMC.includes(c)?r:`'${r.replace(/'/g,"''")}'`}).join(', ')});`}
+/* ---------- mesin INSERT ---------- */
+const fr=r=>CK.map(c=>r[c]==null?'null':r[c]).join(', ');
+const err=t=>{res={ok:0,t};};
+function tryInsert(){const row={},s=S[tab];
+for(const c of CK){const raw=(V[c]||'').trim();
+if(raw==='')row[c]=(c==='stok'&&tab==='def'&&s.on&&/^-?\d+$/.test(s.n))?+s.n:null;
+else if(raw.toUpperCase()==='NULL')row[c]=null;
+else if(NUMC.includes(c)){if(!/^-?\d+$/.test(raw))return err(`ERROR:  invalid input syntax for type integer: "${raw}"`);row[c]=+raw}
+else row[c]=raw}
+const nn=c=>err(`ERROR:  null value in column "${c}" of relation "produk" violates not-null constraint\nDETAIL:  Failing row contains (${fr(row)}).`);
+if(s.on){
+if(tab==='pk'&&row.produk_id==null)return nn('produk_id');
+if(tab==='nn')for(const c of['nama','harga'])if(s[c]&&row[c]==null)return nn(c);
+if(tab==='chk')for(const c of['harga','stok'])if(s[c]&&row[c]!=null&&row[c]<0)return err(`ERROR:  new row for relation "produk" violates check constraint "produk_${c}_check"\nDETAIL:  Failing row contains (${fr(row)}).`);
+if(tab==='pk'&&P.some(p=>p.produk_id===row.produk_id))return err(`ERROR:  duplicate key value violates unique constraint "produk_pkey"\nDETAIL:  Key (produk_id)=(${row.produk_id}) already exists.`);
+if(tab==='uq'&&s.mode===UQ1&&row.sku!=null&&P.some(p=>p.sku===row.sku))return err(`ERROR:  duplicate key value violates unique constraint "produk_sku_key"\nDETAIL:  Key (sku)=(${row.sku}) already exists.`);
+if(tab==='uq'&&s.mode===UQ2&&row.nama!=null&&row.kategori_id!=null&&P.some(p=>p.nama===row.nama&&p.kategori_id===row.kategori_id))return err(`ERROR:  duplicate key value violates unique constraint "produk_nama_kategori_id_key"\nDETAIL:  Key (nama, kategori_id)=(${row.nama}, ${row.kategori_id}) already exists.`);
+if(tab==='fk'&&row.kategori_id!=null&&!K.some(k=>k.kategori_id===row.kategori_id))return err(`ERROR:  insert or update on table "produk" violates foreign key constraint "produk_kategori_id_fkey"\nDETAIL:  Key (kategori_id)=(${row.kategori_id}) is not present in table "kategori".`)}
+P.forEach(p=>delete p._n);P.push({...row,_n:1});res={ok:1,t:'INSERT 0 1'}}
+function delKat(){const id=+dk,s=S.fk,ref=P.filter(p=>p.kategori_id===id);
+if(s.on&&ref.length){if(s.del==='RESTRICT')return err(`ERROR:  update or delete on table "kategori" violates foreign key constraint "produk_kategori_id_fkey" on table "produk"\nDETAIL:  Key (kategori_id)=(${id}) is still referenced from table "produk".`);
+if(s.del==='CASCADE'){P=P.filter(p=>p.kategori_id!==id);K=K.filter(k=>k.kategori_id!==id);return res={ok:1,t:`DELETE 1\nCASCADE ikut menghapus ${ref.length} baris produk.`}}
+ref.forEach(p=>p.kategori_id=null);K=K.filter(k=>k.kategori_id!==id);return res={ok:1,t:`DELETE 1\nSET NULL mengosongkan kategori_id pada ${ref.length} baris produk.`}}
+K=K.filter(k=>k.kategori_id!==id);res={ok:1,t:ref.length?`DELETE 1\nPeringatan: ${ref.length} baris produk kini menunjuk kategori yang tidak ada (baris yatim).`:'DELETE 1'}}
+/* ---------- konten ---------- */
+const LINK={desain:'database-design',pk:'postgresql-primary-key',nn:'postgresql-not-null',def:'postgresql-default-constraint',chk:'postgresql-check-constraint',uq:'postgresql-unique-constraint',fk:'postgresql-foreign-key'};
+const INFO={
+desain:{t:'Desain database inventori',lead:'Mendesain database berarti memutuskan tabel apa yang dibutuhkan, kolom apa di tiap tabel, dan bagaimana tabel saling terhubung. Studi kasus kita: sistem inventori dengan kategori dan produk.',awas:['Satu tabel mewakili satu hal (entitas). Jangan mencampur data kategori ke dalam tiap baris produk.','Data yang berulang, seperti nama kategori yang ditulis di banyak baris, menandakan perlu tabel terpisah.','Hubungan satu kategori ke banyak produk diwujudkan dengan kolom foreign key di sisi "banyak".']},
+pk:{t:'PRIMARY KEY',lead:'Primary key mengidentifikasi setiap baris secara unik. Kolomnya tidak boleh NULL dan tidak boleh berisi nilai kembar. Satu tabel hanya punya satu primary key.',awas:['PRIMARY KEY sama dengan NOT NULL ditambah UNIQUE, dan otomatis membuat index.','Tanpa primary key, baris kembar dan ID kosong bisa masuk. Matikan constraint di lab untuk melihatnya.','Primary key bisa gabungan beberapa kolom, ditulis sebagai PRIMARY KEY (a, b).']},
+nn:{t:'NOT NULL',lead:'NULL berarti nilai tidak diketahui atau tidak ada. Constraint NOT NULL menolak baris yang mengisi kolom itu dengan NULL.',awas:['Mengosongkan kolom saat INSERT sama dengan mengisinya NULL, kecuali kolom punya DEFAULT.','NULL berbeda dengan 0 dan string kosong. Kolom yang memang wajib sebaiknya diberi NOT NULL.','Memeriksa NULL harus dengan IS NULL, bukan = NULL.']},
+def:{t:'DEFAULT',lead:'DEFAULT mengisi kolom dengan nilai bawaan jika kolom itu tidak disebut dalam INSERT.',awas:['DEFAULT hanya berlaku saat kolom dilewati. Menulis NULL secara eksplisit tetap menyimpan NULL.','Di lab: kosongkan kolom stok untuk memakai default, atau ketik NULL untuk mengisinya NULL.','DEFAULT bisa berupa fungsi, misalnya DEFAULT CURRENT_TIMESTAMP.']},
+chk:{t:'CHECK',lead:'CHECK memasang aturan validasi pada nilai kolom. Baris ditolak jika ekspresinya bernilai false.',awas:['Jika hasil ekspresi NULL, baris tetap diterima. Padukan dengan NOT NULL jika NULL tidak boleh.','Coba harga = NULL di lab: lolos dari CHECK.','CHECK juga bisa melibatkan beberapa kolom, misalnya CHECK (harga_jual >= harga_beli).']},
+uq:{t:'UNIQUE',lead:'UNIQUE memastikan nilai satu kolom, atau gabungan beberapa kolom, tidak kembar antar baris dalam tabel yang sama.',awas:['NULL dianggap berbeda satu sama lain, jadi beberapa baris boleh bernilai NULL pada kolom UNIQUE.','UNIQUE gabungan hanya menolak jika seluruh kombinasi kolom sama.','Berbeda dengan primary key, tabel boleh punya banyak constraint UNIQUE.']},
+fk:{t:'FOREIGN KEY',lead:'Foreign key menjaga agar nilai kolom selalu menunjuk baris yang ada di tabel lain. Dengan begitu tidak ada produk yang menunjuk kategori yang tidak ada.',awas:['Aksi ON DELETE menentukan nasib baris anak saat baris induk dihapus: RESTRICT menolak, CASCADE ikut menghapus, SET NULL mengosongkan rujukan.','Nilai NULL pada foreign key diperbolehkan, kecuali kolomnya NOT NULL.','Matikan constraint lalu hapus kategori: baris produk menjadi yatim.']}};
+const QZ={desain:[['Mengapa kategori dipisah menjadi tabel sendiri?',['Agar nama kategori tidak berulang di banyak baris produk','Agar tabel produk lebih besar','Karena PostgreSQL melarang kolom teks'],0,'Memisahkan entitas menghindari duplikasi dan memudahkan perubahan.'],['Kolom foreign key diletakkan di sisi mana pada hubungan satu-ke-banyak?',['Sisi "satu" (kategori)','Sisi "banyak" (produk)','Di kedua tabel'],1,'Setiap produk menyimpan kategori_id yang menunjuk satu kategori.']],
+pk:[['Apa yang dijamin PRIMARY KEY?',['Nilai unik dan tidak NULL','Hanya tidak NULL','Hanya unik'],0,'PRIMARY KEY = UNIQUE + NOT NULL.'],['Berapa primary key yang boleh dimiliki satu tabel?',['Satu','Dua','Tidak terbatas'],0,'Satu saja, tetapi bisa terdiri dari beberapa kolom.']],
+nn:[['INSERT yang tidak menyebut kolom ber-NOT NULL tanpa DEFAULT akan?',['Berhasil dengan nilai 0','Ditolak karena nilainya NULL','Mengisi string kosong'],1,'Kolom yang dilewati berisi NULL, sehingga melanggar NOT NULL.'],['Cara yang benar memeriksa nilai NULL?',['kolom = NULL','kolom IS NULL','kolom == NULL'],1,'Perbandingan dengan NULL memakai IS NULL.']],
+def:[['Kolom stok DEFAULT 0. INSERT menulis stok = NULL. Hasilnya?',['0','NULL','Error selalu'],1,'NULL eksplisit tidak memicu DEFAULT.'],['Kapan nilai DEFAULT dipakai?',['Saat kolom tidak disebut di INSERT','Setiap INSERT','Hanya saat UPDATE'],0,'Kolom yang dilewati diisi nilai bawaan.']],
+chk:[['CHECK (harga >= 0) dan harga = NULL. Apakah baris diterima?',['Ditolak','Diterima karena hasilnya NULL','Error sintaks'],1,'CHECK hanya menolak ekspresi yang false; NULL lolos.'],['Bagaimana mencegah NULL sekaligus nilai negatif?',['CHECK saja','NOT NULL ditambah CHECK','UNIQUE'],1,'NOT NULL menutup celah NULL pada CHECK.']],
+uq:[['Apakah dua baris dengan sku NULL boleh ada pada kolom UNIQUE?',['Tidak','Ya, NULL dianggap berbeda'],1,'Setiap NULL dianggap unik terhadap NULL lain.'],['UNIQUE (nama, kategori_id) menolak apa?',['Nama kembar saja','Kombinasi nama dan kategori yang sama','Kategori kembar saja'],1,'Yang harus unik adalah gabungan kolom.']],
+fk:[['Produk menunjuk kategori 9 yang tidak ada. Apa yang terjadi saat INSERT?',['Diterima','Ditolak oleh foreign key','Kategori 9 dibuat otomatis'],1,'Nilai harus ada di kolom yang dirujuk.'],['ON DELETE CASCADE pada kategori menyebabkan?',['Penghapusan ditolak','Produk terkait ikut terhapus','Produk terkait menjadi NULL'],1,'CASCADE menghapus baris anak bersamaan dengan induknya.']]};
+const ATTR=[['nama kategori','kategori'],['nama produk','produk'],['sku','produk'],['harga','produk'],['stok','produk'],['kategori_id (rujukan)','produk']];
+const FINAL=`CREATE TABLE kategori (\n  kategori_id integer PRIMARY KEY,\n  nama text NOT NULL UNIQUE\n);\n\nCREATE TABLE produk (\n  produk_id integer PRIMARY KEY,\n  nama text NOT NULL,\n  sku text NOT NULL UNIQUE,\n  harga integer NOT NULL CHECK (harga >= 0),\n  stok integer NOT NULL DEFAULT 0 CHECK (stok >= 0),\n  kategori_id integer REFERENCES kategori (kategori_id)\n);`;
+/* ---------- tampilan ---------- */
+const tbl=(rows,cols,fkc)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr class="${r._n?'t':fkc&&r.kategori_id!=null&&!K.some(k=>k.kategori_id===r.kategori_id)?'u':''}">${cols.map(c=>`<td>${nv(r[c])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}"><span class="null">tabel kosong</span></td></tr>`}</tbody></table></div>`;
+const chk=(p,v,t)=>`<label class="chk"><input type="checkbox" data-p="${p}"${v?' checked':''}> ${t}</label>`;
+const sel=(p,o,cur)=>`<select data-p="${p}">${o.map(x=>`<option${x===cur?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+function cfg(){const s=S[tab];let x=`<div class="row"><b>constraint</b>${chk(tab+'.on',s.on,'Aktifkan')}</div>`;
+if(tab==='nn')x+=`<div class="row"><b>kolom</b>${chk('nn.nama',s.nama,'nama NOT NULL')}${chk('nn.harga',s.harga,'harga NOT NULL')}</div>`;
+if(tab==='def')x+=`<div class="row"><b>stok</b>DEFAULT <input type="text" size="6" data-p="def.n" data-live value="${h(s.n)}"></div>`;
+if(tab==='chk')x+=`<div class="row"><b>aturan</b>${chk('chk.harga',s.harga,'harga &gt;= 0')}${chk('chk.stok',s.stok,'stok &gt;= 0')}</div>`;
+if(tab==='uq')x+=`<div class="row"><b>jenis</b>${sel('uq.mode',[UQ1,UQ2],s.mode)}</div>`;
+if(tab==='fk')x+=`<div class="row"><b>ON DELETE</b>${sel('fk.del',['RESTRICT','CASCADE','SET NULL'],s.del)}</div>`;
+return x}
+function play(){const pre=PRE[tab];
+let x=`<p class="sub">Coba INSERT. Kosong = kolom dilewati, ketik NULL = nilai NULL.</p><div class="row">${pre.map((p,i)=>`<button class="btn" data-pre="${i}" type="button">${p[0]}</button>`).join('')}</div>
+<div class="form">${CK.map(c=>`<label>${c}<input type="text" data-v="${c}" value="${h(V[c]||'')}" autocomplete="off" spellcheck="false"></label>`).join('')}</div>
+<pre id="prev">${hl(insSQL())}</pre><div class="row"><button class="btn p" data-run type="button">Jalankan INSERT</button></div>`;
+if(tab==='fk')x+=`<div class="row"><b>hapus</b>DELETE FROM kategori WHERE kategori_id = ${sel('dk',K.map(k=>String(k.kategori_id)),dk).replace('data-p="dk"','data-dk')} <button class="btn" data-del type="button">Jalankan DELETE</button></div>`;
+if(res)x+=`<div class="msg${res.ok?'':' bad'}">${h(res.t)}</div>`;
+x+=`<p class="sub">Tabel produk</p>${tbl(P,CK,tab==='fk')}`;
+if(tab==='fk')x+=`<p class="sub">Tabel kategori</p>${tbl(K,['kategori_id','nama'])}`;
+return x}
+function quiz(){return QZ[tab].map((q,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(q[0])}</p>${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===q[2]?'Benar. ':'Belum tepat. '}${h(q[3])}</p>`:''}</div>`}).join('')}
+function desainLab(){return`<h2>Latihan: tentukan tabel untuk tiap atribut</h2><p class="why">Pilih tabel yang tepat untuk setiap atribut, lalu periksa.</p>
+${ATTR.map((a,i)=>`<div class="cls"><code>${a[0]}</code><span class="row"><select data-ds="${i}">${['pilih…','kategori','produk'].map(o=>`<option${DS[i]===o?' selected':''}>${o}</option>`).join('')}</select>${dsChk?(DS[i]===a[1]?'<span class="ck y">✓ tepat</span>':'<span class="ck x">✗ coba lagi</span>'):''}</span></div>`).join('')}
+<div class="row"><button class="btn p" data-chk type="button">Periksa jawaban</button></div>
+<h3>Hasil rancangan</h3><div class="erd"><div class="ent"><b>kategori</b><span>PK kategori_id</span><span>nama</span></div><div class="rel">1 ───&lt; banyak</div><div class="ent"><b>produk</b><span>PK produk_id</span><span>nama, sku, harga, stok</span><span>FK kategori_id</span></div></div>
+<pre>${hl(FINAL)}</pre>`}
+function page(){const i=INFO[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}${tab==='desain'?`<ol><li>Tentukan entitas: kategori dan produk.</li><li>Tentukan atribut tiap entitas.</li><li>Pilih primary key dan hubungan antar tabel.</li><li>Tambahkan constraint, lalu tulis CREATE TABLE.</li></ol>`:''}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${LINK[tab]}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card" id="lab">${tab==='desain'?desainLab():`<h2>Lab <span class="ctx">tabel produk</span></h2><div id="cfg" class="row" style="flex-direction:column;align-items:stretch">${cfg()}</div><pre id="ddl">${hl(ddl())}</pre><div id="play" style="display:flex;flex-direction:column;gap:12px">${play()}</div>`}</section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+const TABS=[['desain','Desain Database'],['pk','Primary Key'],['nn','NOT NULL'],['def','DEFAULT'],['chk','CHECK'],['uq','UNIQUE'],['fk','Foreign Key']];
+function tabs(){$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('')}
+function go(t){tab=t;res=null;P=mkP();K=mkK();dk='1';V=PRE[t]?{...BV,...PRE[t][0][1]}:{};tabs();page()}
+const redo=()=>{$('cfg').innerHTML=cfg();$('ddl').innerHTML=hl(ddl());$('play').innerHTML=play()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.t)return go(b.dataset.t);
+if(b.id==='reset'){P=mkP();K=mkK();res=null;S=S0();DS={};dsChk=false;return page()}
+if(b.dataset.chk!==undefined){dsChk=true;return page()}
+if(b.dataset.pre!==undefined){V={...BV,...PRE[tab][+b.dataset.pre][1]};res=null;if(tab==='uq')S.uq.mode=+b.dataset.pre===2?UQ2:UQ1;return redo()}
+if(b.dataset.run!==undefined){tryInsert();return $('play').innerHTML=play()}
+if(b.dataset.del!==undefined){delKat();return $('play').innerHTML=play()}
+if(b.dataset.q!==undefined){QA[tab+b.dataset.q]=+b.dataset.o;$('quiz').innerHTML=quiz()}});
+document.addEventListener('input',e=>{const t=e.target;
+if(t.dataset.v){V[t.dataset.v]=t.value;return $('prev').innerHTML=hl(insSQL())}
+if(t.dataset.p){const p=t.dataset.p.split('.');S[p[0]][p[1]]=t.type==='checkbox'?t.checked:t.value;res=null;
+if(t.dataset.live)return $('ddl').innerHTML=hl(ddl());return redo()}
+if(t.dataset.dk!==undefined){dk=t.value}
+if(t.dataset.ds!==undefined){DS[t.dataset.ds]=t.value;dsChk=false}});
+const EXTRA={"desain": {"tag": "Dari kebutuhan bisnis menjadi tabel", "coba": "Coba: pilih tabel untuk tiap atribut, lalu tekan periksa."}, "pk": {"tag": "Identitas unik setiap baris", "syn": "CREATE TABLE produk (\n  produk_id INT PRIMARY KEY,\n  nama VARCHAR(100)\n);", "coba": "Coba: matikan constraint, lalu tambahkan ID kembar atau kosong."}, "nn": {"tag": "Kolom wajib diisi", "syn": "CREATE TABLE produk (\n  nama VARCHAR(100) NOT NULL\n);", "coba": "Coba: kosongkan nama saat NOT NULL aktif, lalu nonaktifkan."}, "def": {"tag": "Nilai bawaan saat kolom dilewati", "syn": "CREATE TABLE produk (\n  stok INT DEFAULT 0\n);", "coba": "Coba: kosongkan kolom stok, lalu ketik NULL."}, "chk": {"tag": "Aturan validasi nilai kolom", "syn": "CREATE TABLE produk (\n  harga NUMERIC CHECK (harga >= 0)\n);", "coba": "Coba: isi harga negatif, lalu harga NULL."}, "uq": {"tag": "Nilai tidak boleh kembar", "syn": "CREATE TABLE produk (\n  kode VARCHAR(20) UNIQUE\n);", "coba": "Coba: masukkan nilai kembar, lalu ganti jenis UNIQUE."}, "fk": {"tag": "Menautkan baris ke tabel lain", "syn": "CREATE TABLE produk (\n  kategori_id INT REFERENCES kategori (kategori_id)\n    ON DELETE RESTRICT\n);", "coba": "Coba: pilih ON DELETE berbeda, lalu hapus sebuah kategori."}};
+Object.keys(EXTRA).forEach(k=>Object.assign(INFO[k],EXTRA[k]));
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'desain');
+
+</script></body></html>

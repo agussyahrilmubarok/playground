@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 05: Joining Tables</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar menggabungkan tabel di PostgreSQL: INNER JOIN, LEFT JOIN, RIGHT JOIN, SELF JOIN, FULL JOIN, CROSS JOIN, dan NATURAL JOIN. Simulasi langkah demi langkah per baris dengan diagram Venn, data yang bisa diubah, SQL, dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+select{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+th.key{box-shadow:inset 0 -2px 0 currentColor}
+tr.m td{}
+tr.lo td{background:var(--l-bg)}
+tr.ro td{background:var(--r-bg)}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--warn-bg);color:var(--warn)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 05 dari 20 · PostgreSQL</p><h1>Joining Tables</h1>
+<p class="intro">Pelajari INNER, LEFT, RIGHT, SELF, FULL, CROSS, dan NATURAL JOIN. Jalankan simulasi langkah demi langkah, matikan baris tertentu, dan amati baris hasil yang terbentuk.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="04-Lab_Ordering_and_Limiting_Rows.html">← Lab 04: Ordering &amp; Limiting Rows</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="06-Lab_Grouping_Rows.html">Lab 06: Grouping Rows →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const fresh=()=>({
+prod:[[1,'Kopi Gayo',1,45000],[2,'Teh Tarik',1,18000],[3,'Roti Bakar',2,25000],[4,'Nasi Goreng',2,35000],[5,'Pisang Goreng',3,12000],[6,'Air Mineral',null,5000],[7,'Es Jeruk',1,15000]].map(r=>({produk_id:r[0],nama:r[1],kategori_id:r[2],harga:r[3],on:true})),
+kat:[[1,'Minuman'],[2,'Makanan'],[3,'Camilan'],[4,'Beku']].map(r=>({kategori_id:r[0],nama:r[1],on:true})),
+emp:[[1,'Sari',null],[2,'Budi',1],[3,'Dewi',1],[4,'Andi',3],[5,'Rina',3],[6,'Joko',2]].map(r=>({id:r[0],nama:r[1],atasan_id:r[2],on:true}))});
+let DATA=fresh(),tab='inner',pos=0,timer=null,QA={},selfKind='INNER',trap=false;
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|AS|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|NATURAL|JOIN|ON|USING|WHERE|IS|NULL|OR|AND)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+/* ---------- konteks tiap jenis JOIN ---------- */
+const PCOLS=[['produk_id','produk_id'],['nama','nama'],['kategori_id','kategori_id'],['harga','harga']];
+const ECOLS=[['id','id'],['nama','nama'],['atasan_id','atasan_id']];
+function ctx(){const kind=tab==='self'?selfKind.toLowerCase():tab;
+if(tab==='self'){const E=DATA.emp.filter(x=>x.on);return{kind,L:E,R:E,lk:'emp',rk:'emp',ln:'karyawan',rn:'karyawan',la:'k',ra:'a',lc:ECOLS,rc:ECOLS,keyL:'atasan_id',keyR:'id',
+match:(l,r)=>l.atasan_id!=null&&l.atasan_id===r.id,lbl:l=>`karyawan ${l.nama}`,
+disp:[['k.id',(l)=>l?.id],['karyawan',l=>l?.nama],['k.atasan_id',l=>l?.atasan_id],['a.id',(l,r)=>r?.id],['atasan',(l,r)=>r?.nama]],
+sql:`SELECT k.id, k.nama AS karyawan, k.atasan_id, a.id, a.nama AS atasan\nFROM karyawan AS k\n${kind.toUpperCase()} JOIN karyawan AS a ON k.atasan_id = a.id;`}}
+const P=DATA.prod.filter(x=>x.on),K=DATA.kat.filter(x=>x.on);
+const base={kind,L:P,R:K,lk:'prod',rk:'kat',ln:'produk',rn:'kategori',la:'p',ra:'k',lc:PCOLS,keyL:'kategori_id',keyR:'kategori_id',lbl:l=>`produk ${l.nama}`,
+rc:[['kategori_id','kategori_id'],[tab==='natural'&&!trap?'nama_kategori':'nama','nama']],
+match:(l,r)=>l.kategori_id!=null&&l.kategori_id===r.kategori_id,
+disp:[['produk_id',l=>l?.produk_id],['produk',l=>l?.nama],['harga',l=>l?.harga],['p.kategori_id',l=>l?.kategori_id],['k.kategori_id',(l,r)=>r?.kategori_id],['kategori',(l,r)=>r?.nama]]};
+const sel='SELECT p.produk_id, p.nama AS produk, p.harga, p.kategori_id, k.kategori_id, k.nama AS kategori\nFROM produk AS p\n';
+if(tab==='cross')return{...base,match:()=>true,sql:sel+'CROSS JOIN kategori AS k;'};
+if(tab==='natural'){const common=trap?['kategori_id','nama']:['kategori_id'];
+return{...base,match:(l,r)=>l.kategori_id!=null&&l.kategori_id===r.kategori_id&&(!trap||l.nama===r.nama),
+disp:[...(trap?[['kategori_id',l=>l.kategori_id],['nama',l=>l.nama],['produk_id',l=>l.produk_id],['harga',l=>l.harga]]:[['kategori_id',l=>l.kategori_id],['produk_id',l=>l.produk_id],['nama',l=>l.nama],['harga',l=>l.harga],['nama_kategori',(l,r)=>r.nama]])],
+sql:'SELECT *\nFROM produk\nNATURAL JOIN kategori;'}}
+return{...base,sql:sel+`${kind.toUpperCase()} JOIN kategori AS k ON p.kategori_id = k.kategori_id;`}}
+function compute(c){const keepL=c.kind==='left'||c.kind==='full',keepR=c.kind==='right'||c.kind==='full',used=new Set(),steps=[];
+c.L.forEach(l=>{const rs=c.R.filter(r=>c.match(l,r));rs.forEach(r=>used.add(r));const add=rs.map(r=>({l,r,t:'m'}));if(!rs.length&&keepL)add.push({l,r:null,t:'lo'});steps.push({l,rs,add,dropped:!rs.length&&!keepL})});
+if(keepR){const rest=c.R.filter(r=>!used.has(r));steps.push({l:null,rs:rest,add:rest.map(r=>({l:null,r,t:'ro'})),final:true})}
+return steps}
+function narr(st,c){if(st.final)return st.rs.length?`Langkah akhir: ${st.rs.length} baris ${c.rn} yang tidak pernah cocok ditambahkan, dengan kolom ${c.ln} NULL.`:`Langkah akhir: semua baris ${c.rn} sudah punya pasangan, tidak ada yang ditambahkan.`;
+const lb=c.lbl(st.l);
+if(c.kind==='cross')return`${lb} dipasangkan dengan semua ${st.rs.length} baris ${c.rn}: ${st.add.length} baris hasil.`;
+if(st.rs.length)return`${lb} cocok dengan ${st.rs.length} baris ${c.rn}, jadi menghasilkan ${st.add.length} baris.`;
+return st.dropped?`${lb} tidak punya pasangan, jadi dibuang dari hasil.`:`${lb} tidak punya pasangan, tetapi tetap muncul dengan kolom kanan NULL.`}
+/* ---------- diagram Venn ---------- */
+function venn(c){const k=c.kind,L=k==='left'||k==='full',R=k==='right'||k==='full',I=k==='inner'||k==='natural';
+const f='fill="var(--m)" fill-opacity=".45"';
+return`<svg viewBox="0 0 200 100" role="img" aria-label="Diagram Venn ${k}"><defs><clipPath id="cl"><circle cx="75" cy="50" r="38"/></clipPath></defs>
+${L?`<circle cx="75" cy="50" r="38" ${f}/>`:''}${R?`<circle cx="125" cy="50" r="38" ${f}/>`:''}${I?`<circle cx="125" cy="50" r="38" clip-path="url(#cl)" ${f}/>`:''}${k==='cross'?`<circle cx="75" cy="50" r="38" ${f}/><circle cx="125" cy="50" r="38" ${f}/>`:''}
+<circle cx="75" cy="50" r="38" fill="none" stroke="var(--l)" stroke-width="2"/><circle cx="125" cy="50" r="38" fill="none" stroke="var(--r)" stroke-width="2"/>
+<text x="52" y="54" text-anchor="middle" font-size="9" fill="var(--ink)">${c.ln}</text><text x="148" y="54" text-anchor="middle" font-size="9" fill="var(--ink)">${c.rn}</text></svg>`}
+/* ---------- konten ---------- */
+const INFO={
+inner:{t:'INNER JOIN',tag:'Hanya pasangan yang cocok',lead:'INNER JOIN mengembalikan baris yang punya pasangan di kedua tabel. Jika syarat ON tidak terpenuhi, baris itu tidak ikut ke hasil, baik dari tabel kiri maupun kanan.',awas:['Air Mineral (kategori NULL) hilang, karena NULL tidak sama dengan nilai apa pun.','Kategori Beku hilang karena belum punya produk.','Jika satu baris kiri cocok dengan beberapa baris kanan, baris kiri itu muncul berkali-kali.','Menulis JOIN saja sama dengan INNER JOIN.'],coba:'Coba: matikan centang kategori Minuman lalu jalankan ulang. Semua produk minuman ikut hilang.'},
+left:{t:'LEFT JOIN',tag:'Semua baris tabel kiri',lead:'LEFT JOIN mempertahankan semua baris tabel kiri. Jika tidak ada pasangan di kanan, kolom dari tabel kanan diisi NULL.',awas:['Air Mineral kini muncul dengan kategori NULL.','Kategori Beku (kanan, tanpa pasangan) tetap tidak ikut.','Filter di WHERE pada kolom tabel kanan mengubah LEFT JOIN menjadi INNER JOIN. Letakkan syaratnya di ON bila baris kiri harus tetap muncul.'],coba:'Coba: tambahkan WHERE k.kategori_id IS NULL untuk mencari produk tanpa kategori (anti-join).',extra:['Anti-join: produk tanpa kategori',"SELECT p.nama\nFROM produk AS p\nLEFT JOIN kategori AS k ON p.kategori_id = k.kategori_id\nWHERE k.kategori_id IS NULL;"]},
+right:{t:'RIGHT JOIN',tag:'Semua baris tabel kanan',lead:'RIGHT JOIN adalah cerminan LEFT JOIN: semua baris tabel kanan dipertahankan, dan kolom kiri diisi NULL jika tidak ada pasangan.',awas:['Kategori Beku muncul dengan kolom produk NULL.','Air Mineral (kiri, tanpa pasangan) dibuang.','RIGHT JOIN jarang dipakai. Banyak tim menukar urutan tabel dan memakai LEFT JOIN agar query terbaca dari kiri ke kanan.'],coba:'Coba: bandingkan dengan tab LEFT JOIN. Hasilnya sama jika urutan tabelnya ditukar.',extra:['Ditulis ulang sebagai LEFT JOIN','SELECT p.nama AS produk, k.nama AS kategori\nFROM kategori AS k\nLEFT JOIN produk AS p ON p.kategori_id = k.kategori_id;']},
+self:{t:'SELF JOIN',tag:'Tabel digabung dengan dirinya sendiri',lead:'SELF JOIN menggabungkan tabel dengan tabel itu sendiri, dipakai untuk membandingkan baris dalam satu tabel, misalnya karyawan dengan atasannya. Alias wajib dipakai agar kedua salinan bisa dibedakan.',awas:['Sari tidak punya atasan (atasan_id NULL), jadi hilang pada INNER JOIN tetapi muncul pada LEFT JOIN.','Pada RIGHT JOIN, yang dipertahankan adalah sisi atasan: karyawan tanpa bawahan muncul dengan kolom karyawan NULL.','Tabel yang sama muncul dua kali, jadi tiap kolom harus diberi alias tabel.'],coba:'Coba: pilih INNER, LEFT, lalu RIGHT, dan perhatikan siapa yang muncul atau hilang.'},
+full:{t:'FULL JOIN',tag:'Semua baris dari kedua tabel',lead:'FULL JOIN (FULL OUTER JOIN) mengembalikan pasangan yang cocok, ditambah baris kiri tanpa pasangan dan baris kanan tanpa pasangan, dengan NULL pada sisi yang kosong.',awas:['Air Mineral (hanya kiri) dan Beku (hanya kanan) sama-sama muncul.','Baris hasil bisa berasal dari tiga jenis: cocok, hanya kiri, dan hanya kanan. Warnanya dibedakan di tabel hasil.','Berguna untuk membandingkan dua tabel dan menemukan data yang tidak sinkron.'],coba:'Coba: perhatikan langkah terakhir simulasi, tempat baris kanan yang belum terpakai ditambahkan.',extra:['Hanya baris yang tidak cocok','SELECT p.nama AS produk, k.nama AS kategori\nFROM produk AS p\nFULL JOIN kategori AS k ON p.kategori_id = k.kategori_id\nWHERE p.produk_id IS NULL OR k.kategori_id IS NULL;']},
+cross:{t:'CROSS JOIN',tag:'Semua kombinasi',lead:'CROSS JOIN memasangkan setiap baris tabel kiri dengan setiap baris tabel kanan. Tidak ada syarat ON. Jumlah baris hasil adalah jumlah baris kiri dikali jumlah baris kanan.',awas:['7 produk dikali 4 kategori menghasilkan 28 baris. Pada tabel besar hasilnya cepat membengkak.','Hasilnya sering tidak bermakna kecuali memang butuh semua kombinasi, misalnya ukuran dikali warna.','Menulis FROM a, b tanpa WHERE juga menghasilkan cross join, dan sering terjadi tanpa sengaja.'],coba:'Coba: matikan beberapa baris dan lihat jumlah hasil berubah menjadi kiri dikali kanan.'},
+natural:{t:'NATURAL JOIN',tag:'Otomatis berdasarkan nama kolom yang sama',lead:'NATURAL JOIN menggabungkan tabel secara otomatis lewat semua kolom yang namanya sama di kedua tabel. Tidak perlu menulis ON, tetapi kamu kehilangan kendali atas kolom yang dipakai.',awas:['Jika kedua tabel kebetulan punya kolom lain bernama sama, kolom itu ikut jadi syarat join. Nyalakan jebakan di lab untuk melihat hasilnya menjadi kosong.','Menambah kolom baru bernama sama di kemudian hari bisa mengubah hasil query tanpa terasa.','Kolom join hanya muncul sekali pada SELECT *. Untuk kode produksi, JOIN ... ON atau USING lebih aman.'],coba:'Coba: nyalakan jebakan "kolom nama sama" dan perhatikan hasilnya.',extra:['Alternatif yang eksplisit: USING','SELECT *\nFROM produk\nJOIN kategori USING (kategori_id);']}};
+const LINK={inner:'postgresql-inner-join',left:'postgresql-left-join',right:'postgresql-right-join',self:'postgresql-self-join',full:'postgresql-full-join',cross:'postgresql-cross-join',natural:'postgresql-natural-join'};
+const QZ={inner:[['Produk dengan kategori_id NULL pada INNER JOIN akan?',['Muncul dengan kategori NULL','Hilang dari hasil','Menyebabkan error'],1,'NULL tidak sama dengan apa pun, jadi syarat ON tidak pernah terpenuhi.'],['JOIN tanpa kata INNER di PostgreSQL berarti?',['LEFT JOIN','INNER JOIN','CROSS JOIN'],1,'Kata INNER boleh dihilangkan.']],
+left:[['Apa isi kolom kanan untuk baris kiri tanpa pasangan?',['0','NULL','Baris dibuang'],1,'Baris kiri dipertahankan dan kolom kanan diisi NULL.'],['Bagaimana mencari baris kiri yang tidak punya pasangan?',['LEFT JOIN lalu WHERE kunci kanan IS NULL','INNER JOIN','CROSS JOIN'],0,'Kunci kanan NULL berarti tidak ada pasangan.']],
+right:[['RIGHT JOIN mempertahankan semua baris dari tabel?',['Kiri','Kanan','Keduanya'],1,'Tabel kanan yang dipertahankan.'],['A RIGHT JOIN B setara dengan?',['B LEFT JOIN A','A LEFT JOIN B','A INNER JOIN B'],0,'Menukar urutan tabel mengubah RIGHT menjadi LEFT.']],
+self:[['Mengapa SELF JOIN butuh alias?',['Agar lebih cepat','Untuk membedakan dua salinan tabel yang sama','Karena wajib oleh standar tipe data'],1,'Tanpa alias, nama kolom menjadi ambigu.'],['Sari tidak punya atasan. Pada LEFT JOIN, kolom atasannya?',['Dibuang','NULL','Berisi Sari'],1,'LEFT JOIN mempertahankan baris karyawan dan mengisi NULL.']],
+full:[['FULL JOIN mengembalikan?',['Hanya yang cocok','Yang cocok, serta baris tanpa pasangan dari kedua tabel','Hanya baris kiri'],1,'Baris tanpa pasangan dari kedua sisi dipertahankan.'],['Bagaimana menemukan baris yang tidak cocok saja?',['WHERE kunci kiri IS NULL OR kunci kanan IS NULL','ORDER BY','LIMIT 1'],0,'Salah satu sisi NULL menandakan tidak ada pasangan.']],
+cross:[['Kiri 7 baris dan kanan 4 baris. Hasil CROSS JOIN?',['11 baris','28 baris','7 baris'],1,'7 x 4 = 28.'],['Apakah CROSS JOIN memakai ON?',['Ya, wajib','Tidak'],1,'Cross join tidak punya syarat pencocokan.']],
+natural:[['NATURAL JOIN memakai kolom mana sebagai syarat?',['Semua kolom bernama sama di kedua tabel','Hanya primary key','Kolom pertama'],0,'Pencocokan otomatis berdasarkan nama kolom.'],['Mengapa NATURAL JOIN berisiko?',['Selalu lambat','Kolom baru bernama sama bisa mengubah hasil tanpa disadari','Tidak bisa dipakai di PostgreSQL'],1,'Karena syarat join tersirat dari nama kolom.']]};
+/* ---------- tampilan ---------- */
+function tableHtml(arr,cols,key,title,cls,st,role){
+return`<div class="tbl"><div class="tt"><span class="dot ${cls}"></span>${title}</div><div class="scroll"><table><thead><tr><th></th>${cols.map(c=>`<th class="${c[1]===(role==='L'?curC.keyL:curC.keyR)?'key':''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${DATA[key].map((r,i)=>{
+const act=st&&(role==='L'?st.l===r:st.rs.includes(r));const c2=!r.on?'off':act?(role==='L'?'cur':'hit'):'';
+return`<tr class="${c2}"><td class="cb"><input type="checkbox" data-on="${key}" data-i="${i}" ${r.on?'checked':''} aria-label="Sertakan baris ${i+1}"></td>${cols.map(c=>`<td>${nv(r[c[1]])}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>`}
+let curC=null;
+function page(){const c=curC=ctx(),steps=compute(c),i=INFO[tab],all=steps.flatMap(s=>s.add),done=steps.slice(0,pos),rows=done.flatMap(s=>s.add),last=pos>0?steps[pos-1]:null,lastRows=last?last.add:[];
+const trapBox=tab==='natural'?`<label class="chk"><input type="checkbox" id="trap"${trap?' checked':''}> Jebakan: kolom nama di kedua tabel sama</label>`:'';
+const selfSel=tab==='self'?`<select id="kind" aria-label="Jenis join">${['INNER','LEFT','RIGHT'].map(x=>`<option${x===selfKind?' selected':''}>${x}</option>`).join('')}</select>`:'';
+const warn=tab==='natural'&&trap?`<div class="msg">kategori.nama dan produk.nama sama-sama bernama "nama", jadi NATURAL JOIN ikut mencocokkan nama produk dengan nama kategori. Hasilnya kosong.</div>`:'';
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<div class="venn">${venn(c)}<p>Biru: tabel kiri (${c.ln}). Oranye: tabel kanan (${c.rn}). Area hijau: bagian yang masuk ke hasil.</p></div><p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${LINK[tab]}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card"><h2>Lab</h2><pre>${hl(c.sql)}</pre>${warn}
+<div class="row">${selfSel}${trapBox}<button class="btn p" data-a="step" type="button"${pos>=steps.length?' disabled':''}>Langkah berikutnya</button><button class="btn" data-a="play" type="button">${timer?'Jeda':'Putar otomatis'}</button><button class="btn" data-a="end" type="button">Hasil akhir</button><button class="btn" data-a="back" type="button">Ulangi</button></div>
+<div class="narr" aria-live="polite">${last?narr(last,c):'Tekan Langkah berikutnya. Setiap langkah mengambil satu baris dari tabel kiri dan mencari pasangannya di tabel kanan.'}</div>
+<div class="tables">${tableHtml(0,c.lc,c.lk,`${c.ln}${tab==='self'?' AS k':''} (kiri)`,'l',last,'L')}${tableHtml(0,c.rc,c.rk,`${c.rn}${tab==='self'?' AS a':''} (kanan)`,'r',last,'R')}</div>
+<div class="tt"><span class="dot m"></span>Hasil</div><div class="sum"><b>${rows.length}</b> baris sejauh ini. Total hasil akhir: <b>${all.length}</b> baris. Langkah ${pos} dari ${steps.length}.</div>
+<div class="scroll"><table><thead><tr>${c.disp.map(d=>`<th>${d[0]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr class="${r.t}${lastRows.includes(r)?' new':''}">${c.disp.map(d=>`<td>${nv(d[1](r.l,r.r))}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${c.disp.length}"><span class="null">belum ada baris</span></td></tr>`}</tbody></table></div>
+<div class="legend"><span><i style="background:var(--m)"></i>pasangan cocok</span><span><i style="background:var(--l)"></i>hanya kiri (kolom kanan NULL)</span><span><i style="background:var(--r)"></i>hanya kanan (kolom kiri NULL)</span></div>
+${i.extra?`<h3>${i.extra[0]}</h3><pre>${hl(i.extra[1])}</pre>`:''}</section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+function quiz(){return QZ[tab].map((x,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(x[0])}</p>${x[1].map((o,j)=>`<button class="opt${a!=null?(j===x[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===x[2]?'Benar. ':'Belum tepat. '}${h(x[3])}</p>`:''}</div>`}).join('')}
+const TABS=[['inner','INNER'],['left','LEFT'],['right','RIGHT'],['self','SELF'],['full','FULL'],['cross','CROSS'],['natural','NATURAL']];
+function tabs(){$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t} JOIN</button>`).join('')}
+const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+const total=()=>compute(ctx()).length;
+function go(t){stop();tab=t;pos=0;tabs();page()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.t)return go(d.t);
+if(d.q!==undefined){QA[tab+d.q]=+d.o;return $('quiz').innerHTML=quiz()}
+if(b.id==='reset'){stop();DATA=fresh();pos=0;return page()}
+if(d.a==='step'){pos=Math.min(pos+1,total());return page()}
+if(d.a==='end'){stop();pos=total();return page()}
+if(d.a==='back'){stop();pos=0;return page()}
+if(d.a==='play'){if(timer){stop();return page()}if(pos>=total())pos=0;timer=setInterval(()=>{pos++;if(pos>=total())stop();page()},1100);return page()}});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.on){stop();DATA[t.dataset.on][+t.dataset.i].on=t.checked;pos=0;return page()}
+if(t.id==='kind'){stop();selfKind=t.value;pos=0;return page()}
+if(t.id==='trap'){stop();trap=t.checked;pos=0;return page()}});
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'inner');
+
+</script></body></html>

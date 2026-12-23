@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 16: User-defined Functions</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar membuat dan menghapus fungsi buatan sendiri di PostgreSQL: CREATE FUNCTION, OR REPLACE, overloading, parameter DEFAULT, LANGUAGE sql dan plpgsql, volatilitas, DROP FUNCTION, IF EXISTS, CASCADE. Katalog fungsi simulasi, panggil fungsi, dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+select,input[type=number],input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+input[type=number]{width:110px}
+input[type=text]{width:190px}
+.badge.w{background:var(--r-bg);color:var(--r)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:.9rem;font-family:var(--fm)}
+.narr.ok{background:var(--m-bg)}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--warn-bg);color:var(--warn);font-family:var(--fm)}
+.hint{border-radius:8px;padding:8px 12px;font-size:.88rem;background:var(--r-bg)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 16 dari 20 · PostgreSQL</p><h1>User-defined Functions</h1>
+<p class="intro">Pelajari cara membuat dan menghapus fungsi buatan sendiri. Katalog fungsi di lab ini disimulasikan, jadi kamu bebas mencoba error tanpa merusak apa pun.</p></div>
+<div class="row"><button class="btn" data-a="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"><button class="tab" data-a="tab" data-t="create" type="button">Create Function</button><button class="tab" data-a="tab" data-t="drop" type="button">Drop Function</button></nav>
+<main id="app"></main>
+<footer class="foot"><a href="15-Lab_Advanced_Text_Search.html">← Lab 15: Advanced Text Search</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="17-Lab_Stored_Procedures.html">Lab 17: Stored Procedures →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const PROD=[['Kopi Gayo',45000],['Teh Tarik',18000],['Roti Bakar',25000],['Nasi Goreng',35000],['Pisang Goreng',12000],['Air Mineral',5000],['Es Jeruk',15000]];
+const PR=[
+{k:'pajak',name:'hitung_pajak',args:[['harga','numeric'],['tarif','numeric','0.11']],rets:['numeric','double precision'],ret:'numeric',vol:'IMMUTABLE',s:{harga:45000},t:'hitung_pajak(harga numeric, tarif numeric DEFAULT 0.11)',body:{sql:'SELECT harga * tarif;',plpgsql:'BEGIN\n  RETURN harga * tarif;\nEND;'},call:a=>({v:Math.round(a.harga*a.tarif*1e6)/1e6})},
+{k:'label',name:'label_stok',args:[['stok','integer']],rets:['text','varchar'],ret:'text',vol:'IMMUTABLE',s:{stok:5},t:'label_stok(stok integer)',body:{sql:"SELECT CASE WHEN stok = 0 THEN 'Habis'\n            WHEN stok < 10 THEN 'Menipis'\n            ELSE 'Aman' END;",plpgsql:"BEGIN\n  IF stok = 0 THEN\n    RETURN 'Habis';\n  ELSIF stok < 10 THEN\n    RETURN 'Menipis';\n  ELSE\n    RETURN 'Aman';\n  END IF;\nEND;"},call:a=>({v:a.stok===0?'Habis':a.stok<10?'Menipis':'Aman'})},
+{k:'tabel',name:'produk_murah',args:[['batas','numeric']],rets:['TABLE(nama text, harga numeric)'],ret:'TABLE(nama text, harga numeric)',vol:'STABLE',s:{batas:20000},t:'produk_murah(batas numeric) RETURNS TABLE',body:{sql:'SELECT nama, harga FROM produk\nWHERE harga <= batas\nORDER BY harga;',plpgsql:'BEGIN\n  RETURN QUERY\n  SELECT p.nama, p.harga FROM produk AS p\n  WHERE p.harga <= batas\n  ORDER BY p.harga;\nEND;'},call:a=>({rows:PROD.filter(r=>r[1]<=a.batas).sort((x,y)=>x[1]-y[1])})},
+{k:'pajakint',name:'hitung_pajak',args:[['harga','integer']],rets:['integer','bigint'],ret:'integer',vol:'IMMUTABLE',s:{harga:45000},t:'hitung_pajak(harga integer) - overload',body:{sql:'SELECT harga * 11 / 100;',plpgsql:'BEGIN\n  RETURN harga * 11 / 100;\nEND;'},call:a=>({v:Math.trunc(a.harga*11/100)})}];
+let C,viewOn,nid,B,CI={},DS,OC=[],OD=[],OCALL=null,tab='create',cid=null,QA={};
+const mk=(pi,o={})=>{const p=PR[pi];return{id:nid++,name:p.name,args:p.args,ret:p.ret,lang:'sql',vol:p.vol,k:p.k,...o}};
+const initB=(pi)=>{const p=PR[pi];B={pi,name:p.name,lang:'sql',vol:p.vol,ret:p.ret,or:B?B.or:false}};
+function fresh(){nid=1;C=[mk(0,{dep:true}),mk(3),mk(1)];viewOn=true;B=null;initB(0);CI={};DS={sel:new Set(),ghost:false,ife:false,args:true,cas:false};OC=[];OD=[];OCALL=null;cid=null;QA={}}
+fresh();
+const $=id=>document.getElementById(id),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('[^']*')|(\$\$)|\b(CREATE|OR|REPLACE|FUNCTION|RETURNS|RETURN|LANGUAGE|IMMUTABLE|STABLE|VOLATILE|AS|DEFAULT|BEGIN|END|TABLE|QUERY|IF|ELSIF|ELSE|THEN|SELECT|FROM|WHERE|ORDER|BY|CASE|WHEN|DROP|EXISTS|CASCADE|RESTRICT|VIEW|COUNT|ALTER|RENAME|TO|ROUTINE)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,d,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:d?`<span class="n">$$</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const sigT=f=>f.args.map(a=>a[1]).join(', '),sig=f=>`${f.name}(${sigT(f)})`;
+const fmt=v=>typeof v==='number'?v.toLocaleString('id-ID'):h(v);
+const genSQL=()=>{const p=PR[B.pi];return`CREATE ${B.or?'OR REPLACE ':''}FUNCTION ${B.name}(${p.args.map(a=>a[0]+' '+a[1]+(a[2]?' DEFAULT '+a[2]:'')).join(', ')})\nRETURNS ${B.ret}\nLANGUAGE ${B.lang}\n${B.vol}\nAS $$\n${p.body[B.lang].split('\n').map(l=>'  '+l).join('\n')}\n$$;`};
+const lines=o=>o.map(x=>x.t==='ERROR'?`<div class="msg"><b>ERROR:</b> ${x.m}</div>`:`<div class="narr ${x.t==='OK'?'ok':''}">${x.t==='NOTICE'?'NOTICE: ':''}${x.m}</div>`).join('');
+function runCreate(){const p=PR[B.pi],nm=B.name.trim();
+if(!/^[a-z_][a-z0-9_]*$/.test(nm))return[{t:'ERROR',m:'Nama fungsi harus berisi huruf kecil, angka, atau garis bawah, dan tidak diawali angka.'}];
+const ex=C.find(c=>c.name===nm&&sigT(c)===p.args.map(a=>a[1]).join(', '));
+if(ex){if(!B.or)return[{t:'ERROR',m:`function "${nm}" already exists with same argument types<br>HINT: tambahkan OR REPLACE, atau hapus dulu dengan DROP FUNCTION.`}];
+if(ex.ret!==B.ret)return[{t:'ERROR',m:`cannot change return type of existing function<br>DETAIL: tipe kembalian lama ${ex.ret}, baru ${B.ret}.<br>HINT: Use DROP FUNCTION ${sig(ex)} first.`}];
+Object.assign(ex,{lang:B.lang,vol:B.vol});return[{t:'OK',m:'CREATE FUNCTION (isi fungsi lama diganti, id dan ketergantungannya tetap)'}]}
+C.push({id:nid++,name:nm,args:p.args,ret:B.ret,lang:B.lang,vol:B.vol,k:p.k});cid=C[C.length-1].id;return[{t:'OK',m:'CREATE FUNCTION'}]}
+function runDrop(){const T=[...C.filter(f=>DS.sel.has(f.id)).map(f=>({f})),...(DS.ghost?[{g:1}]:[])],out=[],rm=new Set();let dv=false;
+if(!T.length)return[{t:'ERROR',m:'Pilih minimal satu fungsi untuk dihapus.'}];
+for(const x of T){if(x.g){const n=DS.args?'fungsi_tidak_ada(integer)':'fungsi_tidak_ada()';
+if(DS.ife){out.push({t:'NOTICE',m:`function ${n} does not exist, skipping`});continue}
+return[{t:'ERROR',m:DS.args?'function fungsi_tidak_ada(integer) does not exist':'could not find a function named "fungsi_tidak_ada"'}]}
+const f=x.f;if(!DS.args&&C.filter(c=>c.name===f.name).length>1)return[{t:'ERROR',m:`function name "${f.name}" is not unique<br>HINT: Specify the argument list to select the function unambiguously.`}];
+if(f.dep&&viewOn){if(DS.cas){out.push({t:'NOTICE',m:`drop cascades to view v_harga_pajak`});dv=true}else return[{t:'ERROR',m:`cannot drop function ${sig(f)} because other objects depend on it<br>DETAIL: view v_harga_pajak depends on function ${sig(f)}<br>HINT: Use DROP ... CASCADE to drop the dependent objects too.`}]}
+rm.add(f.id)}
+C=C.filter(c=>!rm.has(c.id));if(dv)viewOn=false;DS.sel=new Set([...DS.sel].filter(i=>!rm.has(i)));out.push({t:'OK',m:'DROP FUNCTION'});return out}
+const dropSQL=()=>{const L=[...C.filter(f=>DS.sel.has(f.id)).map(f=>DS.args?sig(f):f.name),...(DS.ghost?[DS.args?'fungsi_tidak_ada(integer)':'fungsi_tidak_ada']:[])];return L.length?`DROP FUNCTION ${DS.ife?'IF EXISTS ':''}${L.join(',\n  ')}${DS.cas?'\nCASCADE':''};`:'-- pilih fungsi di tabel katalog'};
+const INFO={
+create:{t:'Create Function',tag:'Bungkus logika menjadi fungsi yang bisa dipakai ulang',lead:'CREATE FUNCTION menyimpan logika berulang sebagai fungsi di database. Kamu menentukan nama, parameter, tipe kembalian, bahasa, dan isi fungsi, lalu memanggilnya dari SELECT seperti fungsi bawaan.',syn:'CREATE [OR REPLACE] FUNCTION nama(param tipe [DEFAULT nilai], ...)\nRETURNS tipe_kembalian\nLANGUAGE sql | plpgsql\n[IMMUTABLE | STABLE | VOLATILE]\nAS $$ ... $$;',link:'postgresql-create-function',
+awas:['Fungsi dikenali dari nama dan tipe argumennya. Dua fungsi boleh bernama sama jika tipe argumennya berbeda (overloading).','Isi fungsi ditulis di antara $$ dan $$ (dollar quoting) agar tanda kutip tunggal di dalamnya tidak perlu di-escape.','CREATE OR REPLACE hanya mengganti isi. Tipe kembalian tidak boleh berubah, dan fungsi dengan tipe argumen berbeda dianggap fungsi baru.','Volatilitas memberi tahu planner apakah hasil bergantung pada data atau waktu. Fungsi yang membaca tabel tidak boleh IMMUTABLE.','Parameter DEFAULT boleh dilewati saat memanggil.'],coba:'Coba: buat hitung_pajak dengan preset pertama tanpa OR REPLACE untuk melihat error, lalu nyalakan OR REPLACE dan ganti tipe kembalian.',
+extra:[['Cara memanggil: posisi, nama, dan default',"SELECT hitung_pajak(45000);             -- tarif memakai default\nSELECT hitung_pajak(45000, 0.1);        -- posisi\nSELECT hitung_pajak(harga => 45000, tarif => 0.1);  -- nama"],['plpgsql dengan variabel',"CREATE FUNCTION harga_akhir(harga numeric, diskon numeric)\nRETURNS numeric\nLANGUAGE plpgsql\nAS $$\nDECLARE\n  hasil numeric;\nBEGIN\n  hasil := harga - COALESCE(diskon, 0);\n  RETURN hasil;\nEND;\n$$;"]],note:'LANGUAGE sql cocok untuk satu query sederhana. LANGUAGE plpgsql dipakai bila perlu variabel, percabangan IF, atau perulangan.'},
+drop:{t:'Drop Function',tag:'Menghapus fungsi dari database',lead:'DROP FUNCTION menghapus fungsi buatan sendiri. Karena nama bisa dipakai banyak fungsi (overload), PostgreSQL biasanya perlu daftar tipe argumen untuk tahu fungsi mana yang dimaksud.',syn:'DROP FUNCTION [IF EXISTS] nama(tipe, ...) [, ...]\n[CASCADE | RESTRICT];',link:'postgresql-drop-function',
+awas:['Jika ada lebih dari satu fungsi bernama sama, menulis nama saja menghasilkan error nama tidak unik. Sertakan daftar argumen.','IF EXISTS mengubah error menjadi NOTICE ketika fungsi tidak ditemukan.','RESTRICT (default) menolak penghapusan jika ada objek lain yang bergantung, misalnya view. CASCADE ikut menghapus objek itu.','Beberapa fungsi bisa dihapus dalam satu perintah, tetapi jika satu gagal, tidak ada yang terhapus.','DROP tidak bisa dibatalkan, kecuali dijalankan di dalam transaksi yang di-ROLLBACK.'],coba:'Coba: hapus hitung_pajak tanpa daftar argumen, lalu dengan argumen, lalu hapus hitung_pajak(numeric, numeric) dengan dan tanpa CASCADE.',
+extra:[['Menghapus beberapa fungsi sekaligus',"DROP FUNCTION IF EXISTS label_stok(integer),\n  hitung_pajak(integer);"],['Melihat fungsi yang ada','-- di psql: \\df hitung_pajak\nSELECT proname, pg_get_function_arguments(oid)\nFROM pg_proc\nWHERE proname = \'hitung_pajak\';']],note:'DROP ROUTINE bisa menghapus fungsi maupun prosedur, tetapi DROP FUNCTION lebih spesifik dan lebih aman dipakai.'}};
+const QZ={create:[['Apa yang mengidentifikasi sebuah fungsi di PostgreSQL?',['Hanya namanya','Nama dan tipe argumennya','Nama dan bahasanya'],1,'Karena itu hitung_pajak(numeric, numeric) dan hitung_pajak(integer) adalah dua fungsi berbeda.'],['Untuk apa tanda $$ pada CREATE FUNCTION?',['Membuat fungsi lebih cepat','Membungkus isi fungsi tanpa perlu escape tanda kutip','Menandai fungsi sebagai IMMUTABLE'],1,'Ini disebut dollar quoting.'],['CREATE OR REPLACE dipakai untuk mengubah tipe kembalian fungsi yang ada. Hasilnya?',['Berhasil','Error, harus DROP dulu','Membuat overload baru'],1,'Tipe kembalian tidak boleh diubah lewat OR REPLACE.']],
+drop:[['Ada dua overload hitung_pajak. DROP FUNCTION hitung_pajak; hasilnya?',['Kedua fungsi terhapus','Error nama tidak unik','Fungsi pertama terhapus'],1,'Sertakan daftar argumen agar fungsi yang dimaksud jelas.'],['DROP FUNCTION IF EXISTS pada fungsi yang tidak ada?',['Error','NOTICE lalu perintah dilanjutkan','Fungsi dibuat otomatis'],1,'IF EXISTS mengubah error menjadi pemberitahuan.'],['Sebuah view bergantung pada fungsi. DROP FUNCTION tanpa CASCADE?',['Fungsi dan view terhapus','Ditolak karena ada ketergantungan','View berubah menjadi tabel'],1,'RESTRICT adalah perilaku default.']]};
+const catalog=()=>`<section class="card"><h2>Katalog fungsi</h2><div class="scroll"><table><thead><tr>${tab==='drop'?'<th></th>':''}<th>fungsi</th><th>kembalian</th><th>bahasa</th><th>volatilitas</th><th>dipakai oleh</th></tr></thead><tbody>${C.length?C.map(f=>`<tr>${tab==='drop'?`<td class="cb"><input type="checkbox" data-a="dchk" data-id="${f.id}" ${DS.sel.has(f.id)?'checked':''} aria-label="Pilih ${sig(f)}"></td>`:''}<td>${h(sig(f))}</td><td>${h(f.ret)}</td><td>${f.lang}</td><td>${f.vol}</td><td>${f.dep&&viewOn?'<span class="badge w">view v_harga_pajak</span>':'<span class="badge">tidak ada</span>'}</td></tr>`).join(''):'<tr><td colspan="6" class="sm">Katalog kosong. Buat fungsi di tab Create Function.</td></tr>'}</tbody></table></div></section>`;
+const sel=(a,v,o)=>`<select data-a="${a}">${o.map(x=>`<option${x===v?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+function createCard(){const p=PR[B.pi],w=B.vol==='IMMUTABLE'&&p.k==='tabel'?'Fungsi ini membaca tabel produk, jadi IMMUTABLE salah: hasilnya bisa berubah saat data berubah. Gunakan STABLE.':B.vol==='VOLATILE'?'VOLATILE aman untuk semua kasus, tetapi planner tidak bisa mengoptimalkannya sebanyak STABLE atau IMMUTABLE.':'';
+return`<section class="card"><h2>Buat fungsi</h2><div class="row"><label>Contoh: <select data-a="preset">${PR.map((x,i)=>`<option value="${i}"${i===B.pi?' selected':''}>${h(x.t)}</option>`).join('')}</select></label></div>
+<div class="row"><label>Nama: <input type="text" data-a="bname" value="${h(B.name)}" spellcheck="false"></label><label>Kembalian: ${sel('bret',B.ret,p.rets)}</label><label>Bahasa: ${sel('blang',B.lang,['sql','plpgsql'])}</label><label>Volatilitas: ${sel('bvol',B.vol,['IMMUTABLE','STABLE','VOLATILE'])}</label><label class="chk"><input type="checkbox" data-a="bor" ${B.or?'checked':''}> OR REPLACE</label></div>
+<pre>${hl(genSQL())}</pre>${w?`<div class="hint">${w}</div>`:''}<div class="row"><button class="btn p" data-a="create" type="button">Jalankan CREATE FUNCTION</button></div>${lines(OC)}</section>`}
+function callCard(){const f=C.find(x=>x.id===cid)||C[0];if(!f)return'';const p=PR.find(x=>x.k===f.k),raw=a=>(CI[f.id+'.'+a[0]]??(a[2]!==undefined?'':p.s[a[0]]??'')).toString();
+const given=f.args.filter(a=>raw(a)!=='').map(a=>raw(a));const callSQL=p.k==='tabel'?`SELECT * FROM ${f.name}(${given.join(', ')});`:`SELECT ${f.name}(${given.join(', ')});`;
+return`<section class="card"><h2>Panggil fungsi</h2><div class="row"><label>Fungsi: <select data-a="cfn">${C.map(x=>`<option value="${x.id}"${x.id===f.id?' selected':''}>${h(sig(x))}</option>`).join('')}</select></label>${f.args.map(a=>`<label>${a[0]}: <input type="number" step="any" data-a="cin" data-k="${f.id}.${a[0]}" value="${raw(a)}" ${a[2]!==undefined?`placeholder="default ${a[2]}"`:''}></label>`).join('')}</div>
+<pre>${hl(callSQL)}</pre><div class="row"><button class="btn p" data-a="call" type="button">Jalankan SELECT</button></div>${OCALL||''}</section>`}
+function runCall(){const f=C.find(x=>x.id===cid)||C[0];if(!f)return;const p=PR.find(x=>x.k===f.k),v={};
+for(const a of f.args){const r=(CI[f.id+'.'+a[0]]??(a[2]!==undefined?'':p.s[a[0]]??'')).toString().trim();const x=r===''?(a[2]!==undefined?+a[2]:null):+r;
+if(x===null||isNaN(x)){OCALL=`<div class="msg"><b>ERROR:</b> function ${f.name}(${f.args.map(b=>b[1]).slice(0,f.args.findIndex(b=>b===a)).join(', ')}) does not exist<br>HINT: argumen ${a[0]} wajib diisi karena tidak punya DEFAULT.</div>`;return}
+if(a[1]==='integer'&&!Number.isInteger(x)){OCALL=`<div class="msg"><b>ERROR:</b> invalid input syntax for type integer: "${h(r)}"</div>`;return}v[a[0]]=x}
+const o=p.call(v);OCALL=o.rows?`<div class="scroll"><table><thead><tr><th>nama</th><th>harga</th></tr></thead><tbody>${o.rows.length?o.rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td></tr>`).join(''):'<tr><td colspan="2" class="sm">Tidak ada baris.</td></tr>'}</tbody></table></div>`:`<div class="narr ok">${f.name} = ${fmt(o.v)} <span class="sm">(${h(f.ret)})</span></div>`}
+function dropCard(){return`<section class="card"><h2>Hapus fungsi</h2><p class="sm">Centang fungsi di katalog, lalu atur opsi berikut. Kamu juga bisa menambahkan fungsi yang tidak ada.</p>
+<div class="row"><label class="chk"><input type="checkbox" data-a="dghost" ${DS.ghost?'checked':''}> Tambahkan fungsi_tidak_ada</label><label class="chk"><input type="checkbox" data-a="dife" ${DS.ife?'checked':''}> IF EXISTS</label><label class="chk"><input type="checkbox" data-a="dargs" ${DS.args?'checked':''}> Tulis daftar argumen</label><label>Ketergantungan: <select data-a="dcas"><option value="0"${DS.cas?'':' selected'}>RESTRICT (default)</option><option value="1"${DS.cas?' selected':''}>CASCADE</option></select></label></div>
+<pre>${hl(dropSQL())}</pre><div class="row"><button class="btn p" data-a="drun" type="button">Jalankan DROP FUNCTION</button></div>${lines(OD)}<p class="sm">${viewOn?'View v_harga_pajak masih ada dan memakai hitung_pajak(numeric, numeric).':'View v_harga_pajak sudah ikut terhapus oleh CASCADE.'}</p></section>`}
+function quiz(){return`<section class="card"><h2>Uji pemahaman</h2>${QZ[tab].map((q,i)=>{const k=tab+i,a=QA[k];return`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'right':j===a?'wrong':''}" data-a="ans" data-k="${k}" data-o="${j}" type="button" ${a==null?'':'disabled'}>${o}</button>`).join('')}${a==null?'':`<p class="sm"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`}</div>`}).join('')}</section>`}
+function page(){const i=INFO[tab];return`<div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="sm"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="sm">${i.coba}</p></section></div>
+${tab==='create'?createCard()+catalog()+callCard():catalog()+dropCard()}
+<section class="card"><h2>Pola lain yang sering dipakai</h2>${i.extra.map(e=>`<div><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}<p class="sm">${i.note}</p></section>${quiz()}`}
+function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));$('app').innerHTML=`<div class="wrap">${page()}</div>`}
+function act(a,el){const v=el.value;
+if(a==='tab'){tab=el.dataset.t}else if(a==='reset'){fresh()}
+else if(a==='preset'){initB(+v);OC=[]}else if(a==='bname')B.name=v.trim().toLowerCase();else if(a==='bret')B.ret=v;else if(a==='blang')B.lang=v;else if(a==='bvol')B.vol=v;else if(a==='bor')B.or=el.checked;
+else if(a==='create')OC=runCreate();else if(a==='cfn'){cid=+v;OCALL=null}else if(a==='cin'){CI[el.dataset.k]=v;OCALL=null}else if(a==='call')runCall();
+else if(a==='dchk'){const i=+el.dataset.id;el.checked?DS.sel.add(i):DS.sel.delete(i);OD=[]}else if(a==='dghost'){DS.ghost=el.checked;OD=[]}else if(a==='dife'){DS.ife=el.checked;OD=[]}else if(a==='dargs'){DS.args=el.checked;OD=[]}else if(a==='dcas'){DS.cas=v==='1';OD=[]}
+else if(a==='drun')OD=runDrop();else if(a==='ans')QA[el.dataset.k]=+el.dataset.o;render()}
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(el)act(el.dataset.a,el)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.a&&el.tagName!=='BUTTON')act(el.dataset.a,el)});
+render();
+
+</script></body></html>

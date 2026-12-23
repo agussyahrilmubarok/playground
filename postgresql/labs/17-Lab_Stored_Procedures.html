@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 17: Stored Procedures</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar stored procedure PostgreSQL: CREATE PROCEDURE, CREATE OR REPLACE, CALL dengan parameter IN, OUT, dan DEFAULT, overloading, serta DROP PROCEDURE dengan IF EXISTS dan daftar tipe argumen. Buat procedure dari template, panggil pada tabel accounts, lihat efek, pesan error, dan katalog procedure. Dilengkapi tantangan dengan pengecekan otomatis dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.sub{font:600 .78rem var(--fb);color:var(--muted);margin-bottom:-6px}
+input[type=text].w{width:11em}
+input[type=text].a{width:7em}
+.log{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.lg{font:.8rem/1.5 var(--fm);white-space:pre-wrap;border-bottom:1px solid var(--line);padding-bottom:6px}
+.lg:last-child{border-bottom:0}
+.lg .ok{color:var(--ok)}
+.lg .no{color:var(--warn)}
+.msg{white-space:pre-wrap;background:var(--ok-bg);color:var(--ok);font-family:var(--fm);font-size:.82rem}
+.msg.bad{background:var(--warn-bg);color:var(--warn)}
+.msg.info{background:var(--surface2);color:var(--ink);font-family:var(--fb);font-size:.9rem}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.ch{display:flex;gap:12px;align-items:flex-start;padding-top:12px;border-top:1px solid var(--line)}
+.ch:first-of-type{border-top:0;padding-top:0}
+.ch .btn{flex:none}
+.ch .okk{color:var(--ok)}
+.ch .no{color:var(--warn)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 17 dari 20 · PostgreSQL</p><h1>Stored Procedures</h1>
+<p class="intro">Buat procedure untuk transaksi pada tabel accounts, panggil dengan CALL, lalu hapus dengan DROP PROCEDURE. Perubahan data dan katalog procedure terlihat langsung.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="16-Lab_User-defined_Functions.html">← Lab 16: User-defined Functions</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="18-Lab_Index.html">Lab 18: Index →</a></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('[^']*')|\b(CREATE OR REPLACE PROCEDURE|CREATE PROCEDURE|DROP PROCEDURE|DROP ROUTINE|IF EXISTS|CALL|LANGUAGE|AS|DEFAULT|DECLARE|BEGIN|END|IF|THEN|RAISE EXCEPTION|SELECT|INTO|FROM|WHERE|UPDATE|SET|INSERT INTO|VALUES|COMMIT|IN|OUT|INOUT|NULL|CASCADE|RESTRICT|CREATE OR REPLACE|OR REPLACE)\b|\b(\d+(?:\.\d+)?)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>i.syn?`<pre>${hl(i.syn)}</pre>`:''};
+const TPL={
+ transfer:{l:'Transfer saldo',n:'transfer',a:[['from_id','INT','IN'],['to_id','INT','IN'],['amount','DECIMAL','IN']],
+  b:`DECLARE bal DECIMAL;\nBEGIN\n  SELECT balance INTO bal FROM accounts WHERE id = from_id;\n  IF bal < amount THEN\n    RAISE EXCEPTION 'Saldo tidak cukup';\n  END IF;\n  UPDATE accounts SET balance = balance - amount WHERE id = from_id;\n  UPDATE accounts SET balance = balance + amount WHERE id = to_id;\n  COMMIT;\nEND;`},
+ deposit:{l:'Setor tunai',n:'deposit',a:[['acc_id','INT','IN'],['amount','DECIMAL','IN']],
+  b:`BEGIN\n  UPDATE accounts SET balance = balance + amount WHERE id = acc_id;\n  COMMIT;\nEND;`},
+ add:{l:'Tambah akun (ada DEFAULT)',n:'add_account',a:[['acc_name','VARCHAR','IN'],['init_balance','DECIMAL','IN','0']],
+  b:`BEGIN\n  INSERT INTO accounts(name, balance) VALUES (acc_name, init_balance);\n  COMMIT;\nEND;`},
+ total:{l:'Total saldo (parameter OUT)',n:'total_balance',a:[['total','DECIMAL','OUT']],
+  b:`BEGIN\n  SELECT SUM(balance) INTO total FROM accounts;\nEND;`}};
+const nt=t=>/int/i.test(t)?'int':/dec|num/i.test(t)?'numeric':'varchar';
+const ins=p=>p.a.filter(x=>x[2]!=='OUT');
+const sig=p=>`${p.name}(${ins(p).map(x=>nt(x[1])).join(', ')})`;
+const decl=p=>`${p.name}(${p.a.map(x=>(x[2]==='IN'?'':x[2]+' ')+x[0]+' '+x[1]+(x[3]?' DEFAULT '+x[3]:'')).join(', ')})`;
+const INFO={
+create:{t:'Create Procedure',tag:'Membuat blok kode yang dipanggil dengan CALL',link:'postgresql-create-procedure',
+lead:'Stored procedure adalah blok kode yang disimpan di database dan dijalankan dengan CALL. Tidak seperti function, procedure tidak dipakai di dalam SELECT dan boleh mengatur transaksi sendiri dengan COMMIT atau ROLLBACK.',
+syn:'CREATE [OR REPLACE] PROCEDURE nama_procedure (\n  [IN | OUT | INOUT] parameter tipe [DEFAULT nilai], ...\n)\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  -- isi procedure\nEND;\n$$;',
+awas:['Procedure tidak mengembalikan nilai lewat RETURN. Hasil hanya keluar lewat parameter OUT atau INOUT.','COMMIT dan ROLLBACK boleh dipakai di dalam procedure, tetapi hanya bila CALL tidak dijalankan di dalam blok transaksi yang sudah dibuka.','CREATE OR REPLACE hanya mengganti procedure dengan nama dan tipe argumen yang sama. Tipe argumen berbeda menjadi procedure baru (overloading).','Tanpa OR REPLACE, membuat procedure dengan tanda tangan yang sudah ada menghasilkan error.'],
+coba:'Coba: buat transfer, buat lagi tanpa OR REPLACE dan lihat errornya, lalu centang OR REPLACE dan ulangi. Setelah itu CALL dengan jumlah melebihi saldo.',
+extra:[['Argumen bernama saat CALL','CALL transfer(from_id => 1, to_id => 2, amount => 300);'],['Parameter OUT dan DEFAULT','CREATE PROCEDURE add_account(\n  acc_name VARCHAR,\n  init_balance DECIMAL DEFAULT 0\n)\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  INSERT INTO accounts(name, balance) VALUES (acc_name, init_balance);\nEND;\n$$;\n\nCALL add_account(\'Dina\');  -- init_balance memakai 0'],['Procedure dengan parameter OUT','CALL total_balance(NULL);  -- OUT ditulis NULL saat CALL']],
+note:'Pada procedure, parameter OUT ditulis sebagai placeholder (biasanya NULL) di CALL, dan nilai hasilnya dikembalikan sebagai satu baris.'},
+drop:{t:'Drop Procedure',tag:'Menghapus procedure dari database',link:'postgresql-drop-procedure',
+lead:'DROP PROCEDURE menghapus procedure beserta definisinya. Data di tabel yang pernah diubah procedure itu tidak ikut hilang.',
+syn:'DROP PROCEDURE [IF EXISTS]\n  nama_procedure [(tipe_arg, ...)] [, ...]\n  [CASCADE | RESTRICT];',
+awas:['Jika satu nama dipakai beberapa overload, daftar tipe argumen wajib disebutkan. Tanpa itu PostgreSQL menolak karena nama tidak unik.','IF EXISTS mengubah error "tidak ada" menjadi NOTICE dan perintah tetap sukses.','Default-nya RESTRICT: gagal bila ada objek lain yang bergantung. CASCADE ikut menghapus objek itu.','DROP tidak membatalkan perubahan data yang sudah dilakukan procedure lewat CALL sebelumnya.'],
+coba:'Coba: tekan Siapkan overload add_money, lalu DROP add_money tanpa tipe argumen dan lihat errornya. Setelah itu sebut tipenya, misalnya add_money(varchar, numeric).',
+extra:[['Menghapus beberapa procedure sekaligus','DROP PROCEDURE IF EXISTS deposit(int, numeric), transfer(int, int, numeric);'],['DROP ROUTINE untuk function atau procedure','DROP ROUTINE IF EXISTS transfer(int, int, numeric);']],
+note:'Tipe di daftar argumen dicocokkan dengan tipe sebenarnya, jadi DECIMAL dan numeric dianggap sama.'}};
+const QZ={create:[['Perintah apa yang dipakai untuk menjalankan stored procedure?',['SELECT nama_procedure()','CALL nama_procedure()','EXEC nama_procedure()'],1,'Procedure dijalankan dengan CALL, bukan SELECT.'],['Dua procedure bernama add_money, satu (int, numeric) dan satu lagi (varchar, numeric), dibuat tanpa OR REPLACE. Hasilnya?',['Error karena nama sama','Keduanya berhasil sebagai overload','Yang kedua menimpa yang pertama'],1,'Tanda tangan ditentukan oleh nama dan tipe argumen, jadi keduanya adalah procedure berbeda.'],['Apa yang boleh dilakukan procedure tetapi tidak function?',['Menerima parameter','Menjalankan COMMIT di dalam isinya','Memakai IF'],1,'Kontrol transaksi di dalam badan adalah ciri khas procedure.']],
+drop:[['Ada dua overload add_money. Apa hasil DROP PROCEDURE add_money; ?',['Keduanya terhapus','Error, nama tidak unik','Yang terbaru terhapus'],1,'PostgreSQL meminta daftar tipe argumen supaya procedure yang dimaksud jelas.'],['DROP PROCEDURE IF EXISTS tidak_ada; bila procedure itu tidak ada?',['Error','NOTICE, perintah tetap sukses','Membuat procedure kosong'],1,'IF EXISTS mengubah error menjadi notice.'],['Setelah procedure transfer dihapus, saldo yang sudah berubah karena CALL sebelumnya?',['Kembali seperti semula','Tetap, data tidak terpengaruh','Menjadi NULL'],1,'DROP hanya menghapus definisi procedure, bukan data.']]};
+let procs,acc,nextId,log,flags,calls,mark,S,QA,CR,tab='create';
+function init(){procs=[];acc=[{id:1,name:'Ani',balance:1000},{id:2,name:'Budi',balance:500},{id:3,name:'Citra',balance:750}];nextId=4;log=[];flags={};calls=[];mark=[];QA={};CR={};
+ S={tp:'transfer',nm:'transfer',or:false,sel:0,args:[],dn:'',ie:false}}
+const mk=()=>{const t=TPL[S.tp];return{name:S.nm.trim(),tpl:S.tp,a:t.a,b:t.b}};
+function sqlCreate(){const p=mk();return`CREATE ${S.or?'OR REPLACE ':''}PROCEDURE ${decl({...p,name:p.name||'...'})}\nLANGUAGE plpgsql\nAS $$\n${p.b}\n$$;`}
+function sqlCall(){const p=procs[S.sel];if(!p)return'-- buat procedure dulu';let i=0;
+ return`CALL ${p.name}(${p.a.map(a=>{if(a[2]==='OUT')return'NULL';const v=(S.args[i++]||'').trim();return a[1]==='VARCHAR'?`'${v||'...'}'`:(v||(a[3]??'...'))}).join(', ')});`}
+function sqlDrop(){return`DROP PROCEDURE ${S.ie?'IF EXISTS ':''}${S.dn.trim()||'...'};`}
+function create(){const p=mk(),s=sqlCreate();let e=null,m='CREATE PROCEDURE';
+ if(!/^[a-z_][a-z0-9_]*$/.test(p.name))e='syntax error: nama procedure harus huruf kecil, angka, atau _ dan tidak diawali angka';
+ else{const i=procs.findIndex(x=>sig(x)===sig(p));
+  if(i>=0){if(S.or){procs[i]=p;flags.replaced=true;m='CREATE PROCEDURE (isi diganti)'}else e=`procedure "${p.name}" already exists with same argument types`}
+  else{procs.push(p);if(procs.filter(x=>x.name===p.name).length>1)flags.over=true}}
+ log.unshift({s,e,m});S.sel=Math.max(0,procs.length-1);S.args=[];mark=[]}
+function call(){const p=procs[S.sel],s=sqlCall();if(!p)return;let e=null,m='CALL';mark=[];
+ const iv=ins(p).map((a,i)=>(S.args[i]||'').trim()||(a[3]??''));
+ const rec=x=>calls.push({tpl:p.tpl,...x});const found=id=>acc.find(r=>r.id===+id);
+ if(p.tpl==='transfer'){const[f,t,a]=iv;
+  if(!found(f)||!found(t)||!(+a>0))e='akun tidak ditemukan atau jumlah tidak valid (pemeriksaan lab ini)';
+  else if(found(f).balance<+a){e=`Saldo tidak cukup\nCONTEXT: PL/pgSQL function ${p.name}(integer,integer,numeric) line 5 at RAISE\nPerubahan dibatalkan, saldo tidak berubah.`;rec({fail:'bal'})}
+  else{found(f).balance-=+a;found(t).balance+=+a;mark=[+f,+t];rec({ok:1,v:iv.map(Number)})}}
+ else if(p.tpl==='deposit'){const[i,a]=iv;if(!found(i)||!(+a>0))e='akun tidak ditemukan atau jumlah tidak valid (pemeriksaan lab ini)';else{found(i).balance+=+a;mark=[+i];rec({ok:1,v:[+i,+a]})}}
+ else if(p.tpl==='add'){const[n,b]=iv;if(!n)e='null value in column "name" violates not-null constraint';else if(isNaN(+b))e='invalid input syntax for type numeric: "'+b+'"';else{acc.push({id:nextId,name:n,balance:+b});mark=[nextId++];rec({ok:1})}}
+ else{const t=acc.reduce((x,r)=>x+r.balance,0).toFixed(2);m=`CALL\n total\n---------\n ${t}`;rec({ok:1})}
+ log.unshift({s,e,m})}
+function drop(){const s=sqlDrop(),raw=S.dn.trim(),mm=raw.match(/^([a-z_][a-z0-9_]*)\s*(?:\(([^)]*)\))?$/i);let e=null,m='DROP PROCEDURE';
+ if(!mm)e='syntax error at or near "'+raw+'"';
+ else{const name=mm[1].toLowerCase(),hasP=mm[2]!==undefined,same=procs.filter(p=>p.name===name);let tgt=null,desc;
+  if(!hasP){if(same.length===1)tgt=same[0];else if(!same.length)desc=`procedure ${name}() does not exist`;else e=`procedure name "${name}" is not unique\nHINT: Specify the argument list to select the procedure unambiguously.`}
+  else{const ty=mm[2].split(',').map(x=>x.trim()).filter(Boolean).map(x=>nt(x.split(/\s+/).pop()));tgt=same.find(p=>ins(p).map(a=>nt(a[1])).join()===ty.join());if(!tgt)desc=`procedure ${name}(${ty.join(', ')}) does not exist`;else flags.dropSig=true}
+  if(tgt){procs=procs.filter(p=>p!==tgt);S.sel=0;S.args=[]}
+  else if(!e){if(S.ie){m='NOTICE: '+desc+', skipping';flags.ie=true}else e=desc}}
+ log.unshift({s,e,m})}
+function seed(){[['add_money','deposit'],['add_money','add']].forEach(([n,t])=>{const p={name:n,tpl:t,a:TPL[t].a,b:TPL[t].b,seed:1};if(!procs.some(x=>sig(x)===sig(p)))procs.push(p)});S.sel=0;S.args=[];
+ log.unshift({s:'-- dua overload add_money disiapkan: add_money(int, numeric) dan add_money(varchar, numeric)',e:null,m:'OK'})}
+const tables=()=>`<div class="tables"><div class="tbl"><div class="tt"><span class="dot l"></span>accounts</div><div class="scroll"><table><thead><tr><th>id</th><th>name</th><th>balance</th></tr></thead><tbody>${acc.map(r=>`<tr class="${mark.includes(r.id)?'new':''}"><td>${r.id}</td><td>${h(r.name)}</td><td>${r.balance.toFixed(2)}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="tbl"><div class="tt"><span class="dot m"></span>katalog procedure</div><div class="scroll"><table><thead><tr><th>procedure</th></tr></thead><tbody>${procs.length?procs.map(p=>`<tr><td>${h(decl(p))}</td></tr>`).join(''):'<tr><td><span class="null">kosong</span></td></tr>'}</tbody></table></div></div></div>`;
+const last=()=>{const x=log[0];return x?`<div class="msg${x.e?' bad':''}" aria-live="polite">${h(x.e?'ERROR: '+x.e:x.m)}</div>`:'<div class="msg info">Belum ada perintah dijalankan.</div>'};
+const logH=()=>`<div class="tt">log SQL</div><div class="log">${log.length?log.map(x=>`<div class="lg">${hl(x.s)}\n${x.e?`<span class="no">ERROR: ${h(x.e)}</span>`:`<span class="ok">${h(x.m)}</span>`}</div>`).join(''):'<span class="null">kosong</span>'}</div>`;
+const opts=(a,v)=>a.map(([k,l])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${h(l)}</option>`).join('');
+function lab(){
+ if(tab==='create'){const p=procs[S.sel];
+  return`<section class="card"><h2>Lab</h2><p class="sub">1. Buat procedure</p>
+<div class="row"><label>Template <select data-a="tp">${opts(Object.entries(TPL).map(([k,x])=>[k,x.l]),S.tp)}</select></label><label>Nama <input type="text" class="w" data-a="nm" value="${h(S.nm)}" aria-label="Nama procedure"></label><label class="chk"><input type="checkbox" data-a="or"${S.or?' checked':''}> OR REPLACE</label><button class="btn p" data-a="create" type="button">Buat procedure</button></div>
+<pre id="sqlc">${hl(sqlCreate())}</pre>
+<p class="sub">2. Panggil dengan CALL</p>
+${procs.length?`<div class="row"><label>Procedure <select data-a="sel">${opts(procs.map((x,i)=>[i,sig(x)]),S.sel)}</select></label>${ins(p).map((a,i)=>`<label>${a[0]} <input type="text" class="a" data-a="arg" data-i="${i}" value="${h(S.args[i]||'')}" placeholder="${a[3]?'default '+a[3]:a[1].toLowerCase()}"></label>`).join('')}<button class="btn p" data-a="call" type="button">CALL</button></div>`:'<p class="why">Belum ada procedure. Buat satu dulu di langkah 1.</p>'}
+<pre id="sqlk">${hl(sqlCall())}</pre>
+${last()}${tables()}${logH()}</section>`}
+ return`<section class="card"><h2>Lab</h2>
+<div class="row"><button class="btn" data-a="seed" type="button">Siapkan overload add_money</button>${procs.map(p=>`<button class="btn" data-a="fill" data-n="${h(p.name)}" data-s="${h(sig(p))}" type="button">${h(sig(p))}</button>`).join('')}</div>
+<div class="row"><label>Procedure <input type="text" class="w" data-a="dn" value="${h(S.dn)}" placeholder="nama atau nama(int, numeric)" aria-label="Procedure yang dihapus"></label><label class="chk"><input type="checkbox" data-a="ie"${S.ie?' checked':''}> IF EXISTS</label><button class="btn d" data-a="drop" type="button">DROP</button></div>
+<pre id="sqld">${hl(sqlDrop())}</pre>
+${last()}${tables()}${logH()}</section>`}
+const CH={create:[
+ [0,'Buat procedure bernama transfer_funds dari template Transfer saldo.',()=>procs.some(p=>p.name==='transfer_funds'&&p.tpl==='transfer'&&!p.seed),'Template Transfer saldo, nama transfer_funds, lalu Buat procedure.'],
+ [1,'Panggil procedure transfer untuk memindahkan 300 dari akun 1 ke akun 2.',()=>calls.some(c=>c.tpl==='transfer'&&c.ok&&c.v+''==='1,2,300'),'CALL dengan from_id 1, to_id 2, amount 300.'],
+ [2,'Picu error: transfer dengan jumlah melebihi saldo, lalu lihat saldo tidak berubah.',()=>calls.some(c=>c.fail==='bal'),'Transfer 99999 dari akun 1.'],
+ [3,'Buat dua procedure dengan nama yang sama tetapi daftar argumen berbeda (overloading).',()=>!!flags.over,'Beri nama yang sama pada template Setor tunai dan Tambah akun, misalnya add_money.'],
+ [5,'Ganti isi procedure yang sudah ada dengan CREATE OR REPLACE.',()=>!!flags.replaced,'Buat ulang procedure yang sama dengan OR REPLACE dicentang.']],
+drop:[
+ [4,'Hapus salah satu procedure overload dengan menyebut tipe argumennya.',()=>!!flags.dropSig,'Tekan Siapkan overload add_money, lalu DROP PROCEDURE add_money(varchar, numeric);'],
+ [6,'Jalankan DROP PROCEDURE IF EXISTS untuk nama yang tidak ada, dan lihat NOTICE tanpa error.',()=>!!flags.ie,'Centang IF EXISTS lalu hapus nama yang tidak ada, misalnya tidak_ada.']]};
+const chal=()=>`<section class="card"><h2>Tantangan</h2><p class="why">Lakukan operasinya di lab, lalu tekan Cek.</p>${CH[tab].map(([id,q,,hint],n)=>`<div class="ch"><button class="btn" data-a="cek" data-i="${id}" type="button">Cek</button><div><div>${n+1}. ${q}</div><div class="why" aria-live="polite">${CR[id]===true?'<span class="okk">Benar.</span>':CR[id]===false?`<span class="no">Belum tepat.</span> ${hint}`:''}</div></div></div>`).join('')}</section>`;
+function quiz(){return`<section class="card"><h2>Uji pemahaman</h2>${QZ[tab].map((q,i)=>{const k=tab+i,a=QA[k];return`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'right':j===a?'wrong':''}" data-a="ans" data-k="${k}" data-o="${j}" type="button" ${a==null?'':'disabled'}>${o}</button>`).join('')}${a==null?'':`<p class="why"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`}</div>`}).join('')}</section>`}
+function page(){const i=INFO[tab];return`<div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>${lab()}${chal()}
+<section class="card"><h2>Pola lain yang sering dipakai</h2>${i.extra.map(e=>`<div><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}<p class="why">${i.note}</p></section>${quiz()}`}
+$('tabs').innerHTML=Object.keys(INFO).map(k=>`<button class="tab" data-a="tab" data-t="${k}" type="button">${INFO[k].t}</button>`).join('');
+function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));$('app').innerHTML=page()}
+function go(t){tab=t;if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);render()}
+function act(a,el){
+ if(a==='tab')return go(el.dataset.t);
+ if(a==='reset'){init();return render()}
+ if(a==='tp'){S.tp=el.value;S.nm=TPL[S.tp].n}else if(a==='or')S.or=el.checked;else if(a==='sel'){S.sel=+el.value;S.args=[]}
+ else if(a==='ie')S.ie=el.checked;else if(a==='create')create();else if(a==='call')call();else if(a==='drop')drop();else if(a==='seed')seed();
+ else if(a==='fill'){S.dn=procs.filter(p=>p.name===el.dataset.n).length>1?el.dataset.s:el.dataset.n}
+ else if(a==='cek'){const id=+el.dataset.i;CR[id]=CH[tab].find(c=>c[0]===id)[2]()}
+ else if(a==='ans')QA[el.dataset.k]=+el.dataset.o;
+ render()}
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(el)act(el.dataset.a,el)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.a&&el.tagName!=='BUTTON'){if(el.type==='text')return;act(el.dataset.a,el)}});
+document.addEventListener('input',e=>{const el=e.target;if(el.type!=='text')return;const a=el.dataset.a;
+ if(a==='nm'){S.nm=el.value;$('sqlc').innerHTML=hl(sqlCreate())}else if(a==='arg'){S.args[+el.dataset.i]=el.value;$('sqlk').innerHTML=hl(sqlCall())}else if(a==='dn'){S.dn=el.value;$('sqld').innerHTML=hl(sqlDrop())}});
+$('reset').addEventListener('click',()=>act('reset'));
+window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(INFO[t]&&t!==tab)go(t)});
+init();go(INFO[location.hash.slice(1)]?location.hash.slice(1):'create');
+</script></body></html>

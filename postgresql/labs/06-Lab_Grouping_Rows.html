@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 06: Grouping Rows</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar mengelompokkan baris di PostgreSQL: GROUP BY, HAVING, GROUPING SETS, ROLLUP, dan CUBE. Pengguna mengatur pengelompokan lewat kontrol, melihat SQL yang terbentuk, baris subtotal dan total, lalu mengerjakan kuis. Mirip lembar kerja latihan SQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.alt td{background:var(--surface2)}
+.chk{display:flex;gap:6px;align-items:center;font:.85rem var(--fm);cursor:pointer}
+input[type=text]{width:8em}
+details .scroll{margin-top:10px}
+td.st{white-space:nowrap}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 06 dari 20 · PostgreSQL</p><h1>Grouping Rows</h1>
+<p class="intro">Pelajari GROUP BY, HAVING, GROUPING SETS, ROLLUP, dan CUBE. Atur pengelompokan lewat kontrol, lihat SQL yang terbentuk, dan amati bagaimana baris digabung menjadi kelompok, subtotal, dan total.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="05-Lab_Joining_Tables.html">← Lab 05: Joining Tables</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="07-Lab_Set_Operations.html">Lab 07: Set Operations →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const COLS=['id','kota','kategori','kuartal','jumlah','omzet'],DIMS=['kota','kategori','kuartal'],NO='(tanpa)';
+const D=[[1,'Jakarta','Minuman','Q1',12,540000],[2,'Jakarta','Makanan','Q1',8,280000],[3,'Jakarta','Camilan','Q2',20,240000],[4,'Jakarta','Minuman','Q2',5,225000],[5,'Bandung','Minuman','Q1',9,162000],[6,'Bandung','Makanan','Q1',14,490000],[7,'Bandung','Camilan','Q2',25,300000],[8,'Bandung','Makanan','Q2',4,140000],[9,'Surabaya','Makanan','Q1',6,210000],[10,'Surabaya','Minuman','Q2',15,330000],[11,'Surabaya','Camilan','Q1',10,120000],[12,'Surabaya','Makanan','Q2',7,245000]].map(r=>Object.fromEntries(COLS.map((k,i)=>[k,r[i]])));
+const sm=(r,k)=>r.reduce((a,x)=>a+x[k],0);
+const FN={'COUNT(*)':r=>r.length,'SUM(omzet)':r=>sm(r,'omzet'),'AVG(omzet)':r=>sm(r,'omzet')/r.length,'MAX(omzet)':r=>Math.max(...r.map(x=>x.omzet)),'MIN(omzet)':r=>Math.min(...r.map(x=>x.omzet)),'SUM(jumlah)':r=>sm(r,'jumlah')};
+const PERM=['kota, kategori, kuartal','kategori, kota, kuartal','kuartal, kota, kategori','kota, kuartal, kategori','kategori, kuartal, kota','kuartal, kategori, kota'];
+const GS=[['kota','kategori'],['kota'],['kategori'],['kuartal'],[]];
+const S0=()=>({group:{c1:'kategori',c2:NO,fn:'SUM(omzet)',extra:NO},having:{c:'kategori',n:'',fn:'SUM(omzet)',op:'>',v:'500000',at:'HAVING'},gs:{sel:[true,true,true,false,true]},ru:{perm:PERM[0],n:'2'},cu:{perm:PERM[0],n:'2'},gr:false});
+let S=S0(),tab='group',QA={};
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const fm=v=>typeof v==='number'?v.toLocaleString('id-ID',{maximumFractionDigits:2}):nv(v);
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|WHERE|GROUP|BY|HAVING|GROUPING|SETS|ROLLUP|CUBE|AS|AND|COUNT|SUM|AVG|MAX|MIN)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+/* ---------- mesin ---------- */
+function grp(rows,sets,fn,order){const out=[];sets.forEach(set=>{const m=new Map();rows.forEach(r=>{const k=set.map(c=>r[c]).join('|');if(!m.has(k))m.set(k,[]);m.get(k).push(r)});m.forEach(rs=>{const o={_set:set,v:FN[fn](rs),n:rs.length};DIMS.forEach(d=>o[d]=set.includes(d)?rs[0][d]:null);out.push(o)})});
+return out.sort((a,b)=>{for(const d of order){const x=a[d],y=b[d];if(x===y)continue;if(x==null)return 1;if(y==null)return -1;return String(x).localeCompare(String(y),'id')}return 0})}
+const setSql=s=>`(${s.join(', ')})`;
+function setsOf(t){if(t==='gs'){const sets=GS.filter((_,i)=>S.gs.sel[i]);return{sets,dims:DIMS.filter(d=>sets.some(s=>s.includes(d)))}}
+const cols=S[t].perm.split(', ').slice(0,+S[t].n),sets=[];
+if(t==='ru')for(let i=cols.length;i>=0;i--)sets.push(cols.slice(0,i));
+else for(let m=(1<<cols.length)-1;m>=0;m--)sets.push(cols.filter((_,i)=>m>>i&1));
+return{sets,dims:cols}}
+function sqlSets(t){const{sets,dims}=setsOf(t),fn='SUM(omzet)';
+const sel=[...dims,fn,...(S.gr?dims.map(d=>`GROUPING(${d}) AS g_${d}`):[])];
+const by=t==='gs'?`GROUPING SETS (\n  ${sets.map(setSql).join(',\n  ')}\n)`:`${t==='ru'?'ROLLUP':'CUBE'} (${dims.join(', ')})`;
+return`SELECT ${sel.join(',\n       ')}\nFROM penjualan\nGROUP BY ${by};`}
+function exHav(){const s=S.having,n=s.n.trim(),v=s.v.trim(),num=/^-?\d+(\.\d+)?$/;let e=null;
+if(n!==''&&!num.test(n))e=`ERROR:  column "${n}" does not exist`;
+else if(v!==''&&!num.test(v))e=`ERROR:  column "${v}" does not exist`;
+else if(s.at==='WHERE'&&v!=='')e='ERROR:  aggregate functions are not allowed in WHERE';
+const rows=n===''||e?D:D.filter(r=>r.jumlah>=+n),gs=grp(rows,[[s.c]],s.fn,[s.c]);
+const cmp={'>':(a,b)=>a>b,'>=':(a,b)=>a>=b,'<':(a,b)=>a<b,'<=':(a,b)=>a<=b};
+gs.forEach(g=>g._s=v===''||cmp[s.op](g.v,+v)?'t':'f');
+return{gs,e,drop:D.length-rows.length,n:gs.filter(g=>g._s==='t').length}}
+/* ---------- tampilan ---------- */
+const sel=(p,o,cur)=>`<select data-p="${p}">${o.map(x=>`<option${x===cur?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+const txt=(p,v)=>`<input type="text" data-p="${p}" data-live value="${h(v)}" inputmode="numeric" autocomplete="off" aria-label="${p}">`;
+const chk=(a,c,l)=>`<label class="chk"><input type="checkbox" ${a}${c?' checked':''}>${l}</label>`;
+const tbl=(hd,rs)=>`<div class="scroll"><table><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map(([c,cells])=>`<tr class="${c}">${cells.map(x=>String(x).startsWith('§')?`<td class="st">${h(x.slice(1))}</td>`:`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function cfg(){const s=S[tab];
+if(tab==='group')return`<div class="row"><b>GROUP BY</b>${sel('group.c1',[NO,...DIMS],s.c1)}${sel('group.c2',[NO,...DIMS],s.c2)}</div><div class="row"><b>agregat</b>${sel('group.fn',Object.keys(FN),s.fn)}</div><div class="row"><b>kolom lain</b>${sel('group.extra',[NO,'id',...DIMS],s.extra)}ikut di SELECT</div>`;
+if(tab==='having')return`<div class="row"><b>GROUP BY</b>${sel('having.c',DIMS,s.c)}</div><div class="row"><b>WHERE</b>jumlah &gt;=${txt('having.n',s.n)}kosong = tanpa WHERE</div><div class="row"><b>kondisi</b>${sel('having.at',['HAVING','WHERE'],s.at)}${sel('having.fn',['COUNT(*)','SUM(omzet)','AVG(omzet)'],s.fn)}${sel('having.op',['>','>=','<','<='],s.op)}${txt('having.v',s.v)}</div>`;
+const g=`<div class="row">${chk('data-gr',S.gr,'tampilkan GROUPING()')}</div>`;
+if(tab==='gs')return`<div class="row"><b>set</b>${GS.map((x,i)=>chk(`data-gs="${i}"`,S.gs.sel[i],x.length?setSql(x):'() total')).join('')}</div>`+g;
+return`<div class="row"><b>kolom</b>${sel(tab+'.perm',PERM,s.perm)}</div><div class="row"><b>jumlah</b>${sel(tab+'.n',['1','2','3'],s.n)}kolom pertama dipakai</div>`+g}
+function outG(){const s=S.group,set=[...new Set([s.c1,s.c2].filter(c=>c!==NO))],ex=s.extra!==NO&&!set.includes(s.extra);
+const e=ex?`ERROR:  column "penjualan.${s.extra}" must appear in the GROUP BY clause or be used in an aggregate function`:null;
+const g=grp(D,[set],s.fn,set),key=r=>set.map(c=>r[c]).join('|'),ix=new Map(g.map((x,i)=>[key(x),i]));
+const sql=`SELECT ${[...set,...(ex?[s.extra]:[]),s.fn].join(', ')}\nFROM penjualan`+(set.length?`\nGROUP BY ${set.join(', ')}`:'')+';';
+const src=D.map(r=>({r,i:ix.get(key(r))})).sort((a,b)=>a.i-b.i);
+return`<pre>${hl(sql)}</pre>`+(e?`<div class="msg bad">${h(e)}</div>`:`<div class="res"><div class="sum"><b>${g.length}</b> kelompok dari ${D.length} baris sumber.</div>${tbl([...set,s.fn,'baris'],g.map(x=>['',[...set.map(c=>nv(x[c])),fm(x.v),x.n]]))}</div>`)+
+`<div class="res"><div class="sum">Baris sumber dan kelompoknya (selang-seling warna = kelompok berbeda).</div>${tbl([...COLS,'kelompok'],src.map(({r,i})=>[i%2?'alt':'',[...COLS.map(c=>fm(r[c])),'§'+(set.length?set.map(c=>r[c]).join(' / '):'semua baris')]]))}</div>`}
+function outH(){const s=S.having,r=exHav(),n=s.n.trim(),v=s.v.trim(),cond=`${s.fn} ${s.op} ${v}`;
+const w=[...(n!==''?[`jumlah >= ${n}`]:[]),...(s.at==='WHERE'&&v!==''?[cond]:[])];
+const sql=`SELECT ${s.c}, ${s.fn}\nFROM penjualan`+(w.length?`\nWHERE ${w.join(' AND ')}`:'')+`\nGROUP BY ${s.c}`+(s.at==='HAVING'&&v!==''?`\nHAVING ${cond}`:'')+';';
+return`<pre>${hl(sql)}</pre>`+(r.e?`<div class="msg bad">${h(r.e)}</div>`:`<div class="res"><div class="sum">WHERE membuang <b>${r.drop}</b> dari ${D.length} baris sebelum dikelompokkan. <b>${r.n}</b> dari ${r.gs.length} kelompok lolos HAVING.</div>${tbl([s.c,s.fn,'baris','status'],r.gs.map(g=>[g._s,[nv(g[s.c]),fm(g.v),g.n,'§'+(g._s==='t'?'✓ lolos':'✗ tersaring')]]))}<div class="legend"><span><i style="background:var(--ok)"></i>lolos</span><span><i style="background:var(--no)"></i>tersaring HAVING</span></div></div>`)}
+function outS(){const{sets,dims}=setsOf(tab);
+if(!sets.length)return`<div class="msg bad">Centang minimal satu set pengelompokan.</div>`;
+const rows=grp(D,sets,'SUM(omzet)',dims),lv=o=>o._set.length===dims.length?'rincian':o._set.length?'subtotal':'total keseluruhan',cls={rincian:'','subtotal':'u','total keseluruhan':'t'};
+const hd=[...dims,'SUM(omzet)',...(S.gr?dims.map(d=>`GROUPING(${d})`):[]),'baris','tingkat'];
+const note=tab==='gs'?'':tab==='ru'?` ROLLUP dengan ${dims.length} kolom membuat ${dims.length}+1 = ${sets.length} set.`:` CUBE dengan ${dims.length} kolom membuat 2<sup>${dims.length}</sup> = ${sets.length} set.`;
+return`<pre>${hl(sqlSets(tab))}</pre><div class="res"><div class="sum"><b>${rows.length}</b> baris dari <b>${sets.length}</b> set: ${sets.map(setSql).join(', ')}.${note}</div>${tbl(hd,rows.map(o=>[cls[lv(o)],[...dims.map(d=>nv(o[d])),fm(o.v),...(S.gr?dims.map(d=>o._set.includes(d)?0:1):[]),o.n,'§'+lv(o)]]))}<div class="legend"><span><i style="background:var(--nul)"></i>subtotal (NULL = kolom diringkas, bukan data)</span><span><i style="background:var(--ok)"></i>total keseluruhan</span></div></div>`}
+const out=()=>tab==='group'?outG():tab==='having'?outH():outS();
+const INFO={
+group:{t:'GROUP BY: mengelompokkan baris',lead:'GROUP BY menggabungkan baris yang nilainya sama pada satu atau beberapa kolom menjadi satu kelompok. Fungsi agregat seperti COUNT, SUM, AVG, MAX, dan MIN lalu dihitung per kelompok, sehingga hasilnya satu baris per kelompok.',awas:['Kolom di SELECT harus ada di GROUP BY atau dibungkus fungsi agregat. Pilih kolom lain "id" untuk melihat errornya.','Tanpa GROUP BY, agregat menghitung seluruh tabel sebagai satu kelompok. Pilih (tanpa) pada kedua kolom.','Dengan dua kolom, kelompok dibentuk dari kombinasi nilainya, misalnya Jakarta + Minuman.'],coba:'Coba: GROUP BY kota, lalu tambahkan kategori, dan perhatikan jumlah kelompok bertambah.'},
+having:{t:'HAVING: menyaring kelompok',lead:'WHERE menyaring baris sebelum pengelompokan. HAVING menyaring kelompok sesudah agregat dihitung, sehingga hanya HAVING yang boleh memakai fungsi agregat.',awas:['Urutannya: WHERE membuang baris, GROUP BY membentuk kelompok, lalu HAVING membuang kelompok.','Ubah kondisi dari HAVING ke WHERE untuk melihat error agregat di WHERE.','Isi WHERE jumlah >= 8 dan amati total tiap kelompok ikut berubah, karena barisnya sudah dibuang lebih dulu.'],coba:'Coba: HAVING SUM(omzet) > 500000 pada kategori, lalu isi WHERE jumlah >= 8.'},
+gs:{t:'GROUPING SETS: banyak pengelompokan dalam satu query',lead:'GROUPING SETS menghitung beberapa GROUP BY sekaligus dalam satu query. Hasilnya seperti UNION ALL dari beberapa query, tetapi tabel dibaca sekali saja.',awas:['Kolom yang tidak ikut dalam sebuah set diisi NULL pada baris hasilnya.','Set kosong () menghasilkan satu baris total keseluruhan.','GROUPING(kolom) bernilai 1 bila kolom itu diringkas, sehingga bisa dibedakan dari NULL asli di data.'],coba:'Coba: centang hanya (kota) dan (kategori), lalu tambahkan () dan nyalakan GROUPING().'},
+ru:{t:'ROLLUP: ringkasan berjenjang',lead:'ROLLUP (a, b, c) membuat subtotal mengikuti hierarki dari kanan ke kiri: (a, b, c), (a, b), (a), lalu () sebagai total keseluruhan. Cocok untuk laporan bertingkat seperti kota, kategori, kuartal.',awas:['Urutan kolom menentukan hierarki. ROLLUP (kota, kategori) memberi subtotal per kota, bukan per kategori.','Jumlah set selalu n + 1 untuk n kolom.','Baris subtotal memakai NULL untuk kolom yang diringkas. Nyalakan GROUPING() untuk memastikannya.'],coba:'Coba: ubah urutan kolom ke kategori, kota, lalu bandingkan baris subtotalnya.'},
+cu:{t:'CUBE: semua kombinasi pengelompokan',lead:'CUBE (a, b, c) menghitung agregat untuk setiap kombinasi kolom yang mungkin, termasuk total keseluruhan. Cocok untuk analisis silang dari banyak sudut pandang.',awas:['Jumlah set adalah 2 pangkat n, jadi tiga kolom sudah menghasilkan 8 set.','Urutan kolom tidak mengubah set yang dihitung, hanya tampilan kolomnya.','Berbeda dengan ROLLUP, CUBE juga memberi subtotal per kolom kedua dan ketiga saja.'],coba:'Coba: naikkan jumlah kolom dari 1 ke 3 dan lihat jumlah set dan baris melonjak.'}};
+const LINK={group:'postgresql-group-by',having:'postgresql-having',gs:'postgresql-grouping-sets',ru:'postgresql-rollup',cu:'postgresql-cube'};
+const QZ={group:[['SELECT kota, SUM(omzet) FROM penjualan GROUP BY kota menghasilkan berapa baris?',['12','3','1'],1,'Satu baris per kota unik: Jakarta, Bandung, dan Surabaya.'],['Mengapa SELECT id, SUM(omzet) ... GROUP BY kota error?',['Kolom id tidak ada','id bukan kolom pengelompokan dan bukan agregat, jadi nilainya ambigu per kelompok','SUM tidak boleh dipakai dengan GROUP BY'],1,'Satu kelompok berisi banyak id, sehingga PostgreSQL tidak tahu id mana yang harus ditampilkan.']],
+having:[['Kapan WHERE bekerja dibanding GROUP BY?',['Sebelum pengelompokan, menyaring baris','Sesudah pengelompokan, menyaring kelompok','Bersamaan dengan HAVING'],0,'WHERE menyaring baris lebih dulu. HAVING menyaring kelompok sesudahnya.'],['Cara mengambil kota dengan total omzet di atas 1 juta?',['WHERE SUM(omzet) > 1000000','HAVING SUM(omzet) > 1000000','GROUP BY SUM(omzet) > 1000000'],1,'Kondisi atas hasil agregat harus di HAVING.']],
+gs:[['GROUPING SETS ((kota), (kategori)) setara dengan?',['Dua query GROUP BY yang digabung dengan UNION ALL','Satu GROUP BY kota, kategori','JOIN antara kota dan kategori'],0,'Satu set per pengelompokan, dihitung dalam satu query.'],['Apa arti () di dalam GROUPING SETS?',['Set kosong yang menyebabkan error','Total keseluruhan tanpa pengelompokan','Baris dengan nilai NULL'],1,'Tanpa kolom pengelompokan, seluruh tabel menjadi satu kelompok.']],
+ru:[['ROLLUP (a, b, c) menghasilkan berapa set?',['3','4','8'],1,'(a, b, c), (a, b), (a), dan (): n + 1 = 4 set.'],['Apa bedanya ROLLUP (kota, kategori) dan ROLLUP (kategori, kota)?',['Tidak ada bedanya','Subtotal per kota pada yang pertama, per kategori pada yang kedua','Hanya urutan kolom hasil'],1,'ROLLUP mengikuti hierarki dari kolom paling kiri.']],
+cu:[['CUBE dengan 3 kolom menghasilkan berapa set?',['4','6','8'],2,'2 pangkat 3 = 8 kombinasi, termasuk set kosong.'],['Cara membedakan NULL subtotal dari NULL asli di data?',['COUNT(*)','GROUPING(kolom)','IS NULL'],1,'GROUPING bernilai 1 bila kolom diringkas dan 0 bila kolom itu bagian dari kelompok.']]};
+function quiz(){return QZ[tab].map((q,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(q[0])}</p>${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===q[2]?'Benar. ':'Belum tepat. '}${h(q[3])}</p>`:''}</div>`}).join('')}
+function page(){const i=INFO[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${LINK[tab]}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card"><h2>Lab <span class="ctx">tabel penjualan</span></h2><div class="ctrl" id="cfg">${cfg()}</div><div class="res" id="out">${out()}</div>
+<details><summary class="why">Lihat seluruh 12 baris tabel penjualan</summary>${tbl(COLS,D.map(r=>['',COLS.map(c=>fm(r[c]))]))}</details></section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+const TABS=[['group','GROUP BY'],['having','HAVING'],['gs','GROUPING SETS'],['ru','ROLLUP'],['cu','CUBE']];
+function tabs(){$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('')}
+function go(t){tab=t;tabs();page()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.t)return go(b.dataset.t);
+if(b.id==='reset'){S=S0();return page()}
+if(b.dataset.q!==undefined){QA[tab+b.dataset.q]=+b.dataset.o;$('quiz').innerHTML=quiz()}});
+document.addEventListener('input',e=>{const t=e.target;
+if(t.dataset.gs!==undefined)S.gs.sel[+t.dataset.gs]=t.checked;
+else if(t.hasAttribute('data-gr'))S.gr=t.checked;
+else if(t.dataset.p){const p=t.dataset.p.split('.');S[p[0]][p[1]]=t.value;if(!t.dataset.live)$('cfg').innerHTML=cfg()}else return;
+$('out').innerHTML=out()});
+const EXTRA={"group": {"tag": "Mengelompokkan baris", "syn": "SELECT kolom, COUNT(*), SUM(nilai)\nFROM tabel\nGROUP BY kolom;"}, "having": {"tag": "Menyaring kelompok", "syn": "SELECT kolom, COUNT(*)\nFROM tabel\nGROUP BY kolom\nHAVING COUNT(*) > 1;"}, "gs": {"tag": "Beberapa pengelompokan dalam satu query", "syn": "SELECT a, b, SUM(nilai)\nFROM tabel\nGROUP BY GROUPING SETS ((a), (b), ());"}, "ru": {"tag": "Subtotal berjenjang", "syn": "SELECT a, b, SUM(nilai)\nFROM tabel\nGROUP BY ROLLUP (a, b);"}, "cu": {"tag": "Semua kombinasi pengelompokan", "syn": "SELECT a, b, SUM(nilai)\nFROM tabel\nGROUP BY CUBE (a, b);"}};
+Object.keys(EXTRA).forEach(k=>Object.assign(INFO[k],EXTRA[k]));
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'group');
+
+</script></body></html>

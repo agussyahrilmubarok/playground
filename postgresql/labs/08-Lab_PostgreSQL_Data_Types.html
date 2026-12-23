@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 08: PostgreSQL Data Types</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar tipe data PostgreSQL: BOOLEAN, CHAR, VARCHAR, TEXT, INTEGER, DECIMAL, DATE, TIME, TIMESTAMP, TIMESTAMPTZ, INTERVAL, dan UUID. Pengguna memasukkan nilai, melihat bagaimana PostgreSQL menyimpan, membulatkan, memotong, atau menolaknya dengan pesan error, lalu mengerjakan kuis. Mirip lembar kerja latihan SQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.pad{color:var(--nul)}
+tr.bad td{background:var(--warn-bg);color:var(--warn);white-space:pre-wrap}
+.row .btn{padding:4px 9px;font-size:.78rem}
+h3+pre,.res>h3{margin-top:4px}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 08 dari 20 · PostgreSQL</p><h1>PostgreSQL Data Types</h1>
+<p class="intro">Pelajari 12 tipe data PostgreSQL. Masukkan nilai, lihat SQL yang terbentuk, dan amati bagaimana PostgreSQL menyimpan, membulatkan, memotong, atau menolaknya.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="07-Lab_Set_Operations.html">← Lab 07: Set Operations</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="09-Lab_Subquery.html">Lab 09: Subquery →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|WHERE|NOT|IS|NULL|TRUE|AND|CREATE|TABLE|INSERT|INTO|VALUES|SET|TIME|ZONE|AS|DEFAULT|PRIMARY|KEY|INTERVAL|TIMESTAMPTZ|TIMESTAMP|DATE|UUID|NUMERIC|SMALLINT|INTEGER|BIGINT|BOOLEAN|CHAR|VARCHAR|TEXT|EXTRACT|YEAR|MONTH|HOUR|DOW|LENGTH|OCTET_LENGTH|NOW|DOUBLE|PRECISION)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const SQ=v=>"'"+String(v).replace(/'/g,"''")+"'",P2=n=>String(n).padStart(2,'0'),bytes=s=>new TextEncoder().encode(s).length;
+const pre=s=>`<pre>${hl(s)}</pre>`,err=s=>`<div class="msg bad">${h(s)}</div>`,nt=s=>`<div class="msg">${s}</div>`,sum=s=>`<div class="sum">${s}</div>`;
+const pd=s=>h(s).replace(/ /g,'<span class="pad">·</span>');
+const sel=(p,o,cur)=>`<select data-p="${p}">${o.map(x=>`<option${x===cur?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+const txt=(p,v,w=8)=>`<input type="text" data-p="${p}" data-live value="${h(v)}" style="width:${w}em" autocomplete="off" spellcheck="false" aria-label="${p}">`;
+const pst=(p,vs)=>vs.map(v=>`<button class="btn" data-set="${p}" data-val="${h(v)}" type="button">${h(v)}</button>`).join('');
+const row=(l,x)=>`<div class="row"><b>${l}</b>${x}</div>`;
+const tbl=(hd,rs)=>`<div class="scroll"><table><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map(([c,cells])=>`<tr class="${c}">${cells.map(x=>String(x).startsWith('§')?`<td class="st">${h(x.slice(1))}</td>`:`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const legend=(...a)=>`<div class="legend">${a.map(([c,t])=>`<span><i style="background:var(--${c})"></i>${t}</span>`).join('')}</div>`;
+const exprT=(rows)=>tbl(['ekspresi','hasil','tipe'],rows.map(r=>r[3]?['bad',[hl(r[0]),h(r[3]),'']]:['',[hl(r[0]),'<b>'+h(r[1])+'</b>',r[2]]]));
+/* ---- tanggal & waktu ---- */
+const fD=t=>{const D=new Date(t);return`${String(D.getUTCFullYear()).padStart(4,'0')}-${P2(D.getUTCMonth()+1)}-${P2(D.getUTCDate())}`};
+const fTs=ms=>{const D=new Date(ms);return`${fD(ms)} ${P2(D.getUTCHours())}:${P2(D.getUTCMinutes())}:${P2(D.getUTCSeconds())}`};
+const addM=(ms,n)=>{const D=new Date(ms),y=D.getUTCFullYear(),m=D.getUTCMonth(),d=D.getUTCDate(),rest=ms-Date.UTC(y,m,d),last=new Date(Date.UTC(y,m+n+1,0)).getUTCDate();return Date.UTC(y,m+n,Math.min(d,last))+rest};
+function pD(v){const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v.trim());if(!m)return{e:`ERROR:  invalid input syntax for type date: "${v}"`};const y=+m[1],mo=+m[2],d=+m[3],t=Date.UTC(y,mo-1,d),D=new Date(t);if(mo<1||mo>12||D.getUTCMonth()!==mo-1||D.getUTCDate()!==d)return{e:`ERROR:  date/time field value out of range: "${v}"`};return{t,y,mo,d}}
+function fmtT(us,p){const ng=us<0,a=Math.abs(us),H=Math.floor(a/3.6e9),M=Math.floor(a/6e7)%60,S=Math.floor(a/1e6)%60,f=String(a%1e6).padStart(6,'0');
+return(ng?'-':'')+`${P2(H)}:${P2(M)}:${P2(S)}`+(p===undefined?(+f?'.'+f.replace(/0+$/,''):''):p>0?'.'+f.slice(0,p):'')}
+const FM={},fmt=tz=>FM[tz]||(FM[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+const parts=(tz,ms)=>{const o={};fmt(tz).formatToParts(new Date(ms)).forEach(p=>o[p.type]=p.value);return o};
+const tzOff=(tz,ms)=>{const o=parts(tz,ms);return Date.UTC(+o.year,+o.month-1,+o.day,+o.hour,+o.minute,+o.second)-Math.floor(ms/1000)*1000};
+const fOff=o=>{const m=o/6e4,a=Math.abs(m);return(m<0?'-':'+')+P2(Math.floor(a/60))+(a%60?':'+P2(a%60):'')};
+const fTz=(ms,tz)=>{const o=parts(tz,ms);return`${o.year}-${o.month}-${o.day} ${o.hour}:${o.minute}:${o.second}${fOff(tzOff(tz,ms))}`};
+const w2i=(w,tz)=>{const o=tzOff(tz,w),i=w-o,o2=tzOff(tz,i);return o2===o?i:w-o2};
+function pW(v,ty){const m=/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i.exec(v.trim());
+if(!m)return{e:`ERROR:  invalid input syntax for type ${ty}: "${v}"`};const n=i=>+(m[i]||0),y=n(1),mo=n(2),d=n(3),H=n(4),M=n(5),S=n(6),D=new Date(Date.UTC(y,mo-1,d));
+if(mo<1||mo>12||D.getUTCMonth()!==mo-1||D.getUTCDate()!==d||H>23||M>59||S>59)return{e:`ERROR:  date/time field value out of range: "${v}"`};
+let off=null;if(m[7]){const z=m[7];off=/^z$/i.test(z)?0:(z[0]==='-'?-1:1)*(+z.slice(1,3)*60+(+z.replace(/\D/g,'').slice(2)||0))*6e4}
+return{wall:Date.UTC(y,mo-1,d,H,M,S),off,txt:m[7],H}}
+/* ---- keadaan ---- */
+const S0=()=>({bool:{v:'yes',f:'WHERE selesai'},char:{n:'5',v:'abc'},varchar:{n:'5',v:'abcdefgh',m:'INSERT'},text:{n:'5',v:'Selamat'},int:{v:'32767',op:'+ 1'},dec:{p:'5',s:'2',v:'123.456'},date:{v:'2025-01-31',w:'2025-12-25'},time:{v:'23:30:45.678',p:'(default)'},ts:{v:'2025-01-15 10:00:00+07',z:'UTC'},tz:{v:'2025-01-15 10:00:00',z:'Asia/Jakarta'},intv:{v:'1 month',b:'2025-01-31 10:00:00'},uuid:{v:'550E8400-E29B-41D4-A716-446655440000',rows:[]}});
+let S=S0(),tab='bool',QA={};
+/* ---- BOOLEAN ---- */
+const TRU=['true','t','yes','y','on','1'],FAL=['false','f','no','n','off','0'],bt=v=>v===true?'t':v===false?'f':'<span class="null">NULL</span>';
+const BR=[[1,'Bayar listrik',true],[2,'Kirim laporan',false],[3,'Booking hotel',null],[4,'Servis motor',true]];
+const BF={'WHERE selesai':x=>x,'WHERE NOT selesai':x=>x==null?null:!x,'WHERE selesai IS NULL':x=>x==null,'WHERE selesai = NULL':()=>null,'WHERE selesai IS NOT TRUE':x=>x!==true};
+/* ---- CHAR / VARCHAR / TEXT ---- */
+function strRes(kind,n,v,mode){const c=Array.from(v),lim=n!=null;
+if(lim&&c.length>n){if(mode==='CAST'||c.slice(n).every(x=>x===' '))c.length=n;else return{e:`ERROR:  value too long for type ${kind==='CHAR'?'character':'character varying'}(${n})`}}
+let st=c.join('');if(kind==='CHAR')st+=' '.repeat(n-c.length);
+const tr=kind==='CHAR'?st.replace(/ +$/,''):st;return{st,len:Array.from(tr).length,oct:bytes(st),cut:Array.from(v).length>c.length}}
+const strRow=(l,r)=>r.e?['bad',[l,h(r.e),'','','']]:['t',[l,pd(r.st),r.len,r.oct,'§✓ tersimpan'+(r.cut?' (dipotong)':'')]];
+/* ---- INTEGER ---- */
+const IR=[['SMALLINT',2,-32768n,32767n,'smallint'],['INTEGER',4,-(2n**31n),2n**31n-1n,'integer'],['BIGINT',8,-(2n**63n),2n**63n-1n,'bigint']],gs=b=>b.toLocaleString('id-ID');
+/* ---- DECIMAL ---- */
+function rdec(v,s){const ng=v[0]==='-',[i,f='']=v.replace(/^[-+]/,'').split('.');let b=BigInt(i+f.padEnd(s,'0').slice(0,s))+(f.length>s&&f[s]>='5'?1n:0n);const st=b.toString().padStart(s+1,'0');return{ng:ng&&b!==0n,ip:s?st.slice(0,-s):st,fp:s?st.slice(-s):''}}
+/* ---- INTERVAL ---- */
+function pIv(v){let s=v.trim().toLowerCase(),mo=0,d=0,us=0,cnt=0;if(!s)return null;
+const addD=n=>{const t=Math.trunc(n);d+=t;us+=Math.round((n-t)*864e8)},addMo=n=>{const t=Math.trunc(n);mo+=t;addD((n-t)*30)};
+s=s.replace(/(^|\s)([+-]?)(\d+):(\d{2})(?::(\d{2})(\.\d+)?)?(?=\s|$)/g,(m,a,sg,hh,mm,ss,fr)=>{cnt++;us+=(sg==='-'?-1:1)*(((+hh*60+ +mm)*60+(+ss||0))*1e6+Math.round(parseFloat('0'+(fr||''))*1e6));return' '});
+s=s.replace(/([+-]?\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mons?|weeks?|days?|hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/g,(m,n,u)=>{cnt++;n=+n;const k=u.replace(/s$/,'');
+if(/^(year|yr)$/.test(k))addMo(n*12);else if(/^(month|mon)$/.test(k))addMo(n);else if(k==='week')addD(n*7);else if(k==='day')addD(n);else if(/^(hour|hr)$/.test(k))us+=n*3.6e9;else if(/^(minute|min)$/.test(k))us+=n*6e7;else us+=n*1e6;return' '});
+if(s.trim()!==''||!cnt)return null;return{mo,d,us:Math.round(us)}}
+const pl=(n,w)=>`${n} ${w}${Math.abs(n)===1?'':'s'}`;
+function fIv(x){const y=Math.trunc(x.mo/12),m=x.mo%12,a=[];if(y)a.push(pl(y,'year'));if(m)a.push(pl(m,'mon'));if(x.d)a.push(pl(x.d,'day'));if(x.us||!a.length)a.push(fmtT(x.us));return a.join(' ')}
+const addIv=(ms,x,sg)=>addM(ms,sg*x.mo)+sg*x.d*864e5+Math.floor(sg*x.us/1000);
+/* ---- definisi tab ---- */
+const TT={
+bool:{label:'BOOLEAN',t:'BOOLEAN: benar, salah, atau tidak diketahui',link:'postgresql-boolean',
+lead:'BOOLEAN menyimpan true, false, atau NULL dan memakai 1 byte. PostgreSQL menerima banyak tulisan untuk nilai yang sama, tetapi selalu menampilkannya sebagai t atau f.',
+awas:['Yang diterima untuk true: true, t, yes, y, on, 1. Untuk false: false, f, no, n, off, 0. Huruf besar atau kecil tidak berpengaruh.','NULL berarti tidak diketahui. WHERE selesai = NULL tidak pernah meloloskan baris, gunakan IS NULL.','NOT NULL bernilai NULL. Untuk menyertakan NULL pada "belum selesai", pakai IS NOT TRUE.'],coba:'Coba: ketik maybe untuk melihat error, lalu bandingkan filter WHERE NOT selesai dengan IS NOT TRUE.',
+cfg:()=>row('nilai',txt('bool.v',S.bool.v)+pst('bool.v',['yes','off','1','NULL','maybe'])+'ketik NULL tanpa kutip untuk NULL')+row('filter',sel('bool.f',Object.keys(BF),S.bool.f)),
+out(){const s=S.bool,L=s.v.trim().toLowerCase(),r=L==='null'?null:TRU.includes(L)?true:FAL.includes(L)?false:undefined,f=BF[s.f],n=BR.filter(x=>f(x[2])===true).length;
+return pre(`SELECT ${r===null?'NULL':SQ(s.v)}::BOOLEAN;`)+(r===undefined?err(`ERROR:  invalid input syntax for type boolean: "${s.v}"`):nt(`Hasil: <b>${bt(r)}</b>, artinya ${r===null?'tidak diketahui':r?'true':'false'}.`))+
+`<h3>Menyaring kolom BOOLEAN</h3>`+pre(`SELECT id, tugas, selesai\nFROM tugas\n${s.f};`)+sum(`<b>${n}</b> dari ${BR.length} baris lolos.`)+
+tbl(['id','tugas','selesai','status'],BR.map(([i,tg,b])=>{const c=f(b);return[c===true?'t':c===null?'u':'f',[i,h(tg),bt(b),'§'+(c===true?'✓ lolos':c===null?'? NULL, tersaring':'✗ tersaring')]]}))+legend(['ok','kondisi true'],['no','kondisi false'],['nul','kondisi NULL'])},
+qz:[['Mana yang BUKAN nilai boolean yang valid?',['yes','off','maybe'],2,'maybe tidak termasuk daftar nilai yang diterima, sehingga PostgreSQL mengeluarkan error.'],['Cara memilih baris yang selesai-nya NULL?',['WHERE selesai = NULL','WHERE selesai IS NULL','WHERE selesai = false'],1,'Perbandingan dengan NULL bernilai NULL, jadi gunakan IS NULL.']]},
+char:{label:'CHAR',t:'CHAR(n): string panjang tetap',link:'postgresql-char',
+lead:'CHAR(n) menyimpan tepat n karakter. Nilai yang lebih pendek diisi spasi di belakangnya sampai panjang n. Tanpa n, artinya CHAR(1).',
+awas:['Spasi pengisi ikut tersimpan: OCTET_LENGTH menghitungnya, sedangkan LENGTH tidak.','Spasi di belakang diabaikan saat membandingkan dua nilai CHAR, dan dibuang saat diubah ke TEXT.','Nilai yang lebih panjang dari n ditolak, kecuali kelebihannya hanya spasi.'],coba:'Coba: ubah n menjadi 8 dan lihat titik oranye (spasi pengisi) bertambah. Lalu ketik abcdefg dengan n = 5.',
+cfg:()=>row('n',txt('char.n',S.char.n,5)+'karakter')+row('nilai',txt('char.v',S.char.v,14)),
+out(){const s=S.char,n0=s.n.trim(),n=n0===''?1:+n0;if(!/^\d+$/.test(n0||'1')||n<1)return err('ERROR:  length for type char must be at least 1');if(n>60)return err('Lab ini dibatasi n sampai 60 agar tabel tetap terbaca.');
+const sql=`CREATE TABLE kode (nilai ${n0===''?'CHAR':`CHAR(${n})`});\nINSERT INTO kode VALUES (${SQ(s.v)});\nSELECT nilai, LENGTH(nilai), OCTET_LENGTH(nilai), nilai::TEXT\nFROM kode;`,r=strRes('CHAR',n,s.v,'INSERT');
+return pre(sql)+(r.e?err(r.e):(r.cut?nt('Kelebihan hanya berupa spasi, jadi dipotong tanpa error.'):'')+tbl(['nilai (· = spasi)','LENGTH','OCTET_LENGTH','nilai::TEXT'],[['t',[pd(r.st),r.len,r.oct,h(r.st.replace(/ +$/,''))]]]))}, 
+qz:[['Apa yang terjadi saat \'ab\' disimpan ke CHAR(5)?',['Ditolak karena kurang panjang','Disimpan sebagai \'ab\' diikuti 3 spasi','Disimpan apa adanya'],1,'CHAR(n) selalu mengisi spasi sampai panjang n.'],['LENGTH dan OCTET_LENGTH pada \'ab\' di CHAR(5) bernilai?',['2 dan 2','2 dan 5','5 dan 5'],1,'LENGTH tidak menghitung spasi pengisi, OCTET_LENGTH menghitungnya.']]},
+varchar:{label:'VARCHAR',t:'VARCHAR(n): string dengan batas panjang',link:'postgresql-varchar',
+lead:'VARCHAR(n) menyimpan string sepanjang apa pun sampai n karakter tanpa spasi pengisi. Tanpa n, panjangnya tidak dibatasi.',
+awas:['Lewat INSERT, nilai yang melebihi n ditolak dengan error.','Lewat CAST eksplisit (::VARCHAR(n)), nilai dipotong diam-diam tanpa error.','Spasi berlebih di belakang selalu boleh dipotong, bahkan lewat INSERT.'],coba:'Coba: biarkan abcdefgh dan n = 5, ganti mode dari INSERT ke CAST, lalu kosongkan n.',
+cfg:()=>row('n',txt('varchar.n',S.varchar.n,5)+'kosong = tanpa batas')+row('nilai',txt('varchar.v',S.varchar.v,14))+row('cara',sel('varchar.m',['INSERT','CAST'],S.varchar.m)),
+out(){const s=S.varchar,n0=s.n.trim(),lim=n0!=='';if(lim&&(!/^\d+$/.test(n0)||+n0<1))return err('ERROR:  length for type varchar must be at least 1');
+const T=lim?`VARCHAR(${+n0})`:'VARCHAR',sql=s.m==='INSERT'?`CREATE TABLE nama (isi ${T});\nINSERT INTO nama VALUES (${SQ(s.v)});\nSELECT isi, LENGTH(isi), OCTET_LENGTH(isi)\nFROM nama;`:`SELECT ${SQ(s.v)}::${T} AS isi;`,r=strRes('VARCHAR',lim?+n0:null,s.v,s.m);
+return pre(sql)+(r.e?err(r.e):(r.cut?nt(s.m==='CAST'?'CAST eksplisit memotong nilai tanpa error.':'Kelebihan hanya berupa spasi, jadi dipotong tanpa error.'):'')+tbl(['isi','LENGTH','OCTET_LENGTH'],[['t',[pd(r.st),r.len,r.oct]]]))},
+qz:[['INSERT \'abcdefgh\' ke VARCHAR(5) menghasilkan?',['\'abcde\'','Error value too long','\'abcdefgh\''],1,'INSERT menolak nilai yang terlalu panjang.'],['\'abcdefgh\'::VARCHAR(5) menghasilkan?',['Error','\'abcde\'','\'abcdefgh\''],1,'CAST eksplisit memotong nilai secara diam-diam.']]},
+text:{label:'TEXT',t:'TEXT: string tanpa batas panjang',link:'postgresql-text',
+lead:'TEXT menyimpan string dengan panjang berapa pun (sampai sekitar 1 GB). Bandingkan ketiga tipe string dengan nilai yang sama di bawah ini.',
+awas:['TEXT bukan tipe standar SQL, tetapi didukung PostgreSQL dan umum dipakai.','Di PostgreSQL, TEXT, VARCHAR, dan VARCHAR(n) kinerjanya setara. CHAR(n) justru bisa lebih lambat karena padding.','Butuh batas panjang pada TEXT? Tambahkan CHECK (LENGTH(kolom) <= n).'],coba:'Coba: ketik teks yang lebih panjang dari n. Hanya TEXT yang menerimanya.',
+cfg:()=>row('n',txt('text.n',S.text.n,5)+'untuk CHAR dan VARCHAR')+row('nilai',txt('text.v',S.text.v,18)),
+out(){const s=S.text,n=+s.n.trim();if(!/^\d+$/.test(s.n.trim())||n<1||n>60)return err('Isi n dengan angka 1 sampai 60.');
+const r=[strRes('CHAR',n,s.v,'INSERT'),strRes('VARCHAR',n,s.v,'INSERT'),strRes('TEXT',null,s.v,'INSERT')];
+return pre(`INSERT INTO t_char VALUES (${SQ(s.v)});    -- CHAR(${n})\nINSERT INTO t_varchar VALUES (${SQ(s.v)}); -- VARCHAR(${n})\nINSERT INTO t_text VALUES (${SQ(s.v)});    -- TEXT`)+tbl(['tipe','tersimpan (· = spasi)','LENGTH','OCTET_LENGTH','status'],[strRow(`CHAR(${n})`,r[0]),strRow(`VARCHAR(${n})`,r[1]),strRow('TEXT',r[2])])+legend(['ok','berhasil'],['warn','ditolak'])},
+qz:[['Apa batas panjang TEXT di PostgreSQL?',['255 karakter','Tidak ada batas deklaratif (maks sekitar 1 GB)','n yang kamu tentukan'],1,'TEXT tidak punya n. Batasnya hanya ukuran maksimum nilai sekitar 1 GB.'],['Cara membatasi panjang kolom TEXT?',['TEXT(50)','CHECK (LENGTH(kolom) <= 50)','Tidak bisa'],1,'TEXT tidak menerima n, jadi batas dipasang lewat constraint CHECK.']]},
+int:{label:'INTEGER',t:'SMALLINT, INTEGER, BIGINT: bilangan bulat',link:'postgresql-integer',
+lead:'PostgreSQL punya tiga tipe bilangan bulat dengan ukuran berbeda: SMALLINT (2 byte), INTEGER (4 byte), dan BIGINT (8 byte). Makin besar ukuran, makin lebar rentangnya.',
+awas:['Nilai di luar rentang menghasilkan error "out of range", baik saat disimpan maupun saat hasil hitungan melampaui rentang.','Angka desimal yang dicast ke bilangan bulat dibulatkan, bukan dipotong: 12.5 menjadi 13.','Pembagian dua bilangan bulat membuang pecahan: 7 / 2 bernilai 3.'],coba:'Coba: tekan 2147483647, operasi + 1. Hanya SMALLINT dan INTEGER yang gagal, BIGINT lolos.',
+cfg:()=>row('nilai',txt('int.v',S.int.v,20)+pst('int.v',['32767','2147483647','9223372036854775807','12.5']))+row('operasi',sel('int.op',['simpan','+ 1','- 1','* 2'],S.int.op)),
+out(){const s=S.int,v=s.v.trim();if(!/^-?\d+(\.\d+)?$/.test(v))return err(`ERROR:  syntax error at or near "${v}"`);
+const[i,f='']=v.split('.');let x=BigInt(i);if(f&&f[0]>='5')x+=v[0]==='-'?-1n:1n;const O={'+ 1':a=>a+1n,'- 1':a=>a-1n,'* 2':a=>a*2n}[s.op];
+const rs=IR.map(([T,b,lo,hi,nm])=>{let r=null,e=null;if(x<lo||x>hi)e=`ERROR:  ${nm} out of range`;else{r=O?O(x):x;if(r<lo||r>hi){e=`ERROR:  ${nm} out of range`;r=null}}
+return[e?'bad':'t',[`<b>${T}</b>`,b+' byte',gs(lo)+' sampai '+gs(hi),e?h(e):'<b>'+gs(r)+'</b>','§'+(e?'✗ gagal':'✓ muat')]]});
+const op=s.op==='simpan'?'':' '+s.op[0]+' '+s.op.slice(2);
+return pre(IR.map(r=>`SELECT ${v}::${r[0]}${op?op+'::'+r[0]:''};`).join('\n'))+(f?nt('Angka desimal dibulatkan lebih dulu menjadi <b>'+gs(x)+'</b>.'):'')+tbl(['tipe','ukuran','rentang','hasil','status'],rs)},
+qz:[['SELECT 32767::SMALLINT + 1::SMALLINT menghasilkan?',['32768','Error smallint out of range','32767'],1,'Hasil penjumlahan dua SMALLINT juga SMALLINT, sehingga melewati 32767 menjadi error.'],['Tipe untuk menyimpan 5 miliar?',['INTEGER','SMALLINT','BIGINT'],2,'INTEGER maksimal sekitar 2,1 miliar, jadi dibutuhkan BIGINT.']]},
+dec:{label:'DECIMAL',t:'NUMERIC(p, s): bilangan desimal presisi tepat',link:'postgresql-decimal',
+lead:'NUMERIC (alias DECIMAL) menyimpan angka desimal secara tepat. p adalah total digit dan s adalah digit di belakang koma. Cocok untuk uang.',
+awas:['Digit pecahan berlebih dibulatkan ke s digit (setengah dibulatkan menjauhi nol).','Bagian bulat tidak boleh melebihi p - s digit, kalau tidak terjadi "numeric field overflow".','Tipe float seperti DOUBLE PRECISION menyimpan nilai hampiran, jadi 0.1 + 0.2 tidak persis 0.3.'],coba:'Coba: p = 5, s = 2, lalu masukkan 1234.5 dan lihat overflow. Kosongkan p untuk NUMERIC tanpa batas.',
+cfg:()=>row('p',txt('dec.p',S.dec.p,4)+'kosong = NUMERIC tanpa batas')+row('s',txt('dec.s',S.dec.s,4))+row('nilai',txt('dec.v',S.dec.v,12)),
+out(){const s=S.dec,p0=s.p.trim(),s0=s.s.trim(),v=s.v.trim().replace(/^\+/,''),sc=s0===''?0:+s0,p=+p0;
+const flt=`<h3>NUMERIC dan float</h3>`+tbl(['ekspresi','hasil'],[[hl("SELECT 0.1::NUMERIC + 0.2::NUMERIC = 0.3;"),'<b>t</b> (0.3)'],[hl("SELECT 0.1::DOUBLE PRECISION + 0.2::DOUBLE PRECISION = 0.3;"),'<b>f</b> (0.30000000000000004)']].map(x=>['',x]));
+if(!/^-?\d+(\.\d+)?$/.test(v))return err(`ERROR:  syntax error at or near "${v}"`);
+const T=p0===''?'NUMERIC':`NUMERIC(${p0}${s0!==''?', '+s0:''})`,sql=`CREATE TABLE harga (nilai ${T});\nINSERT INTO harga VALUES (${v});\nSELECT nilai FROM harga;`;
+if(p0!==''&&(!/^\d+$/.test(p0)||p<1||p>1000))return pre(sql)+err(`ERROR:  NUMERIC precision ${p0} must be between 1 and 1000`)+flt;
+if(s0!==''&&(!/^\d+$/.test(s0)||(p0!==''&&sc>p)))return pre(sql)+err(`ERROR:  NUMERIC scale ${s0} must be between 0 and precision ${p0}`)+flt;
+if(p0==='')return pre(sql)+nt(`Tersimpan apa adanya: <b>${h(v)}</b>. Tanpa p dan s tidak ada pembulatan.`)+flt;
+const r=rdec(v,sc),di=r.ip.replace(/^0+/,'').length;
+if(di>p-sc)return pre(sql)+err(`ERROR:  numeric field overflow\nDETAIL:  A field with precision ${p}, scale ${sc} must round to an absolute value less than 10^${p-sc}.`)+flt;
+const st=(r.ng?'-':'')+r.ip+(sc?'.'+r.fp:'');
+return pre(sql)+tbl(['dimasukkan','tersimpan','digit bulat','digit pecahan'],[['t',[h(v),'<b>'+st+'</b>',di+' dari maks '+(p-sc),sc]]])+(v!==st?nt('Nilai dibulatkan ke '+sc+' digit pecahan.'):'')+flt}, 
+qz:[['NUMERIC(5, 2) mampu menyimpan angka terbesar?',['99999','999.99','99.99'],1,'p - s = 3 digit bulat dan 2 digit pecahan, sehingga maksimum 999.99.'],['123.456 disimpan ke NUMERIC(5, 2) menjadi?',['123.45','123.46','Error'],1,'Pecahan dibulatkan ke 2 digit, bukan dipotong.']]},
+date:{label:'DATE',t:'DATE: tanggal tanpa jam',link:'postgresql-date',
+lead:'DATE menyimpan tahun, bulan, dan hari saja dengan ukuran 4 byte. Format masukan yang paling aman adalah ISO: YYYY-MM-DD.',
+awas:['Tanggal yang tidak ada, seperti 2025-02-30, ditolak.','date - date menghasilkan bilangan bulat (selisih hari), sedangkan date + INTERVAL menghasilkan TIMESTAMP.','Menambah 1 bulan pada 31 Januari menghasilkan 28 Februari (hari terakhir bulan itu).'],coba:'Coba: ubah tanggal ke 2025-02-30, lalu ke 2024-02-29.',
+cfg:()=>row('tanggal',txt('date.v',S.date.v,11)+pst('date.v',['2025-01-31','2024-02-29','2025-02-30']))+row('tanggal 2',txt('date.w',S.date.w,11)),
+out(){const s=S.date,a=pD(s.v),b=pD(s.w),X=`${SQ(s.v)}::DATE`;if(a.e)return pre(`SELECT ${X};`)+err(a.e);
+const dw=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(a.t).getUTCDay()];
+return exprT([[`SELECT ${X};`,fD(a.t),'date'],[`SELECT ${X} + 30;`,fD(a.t+30*864e5),'date'],[`SELECT ${X} + INTERVAL '1 month';`,fD(addM(a.t,1))+' 00:00:00','timestamp'],[`SELECT EXTRACT(YEAR FROM ${X});`,a.y,'numeric'],[`SELECT EXTRACT(DOW FROM ${X});`,`${new Date(a.t).getUTCDay()} (${dw})`,'numeric'],[`SELECT ${SQ(s.w)}::DATE - ${X};`,b.e?'':(b.t-a.t)/864e5+' hari','integer',b.e]])},
+qz:[['Hasil \'2025-03-01\'::DATE - \'2025-02-01\'::DATE?',['28 (integer)','INTERVAL \'28 days\'','2025-02-28'],0,'Selisih dua DATE adalah bilangan bulat jumlah hari.'],['Tipe hasil DATE + INTERVAL \'1 month\'?',['DATE','TIMESTAMP','INTERVAL'],1,'Menambah INTERVAL pada DATE menghasilkan TIMESTAMP tanpa zona waktu.']]},
+time:{label:'TIME',t:'TIME: jam tanpa tanggal',link:'postgresql-time',
+lead:'TIME menyimpan jam, menit, dan detik tanpa tanggal, dengan ukuran 8 byte. Presisi detik bisa diatur dari 0 sampai 6 digit.',
+awas:['Rentang TIME adalah 00:00:00 sampai 24:00:00.','Menambah INTERVAL pada TIME berputar kembali setelah 24 jam: 23:30 + 90 menit menjadi 01:00.','TIME(p) membulatkan pecahan detik, bukan memotongnya.'],coba:'Coba: pakai 23:30:45.678, ubah presisi ke 0, lalu lihat hasil + 90 menit.',
+cfg:()=>row('jam',txt('time.v',S.time.v,13)+pst('time.v',['23:30:45.678','08:15','25:00']))+row('presisi',sel('time.p',['(default)','0','1','2','3','6'],S.time.p)),
+out(){const s=S.time,m=/^(\d{1,2}):(\d{2})(?::(\d{2})(\.\d{1,6})?)?$/.exec(s.v.trim()),dflt=s.p==='(default)',p=dflt?6:+s.p,T=`TIME${dflt?'':`(${p})`}`,X=`${SQ(s.v)}::${T}`;
+if(!m)return pre(`SELECT ${X};`)+err(`ERROR:  invalid input syntax for type time: "${s.v}"`);
+let us=((+m[1]*60+ +m[2])*60+(+m[3]||0))*1e6+Math.round(parseFloat('0'+(m[4]||''))*1e6);
+if(+m[1]>24||+m[2]>59||+m[3]>59||us>864e8)return pre(`SELECT ${X};`)+err(`ERROR:  date/time field value out of range: "${s.v}"`);
+const u=10**(6-p);us=Math.round(us/u)*u;const f=x=>fmtT(x,dflt?undefined:p),day=864e8,w=x=>((x%day)+day)%day;
+return exprT([[`SELECT ${X};`,f(us),'time'],[`SELECT ${X} + INTERVAL '90 minutes';`,f(w(us+54e8)),'time'],[`SELECT ${X} - INTERVAL '90 minutes';`,f(w(us-54e8)),'time'],[`SELECT EXTRACT(HOUR FROM ${X});`,Math.floor(us/3.6e9),'numeric'],[`SELECT TIME '17:00' - ${X};`,fmtT(612e8-us),'interval']])},
+qz:[['SELECT TIME \'23:30\' + INTERVAL \'90 minutes\' menghasilkan?',['25:00:00','01:00:00','Error'],1,'Penjumlahan pada TIME berputar kembali setelah 24 jam.'],['Apa fungsi TIME(0)?',['Menghapus jam','Membulatkan detik tanpa pecahan','Mengubah ke zona UTC'],1,'Angka dalam kurung adalah jumlah digit pecahan detik.']]},
+ts:{label:'TIMESTAMP',t:'TIMESTAMP: tanggal dan jam tanpa zona waktu',link:'postgresql-timestamp',
+lead:'TIMESTAMP menyimpan tanggal dan jam apa adanya (8 byte), tanpa zona waktu. Nilainya dianggap waktu lokal dan tidak pernah dikonversi.',
+awas:['Jika masukan memuat offset seperti +07, offset itu diabaikan begitu saja dan tidak muncul di hasil.','SET TIME ZONE tidak mengubah nilai TIMESTAMP yang tersimpan.','Karena tidak membawa zona, tipe ini rawan salah tafsir bila data berasal dari banyak zona waktu.'],coba:'Coba: biarkan masukan +07, ganti zona sesi, dan amati nilainya tidak berubah.',
+cfg:()=>row('waktu',txt('ts.v',S.ts.v,22)+pst('ts.v',['2025-01-15 10:00:00+07','2025-01-15 10:00:00','2025-02-30 10:00:00']))+row('zona sesi',sel('ts.z',['UTC','Asia/Jakarta','America/New_York'],S.ts.z)),
+out(){const s=S.ts,r=pW(s.v,'timestamp'),X=`${SQ(s.v)}::TIMESTAMP`,hd=`SET TIME ZONE ${SQ(s.z)};\n`;if(r.e)return pre(hd+`SELECT ${X};`)+err(r.e);
+return pre(hd+`SELECT ${X};`)+(r.txt?nt(`Offset <b>${h(r.txt)}</b> diabaikan. Tanggal dan jam disimpan apa adanya.`):'')+exprT([[`SELECT ${X};`,fTs(r.wall),'timestamp'],[`SELECT ${X} + INTERVAL '1 day';`,fTs(r.wall+864e5),'timestamp'],[`SELECT ${X}::DATE;`,fD(r.wall),'date'],[`SELECT EXTRACT(HOUR FROM ${X});`,new Date(r.wall).getUTCHours(),'numeric']])},
+qz:[['Apa yang terjadi pada \'2025-01-15 10:00:00+07\'::TIMESTAMP?',['Dikonversi ke UTC','Offset diabaikan, disimpan 10:00:00','Error'],1,'TIMESTAMP tidak menyimpan zona, jadi offset dibuang.'],['Apakah SET TIME ZONE mengubah nilai TIMESTAMP tersimpan?',['Ya','Tidak'],1,'Nilai TIMESTAMP tidak pernah dikonversi berdasarkan zona sesi.']]},
+tz:{label:'TIMESTAMPTZ',t:'TIMESTAMPTZ: titik waktu dengan zona waktu',link:'postgresql-timestamp-with-time-zone',
+lead:'TIMESTAMPTZ menyimpan satu titik waktu yang pasti, secara internal dalam UTC (8 byte). Saat ditampilkan, nilainya dikonversi ke zona waktu sesi.',
+awas:['PostgreSQL tidak menyimpan nama zona atau offset aslinya, hanya titik waktunya.','Masukan tanpa offset ditafsirkan memakai zona waktu sesi.','Untuk waktu kejadian nyata seperti log atau pesanan, TIMESTAMPTZ umumnya pilihan yang lebih aman.'],coba:'Coba: ganti zona sesi dan perhatikan jam berubah, tetapi tabel di bawah menunjukkan titik waktu yang sama.',
+cfg:()=>row('waktu',txt('tz.v',S.tz.v,22)+pst('tz.v',['2025-01-15 10:00:00','2025-01-15 10:00:00+00','2025-07-15 10:00:00']))+row('zona sesi',sel('tz.z',ZN,S.tz.z)),
+out(){const s=S.tz,r=pW(s.v,'timestamp with time zone'),X=`${SQ(s.v)}::TIMESTAMPTZ`,hd=`SET TIME ZONE ${SQ(s.z)};\n`;if(r.e)return pre(hd+`SELECT ${X};`)+err(r.e);
+const i=r.off==null?w2i(r.wall,s.z):r.wall-r.off;
+return pre(hd+`SELECT ${X};`)+nt(`Hasil di zona sesi: <b>${fTz(i,s.z)}</b>${r.off==null?'. Tanpa offset, masukan ditafsirkan sebagai waktu '+h(s.z)+'.':'.'}`)+
+`<h3>Titik waktu yang sama di berbagai zona</h3>`+tbl(['zona','ditampilkan sebagai'],[['',['UTC (penyimpanan internal)',fTz(i,'UTC')]],...ZN.slice(1).map(z=>[z===s.z?'t':'',[h(z),fTz(i,z)]])])},
+qz:[['Bagaimana TIMESTAMPTZ menyimpan nilainya?',['Beserta nama zona waktunya','Sebagai titik waktu UTC, dikonversi saat ditampilkan','Sebagai teks'],1,'Zona asli tidak disimpan, hanya titik waktunya.'],['\'2025-01-15 10:00:00\'::TIMESTAMPTZ tanpa offset ditafsirkan memakai?',['UTC selalu','Zona waktu sesi','Zona server database selalu'],1,'Parameter TimeZone sesi menentukan tafsirannya.']]},
+intv:{label:'INTERVAL',t:'INTERVAL: rentang waktu',link:'postgresql-interval-data-type',
+lead:'INTERVAL menyimpan rentang waktu (16 byte) dalam tiga bagian terpisah: bulan, hari, dan waktu. Penulisannya fleksibel, misalnya 1 year 2 months 3 days 04:05:06.',
+awas:['1 month tidak sama dengan 30 days. Bulan dihitung menurut kalender, sedangkan hari dihitung tepat.','Menambah bulan pada tanggal akhir bulan dijepit ke hari terakhir bulan tujuan: 31 Jan + 1 month menjadi 28 Feb.','Bagian bulan, hari, dan waktu tidak dilebur: 25 hours tetap 25:00:00, bukan 1 day 1 hour.'],coba:'Coba: bandingkan 1 month dan 30 days pada basis 2025-01-31, lalu pada 2025-03-31.',
+cfg:()=>row('interval',txt('intv.v',S.intv.v,26)+pst('intv.v',['1 month','30 days','1 year 2 months 3 days 04:05:06','25 hours']))+row('basis',sel('intv.b',['2025-01-31 10:00:00','2025-03-31 10:00:00','2025-02-28 23:30:00','2024-02-29 08:00:00'],S.intv.b)),
+out(){const s=S.intv,x=pIv(s.v),b=pW(s.b,'timestamp'),X=`TIMESTAMP ${SQ(s.b)}`;
+if(!x)return pre(`SELECT INTERVAL ${SQ(s.v)};`)+err(`ERROR:  invalid input syntax for type interval: "${s.v}"`);
+const e=v=>fTs(addIv(b.wall,pIv(v),1)),ex=v=>[`SELECT ${X} + INTERVAL ${SQ(v)};`,e(v),'timestamp'];
+return pre(`SELECT INTERVAL ${SQ(s.v)};`)+tbl(['bulan','hari','waktu','tampilan'],[['t',[x.mo,x.d,fmtT(x.us),'<b>'+h(fIv(x))+'</b>']]])+`<h3>Dipakai pada ${h(s.b)}</h3>`+exprT([ex(s.v),ex('1 month'),ex('30 days')])},
+qz:[['Mengapa \'2025-01-31\' + INTERVAL \'1 month\' menjadi 28 Februari?',['Bug PostgreSQL','Hari dijepit ke hari terakhir bulan tujuan','Karena 1 month = 28 hari'],1,'Bulan tujuan tidak punya tanggal 31, jadi dipakai tanggal terakhirnya.'],['Interval disimpan sebagai?',['Satu angka detik','Tiga bagian: bulan, hari, waktu','Teks'],1,'Pemisahan ini yang membuat 1 month berbeda dari 30 days.']]},
+uuid:{label:'UUID',t:'UUID: pengenal unik 128 bit',link:'postgresql-uuid',
+lead:'UUID menyimpan pengenal 128 bit (16 byte), biasanya ditulis sebagai 32 digit heksadesimal dalam pola 8-4-4-4-12. Sering dipakai sebagai primary key karena bisa dibuat tanpa koordinasi antar server.',
+awas:['Masukan boleh huruf besar, kurung kurawal, atau tanpa tanda hubung, tetapi selalu ditampilkan huruf kecil dengan pola baku.','gen_random_uuid() membuat UUID versi 4 (acak). PostgreSQL 18 menambah uuidv7() yang berurutan waktu.','UUID acak membuat sisipan tersebar di indeks. Sebagai gantinya UUID berurutan waktu lebih ramah indeks.'],coba:'Coba: buat UUID acak, lalu INSERT beberapa baris dan lihat idnya tidak berurutan.',
+cfg:()=>row('nilai',txt('uuid.v',S.uuid.v,34)+`<button class="btn" data-act="gen" type="button">Buat UUID acak</button>`)+row('format',pst('uuid.v',['550e8400e29b41d4a716446655440000','{550e8400-e29b-41d4-a716-446655440000}','550e-8400-e29b-41d4-a716-446655440000','bukan-uuid'])),
+out(){const s=S.uuid,t=s.v.trim().replace(/^\{(.*)\}$/,'$1'),g=t.split('-'),ok=g.every(x=>/^[0-9a-f]+$/i.test(x)&&x.length%4===0)&&g.join('').length===32,hx=g.join('').toLowerCase();
+const c=ok?`${hx.slice(0,8)}-${hx.slice(8,12)}-${hx.slice(12,16)}-${hx.slice(16,20)}-${hx.slice(20)}`:'',vr=ok?{8:1,9:1,a:1,b:1}[hx[16]]?'RFC 4122':'lainnya':'';
+const NM=['Ayu','Bima','Citra','Dewi','Eko','Fajar','Gita','Hadi'];
+return pre(`SELECT ${SQ(s.v)}::UUID;`)+(ok?tbl(['bidang','nilai'],[['t',['tersimpan','<b>'+c+'</b>']],['',['versi',+hx[12]+(hx[12]==='4'?' (acak)':hx[12]==='7'?' (berurutan waktu)':'')]],['',['varian',vr]],['',['ukuran','16 byte (sebagai teks: 36 byte)']]]):err(`ERROR:  invalid input syntax for type uuid: "${s.v}"`))+
+`<h3>UUID sebagai primary key</h3>`+pre(`CREATE TABLE pelanggan (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  nama TEXT NOT NULL\n);`)+`<div class="row"><button class="btn" data-act="ins" type="button">INSERT baris baru</button><button class="btn" data-act="clr" type="button">Kosongkan</button></div>`+
+(s.rows.length?tbl(['urutan insert','id','nama'],s.rows.map((r,i)=>['',[i+1,r,NM[i%8]]])):nt('Tabel kosong. Tekan INSERT baris baru.'))},
+qz:[['Berapa ukuran UUID di PostgreSQL?',['16 byte','36 byte','8 byte'],0,'128 bit sama dengan 16 byte. Versi teksnya 36 karakter.'],['Mengapa UUID acak (v4) kurang ramah indeks?',['Karena terlalu pendek','Nilainya tersebar acak sehingga sisipan tidak berurutan','Karena tidak unik'],1,'Sisipan tersebar ke seluruh indeks, tidak menumpuk di ujung seperti ID berurutan.']]}};
+const ZN=['UTC','Asia/Jakarta','Asia/Tokyo','America/New_York','Europe/London'];
+const ORDER=['bool','char','varchar','text','int','dec','date','time','ts','tz','intv','uuid'];
+/* ---- tampilan ---- */
+function quiz(){return TT[tab].qz.map((q,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(q[0])}</p>${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===q[2]?'Benar. ':'Belum tepat. '}${h(q[3])}</p>`:''}</div>`}).join('')}
+function page(){const i=TT[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${h(x)}</li>`).join('')}</ul></div><p class="why">${h(i.coba)}</p></section></div>
+<section class="card"><h2>Lab <span class="ctx">${i.label}</span></h2><div class="ctrl" id="cfg">${i.cfg()}</div><div class="res" id="out">${i.out()}</div></section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+function tabs(){$('tabs').innerHTML=ORDER.map(k=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${TT[k].label}</button>`).join('')}
+function go(t){tab=t;tabs();page()}
+const refresh=()=>{$('cfg').innerHTML=TT[tab].cfg();$('out').innerHTML=TT[tab].out()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.t)return go(b.dataset.t);
+if(b.id==='reset'){S=S0();return page()}
+if(b.dataset.set){const p=b.dataset.set.split('.');S[p[0]][p[1]]=b.dataset.val;return refresh()}
+if(b.dataset.act){const u=S.uuid;if(b.dataset.act==='gen')u.v=crypto.randomUUID();else if(b.dataset.act==='ins'){if(u.rows.length<8)u.rows.push(crypto.randomUUID())}else u.rows=[];return refresh()}
+if(b.dataset.q!==undefined){QA[tab+b.dataset.q]=+b.dataset.o;$('quiz').innerHTML=quiz()}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.p)return;const p=t.dataset.p.split('.');S[p[0]][p[1]]=t.value;if(!t.dataset.live)$('cfg').innerHTML=TT[tab].cfg();$('out').innerHTML=TT[tab].out()});
+const EXTRA={"bool": {"tag": "True, false, atau NULL", "syn": "CREATE TABLE tugas (id INT, selesai BOOLEAN);\nSELECT * FROM tugas WHERE selesai;"}, "char": {"tag": "String panjang tetap, diisi spasi", "syn": "CREATE TABLE kode (nilai CHAR(5));"}, "varchar": {"tag": "String dengan batas panjang", "syn": "CREATE TABLE nama (isi VARCHAR(50));"}, "text": {"tag": "String tanpa batas panjang", "syn": "CREATE TABLE catatan (isi TEXT);"}, "int": {"tag": "Bilangan bulat 2, 4, atau 8 byte", "syn": "CREATE TABLE contoh (a SMALLINT, b INTEGER, c BIGINT);"}, "dec": {"tag": "Desimal dengan presisi tepat", "syn": "CREATE TABLE harga (nilai NUMERIC(p, s));"}, "date": {"tag": "Tanggal tanpa jam", "syn": "SELECT DATE '2024-12-31';"}, "time": {"tag": "Jam tanpa tanggal", "syn": "SELECT TIME '14:30:00';"}, "ts": {"tag": "Tanggal dan jam tanpa zona waktu", "syn": "SELECT TIMESTAMP '2024-12-31 14:30:00';"}, "tz": {"tag": "Titik waktu pasti dengan zona waktu", "syn": "SELECT TIMESTAMPTZ '2024-12-31 14:30:00+07';"}, "intv": {"tag": "Rentang waktu", "syn": "SELECT INTERVAL '1 year 2 months 3 days';"}, "uuid": {"tag": "Pengenal unik 128 bit", "syn": "CREATE TABLE pengguna (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  nama TEXT\n);"}};
+Object.keys(EXTRA).forEach(k=>Object.assign(TT[k],EXTRA[k]));
+go(ORDER.includes(location.hash.slice(1))?location.hash.slice(1):'bool');
+
+</script></body></html>

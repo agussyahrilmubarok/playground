@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 02: Filtering Rows in a Table</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar menyaring baris di PostgreSQL: WHERE, BETWEEN, IN, UPDATE, dan DELETE. Pengguna mengatur kondisi lewat kontrol, melihat SQL yang dihasilkan, baris yang lolos atau tersaring, lalu mengerjakan kuis. Mirip lembar kerja latihan SQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:4.5em}
+input[type=text]{width:9.5em}
+tr.f td{color:var(--no);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+td.st{font-family:var(--fb);font-size:.78rem;text-decoration:none!important;font-weight:600}
+tr.f td.st{color:var(--no)}
+.msg{border-radius:8px;padding:10px 12px;font-size:.9rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 02 dari 20 · PostgreSQL</p><h1>Filtering Rows in a Table</h1>
+<p class="intro">Pelajari WHERE, BETWEEN, IN, UPDATE, dan DELETE. Atur kondisi lewat kontrol, lihat SQL yang terbentuk, dan amati baris mana yang lolos, tersaring, atau bernilai NULL.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="01-Lab_Getting_Started_with_PostgreSQL.html">← Lab 01: Getting Started with PostgreSQL</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="03-Lab_Working_with_Tables.html">Lab 03: Working with Tables →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const BASE=[[1,'Kopi Gayo','Minuman',45000,20],[2,'Teh Tarik','Minuman',18000,0],[3,'Roti Bakar','Makanan',25000,12],[4,'Nasi Goreng','Makanan',35000,8],[5,'Es Jeruk','Minuman',15000,30],[6,'Mie Ayam','Makanan',28000,null],[7,'Kopi Susu','Minuman',22000,15],[8,'Pisang Goreng','Camilan',12000,40]];
+const CK=['id','nama','kategori','harga','stok'],NUM={id:1,harga:1,stok:1};
+const fresh=()=>BASE.map(r=>Object.fromEntries(CK.map((k,i)=>[k,r[i]])));
+let D=fresh(),tab='where',msg='',Q={};
+const F={where:{c1:{col:'harga',op:'>',val:'20000'},join:'none',c2:{col:'kategori',op:'=',val:'Minuman'}},
+between:{col:'harga',lo:'15000',hi:'28000',not:false},
+in:{col:'kategori',sel:['Minuman','Camilan'],not:false},
+update:{set:'stok',to:'0',c:{col:'kategori',op:'=',val:'Minuman'},nowhere:false},
+del:{c:{col:'stok',op:'=',val:'0'},nowhere:false}};
+const OPS=['=','<>','>','<','>=','<=','LIKE','IS NULL','IS NOT NULL'];
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const lit=(c,v)=>v===''||v==null?'NULL':NUM[c]?v:`'${String(v).replace(/'/g,"''")}'`;
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|WHERE|AND|OR|NOT|BETWEEN|IN|IS|NULL|LIKE|UPDATE|SET|DELETE|RETURNING|BEGIN|ROLLBACK|COMMIT|TRUNCATE|TABLE)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(/&quot;/g,'"').replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+/* logika tiga nilai: true, false, null (NULL/unknown) */
+const AND=(a,b)=>a===false||b===false?false:a===null||b===null?null:true;
+const OR=(a,b)=>a===true||b===true?true:a===null||b===null?null:false;
+function evC(c,r){const v=r[c.col];if(c.op==='IS NULL')return v==null;if(c.op==='IS NOT NULL')return v!=null;if(v==null)return null;
+if(c.op==='LIKE'){const re=new RegExp('^'+String(c.val).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*').replace(/_/g,'.')+'$');return re.test(String(v))}
+let x=c.val;if(NUM[c.col]){x=Number(c.val);if(c.val===''||isNaN(x))return null}
+return{'=':v===x,'<>':v!==x,'>':v>x,'<':v<x,'>=':v>=x,'<=':v<=x}[c.op]}
+const sqlC=c=>c.op.startsWith('IS')?`${c.col} ${c.op}`:`${c.col} ${c.op} ${lit(c.col,c.val)}`;
+const coerce=(c,v)=>NUM[c]?Number(v):v;
+/* tiap tab: {pred, where(sql)} */
+const spec={
+where:()=>{const f=F.where,two=f.join!=='none';return{pred:r=>two?(f.join==='AND'?AND:OR)(evC(f.c1,r),evC(f.c2,r)):evC(f.c1,r),w:sqlC(f.c1)+(two?`\n  ${f.join} ${sqlC(f.c2)}`:'')}},
+between:()=>{const f=F.between;return{pred:r=>{const v=r[f.col];if(v==null)return null;const lo=Number(f.lo),hi=Number(f.hi);if(f.lo===''||f.hi===''||isNaN(lo)||isNaN(hi))return null;const t=v>=lo&&v<=hi;return f.not?!t:t},w:`${f.col} ${f.not?'NOT ':''}BETWEEN ${f.lo||'NULL'} AND ${f.hi||'NULL'}`}},
+in:()=>{const f=F.in,L=f.sel.map(v=>coerce(f.col,v));return{err:L.length?'':'Pilih minimal satu nilai untuk daftar IN.',pred:r=>{const v=r[f.col];if(v==null)return null;const t=L.includes(v);return f.not?!t:t},w:`${f.col} ${f.not?'NOT ':''}IN (${f.sel.map(v=>lit(f.col,v)).join(', ')})`}},
+update:()=>{const f=F.update;return{pred:f.nowhere?()=>true:r=>evC(f.c,r),w:f.nowhere?'':sqlC(f.c)}},
+del:()=>{const f=F.del;return{pred:f.nowhere?()=>true:r=>evC(f.c,r),w:f.nowhere?'':sqlC(f.c)}}};
+const LBL={where:['lolos','tersaring'],between:['lolos','tersaring'],in:['lolos','tersaring'],update:['diubah','tetap'],del:['dihapus','tetap']};
+/* ---------- tampilan ---------- */
+const sel=(k,o,cur,full)=>`<select data-k="${k}"${full?' data-full':''} aria-label="${k}">${o.map(x=>`<option${x===cur?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+const txt=(k,v,ph)=>`<input type="text" data-k="${k}" value="${h(v)}" placeholder="${ph||''}" autocomplete="off" spellcheck="false">`;
+const chk=(k,v,t)=>`<label class="chk"><input type="checkbox" data-k="${k}" data-full${v?' checked':''}> ${t}</label>`;
+const cond=(k,c,lbl)=>`<div class="row"><b>${lbl}</b>${sel(k+'.col',CK,c.col,1)}${sel(k+'.op',OPS,c.op,1)}${c.op.startsWith('IS')?'':txt(k+'.val',c.val,'nilai')}</div>`;
+function controls(){
+if(tab==='where'){const f=F.where;return cond('where.c1',f.c1,'kondisi 1')+`<div class="row"><b>gabung</b>${sel('where.join',['none','AND','OR'],f.join,1)}</div>`+(f.join!=='none'?cond('where.c2',f.c2,'kondisi 2'):'')}
+if(tab==='between'){const f=F.between;return `<div class="row"><b>kolom</b>${sel('between.col',['id','harga','stok'],f.col,1)}${chk('between.not',f.not,'NOT')}</div><div class="row"><b>batas</b>${txt('between.lo',f.lo,'bawah')} s/d ${txt('between.hi',f.hi,'atas')}</div>`}
+if(tab==='in'){const f=F.in,vals=[...new Set(BASE.map(r=>r[CK.indexOf(f.col)]).filter(v=>v!=null))];
+return `<div class="row"><b>kolom</b>${sel('in.col',['kategori','nama','stok'],f.col,1)}${chk('in.not',f.not,'NOT')}</div><div class="row"><b>daftar</b>${vals.map(v=>`<label class="chk"><input type="checkbox" data-in="${h(v)}" data-full${f.sel.includes(String(v))?' checked':''}> ${h(v)}</label>`).join('')}</div>`}
+const f=tab==='update'?F.update:F.del,k=tab==='update'?'update':'del';
+return (tab==='update'?`<div class="row"><b>SET</b>${sel('update.set',['stok','harga','kategori','nama'],f.set,1)} = ${txt('update.to',f.to,'kosong = NULL')}</div>`:'')+(f.nowhere?'':cond(k+'.c',f.c,'WHERE'))+`<div class="row">${chk(k+'.nowhere',f.nowhere,'Lupa menulis WHERE (berbahaya)')}</div>`}
+function sqlText(sp){const w=sp.w;
+if(tab==='update'){const f=F.update;return `UPDATE produk\nSET ${f.set} = ${lit(f.set,f.to)}`+(w?`\nWHERE ${w}`:'')+`\nRETURNING *;`}
+if(tab==='del')return `DELETE FROM produk`+(w?`\nWHERE ${w}`:'')+`\nRETURNING *;`;
+return `SELECT *\nFROM produk\nWHERE ${w};`}
+function out(){const sp=spec[tab](),dml=tab==='update'||tab==='del',L=LBL[tab];
+const st=D.map(r=>({r,v:sp.err?false:sp.pred(r)})),n=st.filter(x=>x.v===true).length,nn=st.filter(x=>x.v===null).length;
+const run=dml?`<button class="btn ${!F[tab==='del'?'del':'update'].c||F[tab==='del'?'del':'update'].nowhere?'d':'p'}" data-run type="button">Jalankan ${tab==='update'?'UPDATE':'DELETE'}</button>`:'';
+return `<pre>${hl(sqlText(sp))}</pre>${sp.err?`<div class="msg bad">${sp.err}</div>`:''}
+${(dml&&(F[tab==='del'?'del':'update'].nowhere))?`<div class="msg bad">Tanpa WHERE, <b>semua ${D.length} baris</b> terkena. Inilah kesalahan yang paling sering terjadi pada UPDATE dan DELETE.</div>`:''}
+<div class="res"><div class="sum">${dml?'Pratinjau: ':''}<b>${n}</b> dari ${D.length} baris ${L[0]}${nn?`, <b>${nn}</b> bernilai NULL pada kondisi (ikut tersaring)`:''}.</div>
+<div class="scroll"><table><thead><tr>${CK.map(c=>`<th>${c}</th>`).join('')}<th>status</th></tr></thead><tbody>${st.map(({r,v})=>`<tr class="${v===true?'t':v===null?'u':'f'}">${CK.map(c=>`<td>${nv(r[c])}</td>`).join('')}<td class="st">${v===true?'✓ '+L[0]:v===null?'? NULL, '+(dml?'tetap':'tersaring'):'✗ '+L[1]}</td></tr>`).join('')}</tbody></table></div>
+<div class="legend"><span><i style="background:var(--ok)"></i>kondisi true</span><span><i style="background:var(--no)"></i>kondisi false</span><span><i style="background:var(--nul)"></i>kondisi NULL</span></div></div>
+${run}${msg?`<div class="msg">${msg}</div>`:''}`}
+const INFO={
+where:{t:'WHERE: menyaring baris',lead:'WHERE menyaring baris sebelum hasil dikembalikan. Hanya baris yang kondisinya bernilai <b>true</b> yang lolos. Nilai false dan NULL sama-sama tersaring.',sql:'SELECT kolom\nFROM tabel\nWHERE kondisi;',awas:['NULL tidak sama dengan apa pun, termasuk NULL lain. Gunakan IS NULL atau IS NOT NULL, bukan = NULL.','Operator AND dievaluasi sebelum OR. Pakai tanda kurung agar maksudnya jelas.','Coba stok &lt;&gt; 0: baris dengan stok NULL ikut hilang.'],coba:'Coba: ubah operator ke LIKE dengan nilai %Kopi% atau gabungkan dua kondisi dengan OR.'},
+between:{t:'BETWEEN: rentang nilai',lead:'<code>x BETWEEN a AND b</code> setara dengan <code>x &gt;= a AND x &lt;= b</code>. Kedua batas <b>ikut</b> (inklusif).',sql:'SELECT *\nFROM produk\nWHERE harga BETWEEN 15000 AND 28000;',awas:['Batas bawah harus lebih kecil dari batas atas. Jika dibalik, hasilnya kosong.','NOT BETWEEN mengambil nilai di luar rentang. Nilai NULL tetap tidak lolos.','Pada kolom timestamp, batas atas berupa tanggal berarti tengah malam hari itu.'],coba:'Coba: tukar batas bawah dan atas, lalu centang NOT.'},
+in:{t:'IN: cocok dengan daftar',lead:'<code>x IN (a, b, c)</code> bernilai true jika x sama dengan salah satu anggota daftar. Setara dengan rangkaian OR, tetapi lebih ringkas.',sql:"SELECT *\nFROM produk\nWHERE kategori IN ('Minuman', 'Camilan');",awas:['NOT IN pada kolom yang bernilai NULL tidak meloloskan baris itu.','Jika daftar NOT IN berisi NULL, hasilnya selalu kosong. Gunakan NOT EXISTS sebagai gantinya.','Daftar IN juga bisa berupa subquery.'],coba:'Coba: pilih kolom stok, centang NOT, dan lihat baris Mie Ayam (stok NULL).'},
+update:{t:'UPDATE: mengubah data',lead:'UPDATE mengubah nilai kolom pada baris yang cocok dengan WHERE. Pratinjau di bawah menunjukkan baris yang akan berubah, lalu tombol Jalankan benar-benar mengubah tabel.',sql:"UPDATE produk\nSET stok = 0\nWHERE kategori = 'Minuman'\nRETURNING *;",awas:['Tanpa WHERE, semua baris berubah.','Jalankan SELECT dengan WHERE yang sama lebih dulu untuk memeriksa baris sasaran.','Bungkus dengan BEGIN dan ROLLBACK saat mencoba pada data penting.'],coba:'Coba: jalankan, lihat hasilnya di tab WHERE, lalu tekan Reset data tabel.'},
+del:{t:'DELETE: menghapus baris',lead:'DELETE FROM menghapus baris yang cocok dengan WHERE. Struktur tabel tetap ada. Jalankan untuk melihat baris hilang dari tabel.',sql:'DELETE FROM produk\nWHERE stok = 0\nRETURNING *;',awas:['Tanpa WHERE, seluruh isi tabel terhapus.','RETURNING menampilkan baris yang terhapus, berguna sebagai catatan.','Untuk mengosongkan tabel besar, TRUNCATE lebih cepat, tetapi tidak bisa memakai WHERE.'],coba:'Coba: centang "Lupa menulis WHERE", jalankan, lalu Reset data tabel.'}};
+const LINK={where:'postgresql-where',between:'postgresql-between',in:'postgresql-in',update:'postgresql-update',del:'postgresql-delete'};
+const QZ={where:[['Mie Ayam punya stok NULL. Apakah WHERE stok <> 0 meloloskan barisnya?',['Ya, karena NULL bukan 0','Tidak, hasil kondisinya NULL sehingga tersaring','Error'],1,'NULL dibandingkan dengan apa pun menghasilkan NULL, dan WHERE hanya meloloskan true.'],['Pada a OR b AND c, mana yang dievaluasi lebih dulu?',['a OR b','b AND c','Dari kiri ke kanan'],1,'AND lebih diutamakan daripada OR. Pakai kurung untuk memperjelas.']],
+between:[['Apakah harga BETWEEN 15000 AND 28000 meloloskan harga 15000 dan 28000?',['Ya, keduanya ikut','Tidak, keduanya tidak ikut','Hanya 15000'],0,'BETWEEN inklusif: sama dengan >= 15000 AND <= 28000.'],['Apa hasil harga BETWEEN 30000 AND 10000?',['Harga 10000 sampai 30000','Kosong','Error'],1,'Tidak ada nilai yang >= 30000 sekaligus <= 10000, jadi hasilnya kosong.']],
+in:[["kategori IN ('Minuman','Camilan') setara dengan?",["kategori = 'Minuman' AND kategori = 'Camilan'","kategori = 'Minuman' OR kategori = 'Camilan'",'kategori LIKE Minuman'],1,'IN adalah singkatan dari rangkaian OR.'],['Apakah baris dengan stok NULL lolos pada stok NOT IN (0, 15)?',['Ya','Tidak'],1,'NULL NOT IN (...) bernilai NULL, sehingga tersaring.']],
+update:[['Apa efek UPDATE produk SET stok = 0; tanpa WHERE?',['Tidak ada yang berubah','Hanya baris pertama','Semua baris berubah'],2,'Tanpa WHERE, setiap baris tabel ikut diubah.'],['Cara aman memeriksa sasaran UPDATE?',['Jalankan SELECT dengan WHERE yang sama dulu','Langsung jalankan UPDATE','Hapus WHERE'],0,'SELECT dengan kondisi yang sama menunjukkan baris yang akan terkena.']],
+del:[['Apa beda DELETE FROM produk; dengan DROP TABLE produk;?',['Sama saja','DELETE menghapus baris, tabel tetap ada','DELETE menghapus tabel'],1,'DROP TABLE menghapus tabel beserta strukturnya.'],['Klausa apa yang mengembalikan baris yang terhapus?',['RETURNING *','OUTPUT','SHOW'],0,'PostgreSQL memakai RETURNING pada INSERT, UPDATE, dan DELETE.']]};
+function quiz(){return QZ[tab].map((q,i)=>{const a=Q[tab+i];return `<div class="q"><p><b>${i+1}.</b> ${h(q[0])}</p>${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===q[2]?'Benar. ':'Belum tepat. '}${h(q[3])}</p>`:''}</div>`}).join('')}
+function page(){const i=INFO[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${LINK[tab]}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card"><h2>Lab <span class="ctx">tabel produk</span></h2><div class="ctrl" id="ctrl">${controls()}</div><div id="out" class="res">${out()}</div></section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+const $=id=>document.getElementById(id);
+function tabs(){$('tabs').innerHTML=[['where','WHERE'],['between','BETWEEN'],['in','IN'],['update','UPDATE'],['del','DELETE']].map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('')}
+function go(t){tab=t;msg='';tabs();page()}
+function setK(k,v){const p=k.split('.');let o=F;p.slice(0,-1).forEach(x=>o=o[x]);o[p.at(-1)]=v}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.t)return go(b.dataset.t);
+if(b.id==='reset'){D=fresh();msg='';return page()}
+if(b.dataset.run!==undefined){const sp=spec[tab](),rows=D.filter(r=>sp.pred(r)===true);
+if(tab==='update'){const f=F.update;const v=f.to===''?null:NUM[f.set]?Number(f.to):f.to;if(NUM[f.set]&&v!==null&&isNaN(v)){msg='Nilai harus berupa angka untuk kolom ini.';return $('out').innerHTML=out()}rows.forEach(r=>r[f.set]=v);msg=`UPDATE ${rows.length}: ${rows.length} baris diubah.`}
+else{D=D.filter(r=>!rows.includes(r));msg=`DELETE ${rows.length}: ${rows.length} baris dihapus.`}
+$('out').innerHTML=out();return}
+if(b.dataset.q!==undefined){Q[tab+b.dataset.q]=+b.dataset.o;$('quiz').innerHTML=quiz()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.in!==undefined){const f=F.in,v=t.dataset.in;f.sel=t.checked?[...f.sel,v]:f.sel.filter(x=>x!==v);msg='';return $('out').innerHTML=out()}
+if(!t.dataset.k)return;setK(t.dataset.k,t.type==='checkbox'?t.checked:t.value);if(t.dataset.k==='in.col')F.in.sel=[];msg='';
+if(t.dataset.full!==undefined){$('ctrl').innerHTML=controls()}$('out').innerHTML=out()});
+const EXTRA={"where": {"tag": "Menyaring baris dengan kondisi"}, "between": {"tag": "Nilai di dalam rentang (inklusif)"}, "in": {"tag": "Cocok dengan salah satu nilai dalam daftar"}, "update": {"tag": "Mengubah nilai pada baris yang cocok"}, "del": {"tag": "Menghapus baris yang cocok"}};
+Object.keys(EXTRA).forEach(k=>Object.assign(INFO[k],EXTRA[k]));
+go(location.hash.slice(1)in INFO?location.hash.slice(1):'where');
+
+</script></body></html>

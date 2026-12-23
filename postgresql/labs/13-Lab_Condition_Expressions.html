@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 13: Condition Expressions</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar ekspresi kondisional PostgreSQL: CASE, COALESCE, NULLIF, GREATEST, dan LEAST. Ubah data tabel termasuk nilai NULL, atur parameter, lihat hasil per baris beserta alasannya, dan kerjakan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+select,input[type=number]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm);flex-wrap:wrap}
+th.key{box-shadow:inset 0 -2px 0 var(--l);color:var(--ink)}
+td input[type=number]{width:92px;padding:2px 6px}
+td.res{font-weight:600}
+td.why{color:var(--muted);font-family:var(--fb);white-space:normal;min-width:220px}
+tr.ok td.res{background:var(--m-bg)}
+tr.nl td.res{background:var(--r-bg)}
+tr.er td.res{background:var(--warn-bg);color:var(--warn)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:.92rem}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--warn-bg);color:var(--warn);font-family:var(--fm)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 13 dari 20 · PostgreSQL</p><h1>Condition Expressions</h1>
+<p class="intro">Pelajari CASE, COALESCE, NULLIF, GREATEST, dan LEAST. Ubah data, termasuk menjadikannya NULL, lalu lihat bagaimana tiap ekspresi memutuskan hasilnya.</p></div>
+<div class="row"><button class="btn" data-a="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="12-Lab_Database_Views.html">← Lab 12: Database Views</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="14-Lab_Enhancing_Table_Structure.html">Lab 14: Enhancing Table Structure →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const fresh=()=>[[1,'Kopi Gayo','Minuman',45000,5000,20,18,20,42000],[2,'Teh Tarik','Minuman',18000,null,0,0,0,19000],[3,'Roti Bakar','Makanan',25000,2500,12,30,25,null],[4,'Nasi Goreng','Makanan',35000,null,8,40,50,33000],[5,'Pisang Goreng','Camilan',12000,1000,0,9,0,null],[6,'Air Mineral','Minuman',5000,null,150,120,100,4500],[7,'Es Jeruk','Minuman',15000,3000,25,22,30,15000]].map(r=>({nama:r[1],kat:r[2],harga:r[3],diskon:r[4],stok:r[5],terjual:r[6],target:r[7],pesaing:r[8]}));
+let D=fresh(),tab='case',ei=0,P={},QA={};
+const $=id=>document.getElementById(id),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|AS|CASE|WHEN|THEN|ELSE|END|COALESCE|NULLIF|GREATEST|LEAST|WHERE|ORDER|BY|SUM|AVG|MAX|MIN|COUNT|TRIM|NULL)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const nv=v=>v==null?'<span class="null">NULL</span>':typeof v==='number'?v.toLocaleString('id-ID'):h(v);
+const first=(arr)=>arr.findIndex(x=>x[0]);
+const EX={
+case:[
+{t:'Searched CASE: kelas harga',cols:['harga','stok'],ctl:[['a','num','Batas murah',15000],['b','num','Batas sedang',30000],['s0','chk','Tambah WHEN stok = 0 di awal',false],['el','chk','Sertakan ELSE',true]],
+sql:p=>`SELECT nama, harga, stok,\n  CASE\n${p.s0?"    WHEN stok = 0 THEN 'Habis'\n":''}    WHEN harga < ${p.a} THEN 'Murah'\n    WHEN harga < ${p.b} THEN 'Sedang'\n${p.el?"    ELSE 'Mahal'\n":''}  END AS kelas\nFROM produk;`,
+ev:(r,p)=>{const b=[];if(p.s0)b.push([r.stok===0,'Habis','stok = 0']);b.push([r.harga<p.a,'Murah',`harga < ${p.a}`],[r.harga<p.b,'Sedang',`harga < ${p.b}`]);const i=first(b);
+return i>=0?[b[i][1],`WHEN ke-${i+1} cocok (${b[i][2]}). WHEN berikutnya tidak diperiksa lagi.`]:p.el?['Mahal','Tidak ada WHEN yang cocok, jadi ELSE dipakai.']:[null,'Tidak ada WHEN cocok dan tidak ada ELSE, hasilnya NULL.']}},
+{t:'Simple CASE: rak berdasarkan kategori',cols:['kat'],ctl:[['el','chk','Sertakan ELSE',true]],
+sql:p=>`SELECT nama, kat,\n  CASE kat\n    WHEN 'Minuman' THEN 'Rak dingin'\n    WHEN 'Makanan' THEN 'Rak panas'\n${p.el?"    ELSE 'Rak umum'\n":''}  END AS rak\nFROM produk;`,
+ev:(r,p)=>r.kat==='Minuman'?['Rak dingin','kat sama dengan Minuman (WHEN ke-1).']:r.kat==='Makanan'?['Rak panas','kat sama dengan Makanan (WHEN ke-2).']:p.el?['Rak umum','Tidak ada nilai yang sama, ELSE dipakai.']:[null,'Tidak ada nilai yang sama dan tidak ada ELSE, hasilnya NULL.']}],
+coalesce:[
+{t:'Tanpa COALESCE: harga - diskon',cols:['harga','diskon'],ctl:[],sql:()=>'SELECT nama, harga, diskon,\n  harga - diskon AS harga_akhir\nFROM produk;',
+ev:r=>r.diskon==null?[null,'diskon NULL, dan angka dikurangi NULL selalu menghasilkan NULL.']:[r.harga-r.diskon,'diskon ada, jadi pengurangan berjalan normal.']},
+{t:'COALESCE(diskon, nilai cadangan)',cols:['harga','diskon'],ctl:[['n','num','Nilai cadangan',0]],sql:p=>`SELECT nama, harga, diskon,\n  harga - COALESCE(diskon, ${p.n}) AS harga_akhir\nFROM produk;`,
+ev:(r,p)=>r.diskon==null?[r.harga-p.n,`Argumen 1 (diskon) NULL, diganti ${p.n}.`]:[r.harga-r.diskon,'Argumen 1 (diskon) bukan NULL, langsung dipakai.']},
+{t:'COALESCE(pesaing, harga)',cols:['harga','pesaing'],ctl:[],sql:()=>'SELECT nama, harga, pesaing,\n  COALESCE(pesaing, harga) AS harga_acuan\nFROM produk;',
+ev:r=>r.pesaing==null?[r.harga,'Argumen 1 (pesaing) NULL, ambil argumen 2 (harga).']:[r.pesaing,'Argumen 1 (pesaing) bukan NULL, argumen 2 tidak disentuh.']}],
+nullif:[
+{t:'Tanpa NULLIF: terjual * 100 / target',cols:['terjual','target'],ctl:[],sql:()=>'SELECT nama, terjual, target,\n  terjual * 100 / target AS persen\nFROM produk;',
+ev:r=>r.target===0?['ERROR','Pembagian dengan nol.',1]:[Math.trunc(r.terjual*100/r.target),'Pembagian bilangan bulat, pecahan dibuang.'],err:'ERROR: division by zero. Satu baris dengan target 0 membuat seluruh query gagal.'},
+{t:'Dengan NULLIF(target, 0)',cols:['terjual','target'],ctl:[],sql:()=>'SELECT nama, terjual, target,\n  terjual * 100 / NULLIF(target, 0) AS persen\nFROM produk;',
+ev:r=>r.target===0?[null,'NULLIF(0, 0) menghasilkan NULL, dan pembagian dengan NULL menghasilkan NULL, bukan error.']:[Math.trunc(r.terjual*100/r.target),'target tidak sama dengan 0, jadi NULLIF mengembalikan target apa adanya.']},
+{t:'NULLIF + COALESCE',cols:['terjual','target'],ctl:[],sql:()=>'SELECT nama, terjual, target,\n  COALESCE(terjual * 100 / NULLIF(target, 0), 0) AS persen\nFROM produk;',
+ev:r=>r.target===0?[0,'NULLIF membuat NULL, lalu COALESCE menggantinya dengan 0.']:[Math.trunc(r.terjual*100/r.target),'Tidak ada NULL, hasil pembagian dipakai.']},
+{t:'NULLIF(diskon, nilai)',cols:['diskon'],ctl:[['n','num','Nilai yang menjadi NULL',0]],sql:p=>`SELECT nama, diskon,\n  NULLIF(diskon, ${p.n}) AS diskon_efektif\nFROM produk;`,
+ev:(r,p)=>r.diskon==null?[null,'diskon sudah NULL. NULLIF mengembalikan NULL.']:r.diskon===p.n?[null,`diskon sama dengan ${p.n}, jadi hasilnya NULL.`]:[r.diskon,`diskon tidak sama dengan ${p.n}, dikembalikan apa adanya.`]}],
+greatest:[
+{t:'GREATEST(harga, pesaing)',cols:['harga','pesaing'],ctl:[],sql:()=>'SELECT nama, harga, pesaing,\n  GREATEST(harga, pesaing) AS tertinggi\nFROM produk;',
+ev:r=>{const v=[r.harga,r.pesaing].filter(x=>x!=null),m=Math.max(...v);return[m,r.pesaing==null?'pesaing NULL, diabaikan. Hasilnya harga.':`Terbesar: ${m===r.harga?'harga':'pesaing'}.`]}},
+{t:'Batas bawah harga jual',cols:['harga','diskon'],ctl:[['n','num','Batas bawah',15000]],sql:p=>`SELECT nama, harga, diskon,\n  GREATEST(harga - COALESCE(diskon, 0), ${p.n}) AS harga_jual\nFROM produk;`,
+ev:(r,p)=>{const x=r.harga-(r.diskon??0);return[Math.max(x,p.n),x<p.n?`Harga setelah diskon (${x.toLocaleString('id-ID')}) di bawah batas, dinaikkan ke ${p.n.toLocaleString('id-ID')}.`:`Harga setelah diskon (${x.toLocaleString('id-ID')}) sudah di atas batas.`]}}],
+least:[
+{t:'LEAST(harga, pesaing)',cols:['harga','pesaing'],ctl:[],sql:()=>'SELECT nama, harga, pesaing,\n  LEAST(harga, pesaing) AS terendah\nFROM produk;',
+ev:r=>{const v=[r.harga,r.pesaing].filter(x=>x!=null),m=Math.min(...v);return[m,r.pesaing==null?'pesaing NULL, diabaikan. Hasilnya harga.':`Terkecil: ${m===r.harga?'harga':'pesaing'}.`]}},
+{t:'Batas maksimum pembelian',cols:['stok'],ctl:[['n','num','Kuota maksimum',10]],sql:p=>`SELECT nama, stok,\n  LEAST(stok, ${p.n}) AS maks_beli\nFROM produk;`,
+ev:(r,p)=>{const m=Math.min(r.stok,p.n);return[m,r.stok<p.n?'Stok lebih kecil dari kuota, jadi dibatasi stok.':'Kuota lebih kecil atau sama, jadi dibatasi kuota.']}}]};
+const INFO={
+case:{t:'CASE',tag:'Logika if-else di dalam query',lead:'CASE memeriksa WHEN dari atas ke bawah, memakai THEN dari WHEN pertama yang cocok, lalu berhenti. Jika tidak ada yang cocok dan tidak ada ELSE, hasilnya NULL.',syn:'CASE\n  WHEN kondisi THEN hasil\n  [WHEN kondisi THEN hasil ...]\n  [ELSE hasil_lain]\nEND',
+awas:['Urutan WHEN menentukan hasil. Nyalakan WHEN stok = 0 di awal lalu lihat Teh Tarik dan Pisang Goreng berubah.','Tanpa ELSE, baris yang tidak cocok menghasilkan NULL, bukan error.','Semua cabang THEN harus bertipe data yang kompatibel.','Searched CASE memakai kondisi bebas. Simple CASE hanya membandingkan satu ekspresi dengan nilai yang sama persis.'],coba:'Coba: matikan ELSE, lalu ubah batas harga dan perhatikan baris yang menjadi NULL.',
+extra:[['CASE di dalam agregat','SELECT\n  COUNT(CASE WHEN stok = 0 THEN 1 END) AS habis,\n  SUM(CASE WHEN kat = \'Minuman\' THEN terjual ELSE 0 END) AS minuman_terjual\nFROM produk;'],['CASE di ORDER BY','SELECT nama, stok\nFROM produk\nORDER BY CASE WHEN stok = 0 THEN 0 ELSE 1 END, nama;']],note:'COUNT mengabaikan NULL, jadi CASE tanpa ELSE di dalam COUNT adalah cara umum menghitung baris bersyarat.',link:'postgresql-case'},
+coalesce:{t:'COALESCE',tag:'Argumen pertama yang bukan NULL',lead:'COALESCE mengembalikan argumen pertama yang bukan NULL, dari kiri ke kanan. Fungsi ini dipakai untuk mengganti NULL dengan nilai cadangan.',syn:'COALESCE(argumen_1, argumen_2, ...)',
+awas:['Aritmetika dengan NULL menghasilkan NULL, jadi harga - diskon menjadi NULL bila diskon NULL.','Argumen setelah yang pertama bukan NULL tidak dievaluasi.','Semua argumen harus bertipe kompatibel.','COALESCE hanya menangani NULL, bukan angka 0 atau teks kosong. Untuk itu pakai NULLIF.'],coba:'Coba: lihat hasil NULL pada contoh pertama, lalu pindah ke contoh kedua. Kosongkan satu sel diskon di tabel dan lihat efeknya.',
+extra:[['Rantai nilai cadangan','SELECT nama,\n  COALESCE(pesaing, harga - COALESCE(diskon, 0), harga) AS harga_acuan\nFROM produk;'],['Mengganti NULL untuk tampilan','SELECT nama,\n  COALESCE(diskon::text, \'tidak ada diskon\') AS info_diskon\nFROM produk;']],note:'Kolom diskon bertipe angka, jadi diubah ke teks dengan ::text sebelum dicampur dengan teks.',link:'postgresql-coalesce'},
+nullif:{t:'NULLIF',tag:'NULL jika dua nilai sama',lead:'NULLIF(a, b) mengembalikan NULL jika a sama dengan b, selain itu mengembalikan a. Ini kebalikan COALESCE: mengubah nilai tertentu menjadi NULL.',syn:'NULLIF(a, b)  -- NULL jika a = b, selain itu a',
+awas:['Pemakaian paling umum adalah NULLIF(pembagi, 0), agar pembagian dengan nol menghasilkan NULL, bukan error.','Satu baris dengan pembagi 0 sudah membuat seluruh query gagal tanpa NULLIF.','Pembagian bilangan bulat di PostgreSQL membuang pecahan.','NULLIF dan COALESCE sering dipasangkan: NULLIF membuat NULL, COALESCE menggantinya.'],coba:'Coba: jalankan contoh pertama dan lihat error, lalu bandingkan dengan contoh kedua. Ubah target menjadi 0 pada baris lain.',
+extra:[['Teks kosong menjadi NULL','SELECT NULLIF(TRIM(nama), \'\') AS nama_bersih\nFROM produk;'],['Rata-rata tanpa nilai nol','SELECT AVG(NULLIF(stok, 0)) AS rata_stok_tersedia\nFROM produk;']],note:'AVG mengabaikan NULL, jadi stok 0 yang diubah NULLIF tidak ikut menurunkan rata-rata.',link:'postgresql-nullif'},
+greatest:{t:'GREATEST',tag:'Nilai terbesar dalam satu baris',lead:'GREATEST mengembalikan nilai terbesar dari daftar ekspresi pada satu baris. Berbeda dengan MAX yang membandingkan nilai antar baris.',syn:'GREATEST(nilai_1, nilai_2, ...)',
+awas:['GREATEST membandingkan antar kolom dalam satu baris, MAX membandingkan antar baris.','PostgreSQL mengabaikan NULL. Hasilnya NULL hanya jika semua argumen NULL.','Cocok untuk batas bawah, misalnya harga jual tidak boleh di bawah nilai tertentu.','Semua argumen harus bertipe kompatibel.'],coba:'Coba: kosongkan harga pesaing di tabel dan lihat argumen NULL diabaikan.',
+extra:[['GREATEST untuk tanggal','SELECT GREATEST(tgl_dibuat, tgl_diubah) AS aktivitas_terakhir\nFROM produk;'],['Berbeda dari MAX','SELECT MAX(harga) AS termahal -- antar baris\nFROM produk;']],note:'Contoh pertama hanya ilustrasi, karena tabel produk di lab ini tidak punya kolom tanggal.',link:'postgresql-greatest'},
+least:{t:'LEAST',tag:'Nilai terkecil dalam satu baris',lead:'LEAST mengembalikan nilai terkecil dari daftar ekspresi pada satu baris. Berbeda dengan MIN yang membandingkan nilai antar baris.',syn:'LEAST(nilai_1, nilai_2, ...)',
+awas:['LEAST membandingkan antar kolom dalam satu baris, MIN membandingkan antar baris.','Seperti GREATEST, NULL diabaikan. Hasilnya NULL hanya jika semua argumen NULL.','Cocok untuk batas atas, misalnya jumlah pembelian tidak boleh melebihi stok atau kuota.','Semua argumen harus bertipe kompatibel.'],coba:'Coba: ubah kuota maksimum menjadi 5 dan lihat produk mana yang dibatasi stok.',
+extra:[['Menyamai harga pesaing','SELECT nama, LEAST(harga, COALESCE(pesaing, harga)) AS harga_kompetitif\nFROM produk;'],['Berbeda dari MIN','SELECT MIN(harga) AS termurah -- antar baris\nFROM produk;']],note:'COALESCE pada contoh pertama tidak wajib, karena LEAST sudah mengabaikan NULL. Dituliskan agar maksudnya eksplisit.',link:'postgresql-least'}};
+const QZ={case:[['Tidak ada WHEN yang cocok dan tidak ada ELSE. Hasil CASE?',['Error','NULL','String kosong'],1,'CASE tanpa ELSE mengembalikan NULL.'],['Dua WHEN sama-sama cocok. Mana yang dipakai?',['Yang pertama dari atas','Yang terakhir','Yang nilainya terbesar'],0,'CASE berhenti pada WHEN pertama yang cocok.'],['Perbedaan Simple CASE dan Searched CASE?',['Simple CASE membandingkan satu ekspresi dengan nilai','Simple CASE lebih cepat','Searched CASE tidak boleh memakai ELSE'],0,'Simple CASE hanya memeriksa kesamaan, Searched CASE memakai kondisi bebas.']],
+coalesce:[['COALESCE(NULL, NULL, 5, 9) menghasilkan?',['NULL','5','9'],1,'Argumen pertama yang bukan NULL adalah 5.'],['harga - diskon bila diskon NULL?',['harga','0','NULL'],2,'Aritmetika dengan NULL menghasilkan NULL.'],['Apakah COALESCE(diskon, 0) mengganti diskon yang bernilai 0?',['Ya','Tidak, hanya NULL yang diganti'],1,'0 bukan NULL, jadi dipakai apa adanya.']],
+nullif:[['NULLIF(5, 5) menghasilkan?',['5','0','NULL'],2,'Dua nilai sama menghasilkan NULL.'],['NULLIF(7, 0) menghasilkan?',['7','NULL','0'],0,'Nilai tidak sama, jadi argumen pertama dikembalikan.'],['Mengapa NULLIF(target, 0) dipakai pada pembagi?',['Agar pembagian dengan nol menjadi NULL, bukan error','Agar hasil lebih cepat','Agar hasilnya selalu 0'],0,'Pembagian dengan NULL menghasilkan NULL tanpa error.']],
+greatest:[['GREATEST(3, NULL, 8) menghasilkan?',['NULL','8','3'],1,'PostgreSQL mengabaikan NULL pada GREATEST.'],['Apa beda GREATEST dan MAX?',['GREATEST antar kolom dalam satu baris, MAX antar baris','Tidak ada','GREATEST hanya untuk teks'],0,'GREATEST bekerja per baris, MAX adalah fungsi agregat.'],['GREATEST(harga_jual, 15000) menjamin?',['Hasil tidak di bawah 15000','Hasil tidak di atas 15000','Hasil selalu 15000'],0,'Nilai terbesar tidak akan lebih kecil dari batas.']],
+least:[['LEAST(4, NULL, 9) menghasilkan?',['NULL','4','9'],1,'NULL diabaikan, nilai terkecil adalah 4.'],['LEAST(stok, 10) menjamin?',['Hasil tidak di atas 10','Hasil tidak di bawah 10','Hasil selalu stok'],0,'Nilai terkecil tidak akan melebihi batas.'],['Semua argumen LEAST bernilai NULL. Hasilnya?',['0','NULL','Error'],1,'NULL hanya muncul bila semua argumen NULL.']]};
+const ctlOf=()=>EX[tab][ei],prm=()=>P[tab+ei]??=Object.fromEntries(ctlOf().ctl.map(c=>[c[0],c[3]]));
+const COLS=[['harga','harga'],['diskon','diskon'],['stok','stok'],['terjual','terjual'],['target','target'],['pesaing','pesaing']];
+const baseT=(used)=>`<div class="tbl"><div class="tt"><span class="dot l"></span>produk (bisa diubah; kosongkan sel untuk NULL)</div><div class="scroll"><table><thead><tr><th>nama</th><th>kat</th>${COLS.map(c=>`<th class="${used.includes(c[0])?'key':''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${D.map((r,i)=>`<tr><td>${h(r.nama)}</td><td>${h(r.kat)}</td>${COLS.map(c=>`<td><input type="number" data-a="cell" data-i="${i}" data-f="${c[0]}" value="${r[c[0]]??''}" aria-label="${c[0]} ${h(r.nama)}"></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+function ctlHtml(x,p){return x.ctl.map(c=>c[1]==='num'?`<label>${c[2]}: <input type="number" data-a="p" data-k="${c[0]}" value="${p[c[0]]}"></label>`:`<label class="chk"><input type="checkbox" data-a="pc" data-k="${c[0]}" ${p[c[0]]?'checked':''}> ${c[2]}</label>`).join('')}
+function lab(){const x=ctlOf(),p=prm(),res=D.map(r=>x.ev(r,p)),bad=res.some(r=>r[2]);
+return`<section class="card"><h2>Lab</h2><div class="row"><label>Contoh: <select data-a="ex">${EX[tab].map((e,i)=>`<option value="${i}"${i===ei?' selected':''}>${e.t}</option>`).join('')}</select></label>${ctlHtml(x,p)}</div>
+<pre>${hl(x.sql(p))}</pre>${bad?`<div class="msg">${x.err}</div>`:''}
+${baseT(x.cols)}
+<div class="tbl"><div class="tt"><span class="dot m"></span>hasil query${bad?' (tidak pernah tampil di PostgreSQL, karena query gagal. Ditampilkan di sini per baris untuk belajar)':''}</div><div class="scroll"><table><thead><tr><th>nama</th>${x.cols.map(c=>`<th>${c}</th>`).join('')}<th>hasil</th><th>mengapa</th></tr></thead><tbody>${D.map((r,i)=>{const e=res[i];return`<tr class="${e[2]?'er':e[0]==null?'nl':'ok'}"><td>${h(r.nama)}</td>${x.cols.map(c=>`<td>${nv(r[c])}</td>`).join('')}<td class="res">${nv(e[0])}</td><td class="why">${e[1]}</td></tr>`}).join('')}</tbody></table></div></div>
+<div class="legend"><span><i style="background:var(--m-bg);border:1px solid var(--m)"></i>ada nilai</span><span><i style="background:var(--r-bg);border:1px solid var(--r)"></i>NULL</span><span><i style="background:var(--warn-bg);border:1px solid var(--warn)"></i>error</span></div></section>`}
+function quiz(){return`<section class="card"><h2>Uji pemahaman</h2>${QZ[tab].map((q,i)=>{const k=tab+i,a=QA[k];return`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'right':j===a?'wrong':''}" data-a="ans" data-k="${k}" data-o="${j}" type="button" ${a==null?'':'disabled'}>${o}</button>`).join('')}${a==null?'':`<p class="sm"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`}</div>`}).join('')}</section>`}
+function page(){const i=INFO[tab];return`<div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="sm"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="sm">${i.coba}</p></section></div>${lab()}
+<section class="card"><h2>Pola lain yang sering dipakai</h2>${i.extra.map(e=>`<div><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}<p class="sm">${i.note}</p></section>${quiz()}`}
+$('tabs').innerHTML=Object.keys(INFO).map(k=>`<button class="tab" data-a="tab" data-t="${k}" type="button">${INFO[k].t}</button>`).join('');
+function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));$('app').innerHTML=`<div class="wrap">${page()}</div>`}
+function act(a,el){if(a==='tab'){tab=el.dataset.t;ei=0}else if(a==='reset'){D=fresh();P={};QA={};ei=0}
+else if(a==='ex')ei=+el.value;else if(a==='p')prm()[el.dataset.k]=+el.value||0;else if(a==='pc')prm()[el.dataset.k]=el.checked;
+else if(a==='cell')D[+el.dataset.i][el.dataset.f]=el.value===''?(['diskon','pesaing','target'].includes(el.dataset.f)?null:0):Math.max(0,Math.round(+el.value));else if(a==='ans')QA[el.dataset.k]=+el.dataset.o;render()}
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(el)act(el.dataset.a,el)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.a&&el.tagName!=='BUTTON')act(el.dataset.a,el)});
+render();
+
+</script></body></html>

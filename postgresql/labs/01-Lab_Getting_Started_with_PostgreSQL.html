@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 01: Getting Started with PostgreSQL</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk pemula PostgreSQL: pengenalan PostgreSQL, CREATE TABLE, INSERT, SELECT, penggabungan string dengan CONCAT, dan DROP TABLE. Pengguna membangun database mini di browser, menjalankan perintah lewat kontrol, dan melihat hasil serta pesan error.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.play{display:flex;flex-direction:column;gap:12px}
+input[type=text]{width:10em}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.form label{display:flex;flex-direction:column;gap:3px;font:.75rem var(--fm);color:var(--muted)}
+.form input{width:100%}
+.sub{font:600 .78rem var(--fb);color:var(--muted);margin-bottom:-6px}
+.db{font:.8rem var(--fm);color:var(--muted);background:var(--surface2);border-radius:8px;padding:8px 12px}
+.db b{color:var(--ink);font-weight:500}
+td.hs{background:var(--l-bg)}
+.msg{border-radius:8px;padding:10px 12px;font:.82rem/1.55 var(--fm);white-space:pre-wrap;background:var(--ok-bg);color:var(--ok)}
+.msg.bad{background:var(--warn-bg);color:var(--warn)}
+.msg.info{background:var(--surface2);color:var(--ink);font-family:var(--fb);font-size:.9rem}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.node{flex:1 1 110px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.82rem;background:var(--surface)}
+.node b{display:block;font:500 .82rem var(--fm)}
+.node span{color:var(--muted)}
+.arrow{align-self:center;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 .88rem var(--fb);padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.detail{background:var(--l-bg);border-radius:8px;padding:12px 14px}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 01 dari 20 · PostgreSQL</p><h1>Getting Started with PostgreSQL</h1>
+<p class="intro">Kenali PostgreSQL, lalu bangun database mini: buat tabel, isi data, ambil dengan SELECT, gabungkan string, dan hapus tabel. Database-nya dipakai bersama di semua tab.</p></div>
+<div class="row"><button class="btn" data-a="load" type="button">Muat tabel contoh</button><button class="btn" data-a="clear" type="button">Kosongkan database</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><span></span><a href="00-Daftar_Lab.html">Daftar lab</a><a href="02-Lab_Filtering_Rows_in_a_Table.html">Lab 02: Filtering Rows in a Table →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const TYPES=['integer','text','numeric','boolean','date'],ID=/^[a-z_][a-z0-9_]*$/;
+const NO='(kosong)',LIT='(teks tetap)';
+const sample=()=>({cols:[{n:'produk_id',t:'integer',pk:true},{n:'nama',t:'text'},{n:'kategori',t:'text'},{n:'harga',t:'integer'}],rows:[[1,'Kopi Gayo','Minuman',45000],[2,'Roti Bakar','Makanan',25000],[3,'Es Jeruk','Minuman',15000],[4,'Pisang Goreng','Camilan',12000],[5,'Mie Ayam','Makanan',28000],[6,'Air Mineral',null,5000]].map(r=>Object.fromEntries(['produk_id','nama','kategori','harga'].map((k,i)=>[k,r[i]])))});
+const S0=()=>({create:{name:'produk',ine:false,cols:[{n:'produk_id',t:'integer',pk:true},{n:'nama',t:'text',pk:false},{n:'harga',t:'integer',pk:false}]},
+insert:{table:'',vals:{},pend:[]},sel:{table:'',cols:[],expr:'1 + 2 * 3'},
+concat:{table:'',method:'||',sep:', ',slots:[{k:'nama',lit:''},{k:LIT,lit:' - '},{k:'kategori',lit:''}]},
+drop:{name:'produk',ine:false,mode:'(tanpa)'}});
+let db={},ST=S0(),tab='apa',R=null,QA={},FT=0;
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const q=s=>`'${String(s).replace(/'/g,"''")}'`;
+const KW=/(--[^\n]*)|('(?:[^']|'')*')|\b(CREATE|TABLE|IF|NOT|EXISTS|PRIMARY|KEY|INSERT|INTO|VALUES|SELECT|FROM|AS|DROP|CASCADE|RESTRICT|CONCAT_WS|CONCAT|NULL|integer|text|numeric|boolean|date)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(/&quot;/g,'"').replace(KW,(m,c,qq,k,n)=>c?`<span class="n">${c}</span>`:qq?`<span class="s">${qq}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const err=t=>{R={ok:0,t}},ok=t=>{R={ok:1,t}};
+const names=()=>Object.keys(db);
+const tbN=k=>{const s=ST[k];if(!db[s.table])s.table=names()[0]||'';return s.table};
+const dbLine=()=>`<div class="db">Isi database: ${names().length?names().map(n=>`<b>${n}</b> (${db[n].rows.length} baris)`).join(', '):'masih kosong'}</div>`;
+const empty=()=>`<div class="msg info">Belum ada tabel. Buat dulu di tab CREATE TABLE, atau <button class="btn" data-a="load" type="button">Muat tabel contoh</button></div>`;
+const sel=(p,o,cur)=>`<select data-p="${p}">${o.map(x=>`<option${x===cur?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+const txt=(p,v,w)=>`<input type="text" data-p="${p}" data-live value="${h(v)}" autocomplete="off" spellcheck="false" aria-label="${p}"${w?` style="width:${w}"`:''}>`;
+const chk=(p,v,t)=>`<label class="chk"><input type="checkbox" data-p="${p}"${v?' checked':''}> ${t}</label>`;
+const tblSel=k=>sel(k+'.table',names(),tbN(k));
+const tbl=(cols,rows,hs)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td${hs&&hs.includes(c)?' class="hs"':''}>${nv(r[c])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}"><span class="null">tidak ada baris</span></td></tr>`}</tbody></table></div>`;
+const msg=()=>R?`<div class="msg${R.ok?'':' bad'}">${h(R.t)}</div>`:'';
+/* ---------- CREATE ---------- */
+function sqlCreate(){const c=ST.create,pk=c.cols.filter(x=>x.pk);
+const L=c.cols.map(x=>`${x.n||'?'} ${x.t}${pk.length===1&&x.pk?' PRIMARY KEY':''}`);if(pk.length>1)L.push(`PRIMARY KEY (${pk.map(x=>x.n).join(', ')})`);
+return`CREATE TABLE ${c.ine?'IF NOT EXISTS ':''}${c.name||'?'} (\n  ${L.join(',\n  ')||''}\n);`}
+function runCreate(){const c=ST.create,name=c.name.trim().toLowerCase();
+if(!ID.test(name))return err(`ERROR:  syntax error at or near "${name}"\nNama tabel hanya huruf, angka, dan _, serta tidak diawali angka.`);
+if(db[name])return c.ine?ok(`NOTICE:  relation "${name}" already exists, skipping\nCREATE TABLE`):err(`ERROR:  relation "${name}" already exists`);
+if(!c.cols.length)return err('Tambahkan minimal satu kolom.');
+const seen=new Set();for(const x of c.cols){const n=x.n.trim().toLowerCase();if(!ID.test(n))return err(`ERROR:  syntax error at or near "${n}"\nNama kolom hanya huruf, angka, dan _, serta tidak diawali angka.`);if(seen.has(n))return err(`ERROR:  column "${n}" specified more than once`);seen.add(n)}
+db[name]={cols:c.cols.map(x=>({n:x.n.trim().toLowerCase(),t:x.t,pk:!!x.pk})),rows:[]};ok('CREATE TABLE')}
+/* ---------- INSERT ---------- */
+function parseVal(c,raw){raw=(raw||'').trim();if(raw===''||raw.toUpperCase()==='NULL')return{v:null};
+const bad=()=>({e:`ERROR:  invalid input syntax for type ${c.t}: "${raw}"`});
+if(c.t==='integer')return/^-?\d+$/.test(raw)?{v:+raw}:bad();
+if(c.t==='numeric')return/^-?\d+(\.\d+)?$/.test(raw)?{v:+raw}:bad();
+if(c.t==='boolean'){const x=raw.toLowerCase();return['true','t','yes','y','1'].includes(x)?{v:true}:['false','f','no','n','0'].includes(x)?{v:false}:bad()}
+if(c.t==='date')return/^\d{4}-\d{2}-\d{2}$/.test(raw)&&!isNaN(Date.parse(raw))?{v:raw}:{e:`ERROR:  date/time field value out of range: "${raw}"`};
+return{v:raw}}
+const lit=(c,raw)=>{raw=(raw||'').trim();if(raw===''||raw.toUpperCase()==='NULL')return'NULL';return c.t==='text'||c.t==='date'?q(raw):raw};
+function insRows(){const s=ST.insert,T=db[tbN('insert')];const r=[...s.pend];const cur=T.cols.map(c=>s.vals[c.n]||'');if(cur.some(v=>v.trim()!==''))r.push(cur);return r}
+function sqlInsert(){const t=tbN('insert'),T=db[t],r=insRows();if(!r.length)return`INSERT INTO ${t} (${T.cols.map(c=>c.n).join(', ')})\nVALUES (...);  -- isi form di atas`;
+return`INSERT INTO ${t} (${T.cols.map(c=>c.n).join(', ')})\nVALUES\n  ${r.map(x=>'('+T.cols.map((c,i)=>lit(c,x[i])).join(', ')+')').join(',\n  ')};`}
+function runInsert(){const s=ST.insert,t=tbN('insert'),T=db[t],raws=insRows();if(!raws.length)return err('Isi minimal satu nilai.');
+const pk=T.cols.filter(c=>c.pk),add=[];
+for(const raw of raws){const row={};for(let i=0;i<T.cols.length;i++){const p=parseVal(T.cols[i],raw[i]);if(p.e)return err(p.e);row[T.cols[i].n]=p.v}
+for(const c of pk)if(row[c.n]==null)return err(`ERROR:  null value in column "${c.n}" of relation "${t}" violates not-null constraint`);
+if(pk.length&&[...T.rows,...add].some(r=>pk.every(c=>r[c.n]===row[c.n])))return err(`ERROR:  duplicate key value violates unique constraint "${t}_pkey"\nDETAIL:  Key (${pk.map(c=>c.n).join(', ')})=(${pk.map(c=>row[c.n]).join(', ')}) already exists.`);
+add.push(row)}
+T.rows.push(...add);s.pend=[];s.vals={};ok(`INSERT 0 ${add.length}`)}
+/* ---------- SELECT ---------- */
+function evalExpr(src){const tk=src.match(/\d+\.?\d*|\.\d+|[()+\-*\/]|\w+|\S/g)||[];let i=0;
+const bad=()=>{throw{e:`ERROR:  syntax error at or near "${tk[i]??'end of input'}"`}};
+const prim=()=>{const t=tk[i];if(t==null)bad();if(t==='('){i++;const v=add();if(tk[i]!==')')bad();i++;return v}if(t==='-'){i++;const v=prim();return{v:-v.v,d:v.d}}if(t==='+'){i++;return prim()}if(/^[\d.]/.test(t)&&!isNaN(+t)){i++;return{v:+t,d:t.includes('.')}}bad()};
+const mul=()=>{let a=prim();while(tk[i]==='*'||tk[i]==='/'){const o=tk[i++],b=prim();if(o==='*')a={v:a.v*b.v,d:a.d||b.d};else{if(b.v===0)throw{e:'ERROR:  division by zero'};const d=a.d||b.d;a={v:d?a.v/b.v:Math.trunc(a.v/b.v),d}}}return a};
+const add=()=>{let a=mul();while(tk[i]==='+'||tk[i]==='-'){const o=tk[i++],b=mul();a={v:o==='+'?a.v+b.v:a.v-b.v,d:a.d||b.d}}return a};
+try{if(!tk.length)bad();const r=add();if(i<tk.length)bad();return{v:Math.round(r.v*1e10)/1e10}}catch(x){if(x.e)return x;throw x}}
+function selCols(){const s=ST.sel,T=db[tbN('sel')];return s.cols.filter(c=>T.cols.some(x=>x.n===c))}
+const sqlSelect=()=>{const c=selCols();return`SELECT ${c.length?c.join(', '):'*'}\nFROM ${tbN('sel')};`};
+/* ---------- CONCAT ---------- */
+function concatInfo(){const s=ST.concat,T=db[tbN('concat')];
+const slots=s.slots.filter(x=>x.k===LIT||T.cols.some(c=>c.n===x.k));
+const parts=slots.map(x=>x.k===LIT?q(x.lit):x.k);
+const expr=!slots.length?"''":s.method==='||'?parts.join(' || '):s.method==='CONCAT'?`CONCAT(${parts.join(', ')})`:`CONCAT_WS(${q(s.sep)}, ${parts.join(', ')})`;
+const used=[...new Set(slots.filter(x=>x.k!==LIT).map(x=>x.k))];
+const rows=T.rows.map(r=>{const vs=slots.map(x=>x.k===LIT?x.lit:r[x.k]);const nn=vs.filter(v=>v!=null).map(String);
+const hasil=s.method==='||'?(vs.some(v=>v==null)?null:vs.map(String).join('')):s.method==='CONCAT'?nn.join(''):nn.join(s.sep);
+const o={};used.forEach(c=>o[c]=r[c]);o.hasil=hasil;return o});
+return{sql:`SELECT ${expr} AS hasil\nFROM ${tbN('concat')};`,used,rows}}
+/* ---------- DROP ---------- */
+const sqlDrop=()=>{const d=ST.drop;return`DROP TABLE ${d.ine?'IF EXISTS ':''}${d.name||'?'}${d.mode==='(tanpa)'?'':' '+d.mode};`};
+function runDrop(){const d=ST.drop,n=d.name.trim().toLowerCase();
+if(!db[n])return d.ine?ok(`NOTICE:  table "${n}" does not exist, skipping\nDROP TABLE`):err(`ERROR:  table "${n}" does not exist`);
+delete db[n];ok(`DROP TABLE\nTabel "${n}" beserta seluruh isinya telah dihapus.`)}
+/* ---------- konten ---------- */
+const FEAT=[['Open source','PostgreSQL gratis dan terbuka, dikembangkan komunitas global. Lisensinya longgar sehingga boleh dipakai untuk proyek pribadi maupun komersial.'],['Relasional dan SQL','Data disimpan dalam tabel berisi baris dan kolom, lalu diakses dengan SQL. Tabel bisa saling dihubungkan lewat foreign key.'],['Transaksi ACID','Beberapa perubahan bisa dibungkus dalam satu transaksi: berhasil semuanya atau dibatalkan semuanya. Data tetap konsisten dan tahan terhadap kegagalan.'],['Tipe data kaya','Selain angka dan teks, tersedia boolean, tanggal dan waktu, UUID, array, JSON/JSONB, dan banyak lagi.'],['Dapat diperluas','Fungsi, tipe, dan ekstensi bisa ditambahkan. Contohnya PostGIS untuk data geografis dan pgvector untuk pencarian vektor.'],['Banyak pengguna sekaligus','Lewat MVCC, pembaca dan penulis data umumnya tidak saling menghalangi, sehingga cocok untuk aplikasi yang dipakai banyak orang.']];
+const INFO={
+apa:{t:'Apa itu PostgreSQL?',lead:'PostgreSQL adalah sistem manajemen basis data relasional (RDBMS) open source yang kuat dan andal. Ia menyimpan data dalam tabel dan mengaksesnya dengan SQL. Dipakai untuk aplikasi web, analitik, data geografis, dan banyak lagi.',awas:['PostgreSQL sering disingkat Postgres. Keduanya merujuk pada hal yang sama.','Server PostgreSQL bisa memuat banyak database, dan tiap database memuat banyak tabel.','Anda memakai server lewat klien, misalnya psql, pgAdmin, atau kode aplikasi.'],coba:'Coba: klik tiap fitur untuk membaca penjelasannya.'},
+create:{t:'CREATE TABLE: membuat tabel',lead:'CREATE TABLE membuat tabel baru dengan menyebutkan nama tabel serta nama dan tipe data tiap kolom. Constraint seperti PRIMARY KEY bisa ditambahkan di definisi kolom.',awas:['Nama yang tidak diberi tanda kutip diubah menjadi huruf kecil, dan tidak boleh diawali angka.','Membuat tabel yang sudah ada menghasilkan error. Tambahkan IF NOT EXISTS agar dilewati.','Sebaiknya setiap tabel punya primary key. Mencentang lebih dari satu kolom membentuk primary key gabungan.'],coba:'Coba: buat tabel dua kali dengan nama sama, lalu nyalakan IF NOT EXISTS.'},
+insert:{t:'INSERT: menambah data',lead:'INSERT INTO menambahkan satu atau beberapa baris ke tabel. Sebutkan kolom, lalu daftar nilai pada VALUES dengan urutan yang sama.',awas:['Teks dan tanggal memakai tanda kutip tunggal. Apostrof di dalam teks ditulis dua kali.','Beberapa baris dalam satu INSERT bersifat all-or-nothing: jika satu baris gagal, semuanya dibatalkan.','Kolom yang dikosongkan diisi NULL (atau DEFAULT jika ada). Ketik NULL untuk mengisinya secara eksplisit.'],coba:'Coba: tambah beberapa baris dengan tombol Tambah baris, lalu jalankan sekaligus. Coba juga ID yang sudah ada.'},
+select:{t:'SELECT: mengambil data',lead:'SELECT mengambil data dari tabel. Sebutkan kolom yang diinginkan, atau gunakan * untuk semua kolom. SELECT tidak mengubah data.',awas:['SELECT * praktis untuk menjelajah, tetapi pada aplikasi sebaiknya sebutkan kolom yang dibutuhkan.','Tanpa ORDER BY, urutan baris tidak dijamin.','SELECT tanpa FROM bisa dipakai untuk menghitung ekspresi, misalnya SELECT 1 + 2.'],coba:'Coba: pilih beberapa kolom saja, lalu hitung ekspresi seperti 7 / 2 dan 7 / 2.0.'},
+concat:{t:'Menggabungkan string',lead:'PostgreSQL punya tiga cara menggabungkan string: operator ||, fungsi CONCAT(), dan CONCAT_WS() yang memakai pemisah. Ketiganya berbeda dalam menangani NULL.',awas:['Operator || menghasilkan NULL jika salah satu bagian bernilai NULL.','CONCAT() mengabaikan NULL dan menyambung sisanya.','CONCAT_WS(pemisah, ...) menyambung dengan pemisah dan melewati NULL, sehingga pemisah tidak menggantung.'],coba:'Coba: ganti metode dan lihat baris Air Mineral, yang kategorinya NULL.'},
+drop:{t:'DROP TABLE: menghapus tabel',lead:'DROP TABLE menghapus tabel beserta seluruh datanya dari database. Tindakan ini tidak bisa dibatalkan, kecuali dilakukan di dalam transaksi yang belum di-commit.',awas:['Menghapus tabel yang tidak ada menghasilkan error. IF EXISTS mengubahnya menjadi pemberitahuan.','CASCADE ikut menghapus objek yang bergantung pada tabel, misalnya foreign key dari tabel lain. RESTRICT (default) menolaknya.','Pastikan ada cadangan data sebelum menjalankan DROP TABLE di server sungguhan.'],coba:'Coba: hapus tabel produk, lalu jalankan lagi tanpa dan dengan IF EXISTS.'}};
+const LINK={apa:'what-is-postgresql',create:'postgresql-create-table',insert:'postgresql-insert',select:'postgresql-select',concat:'postgresql-concat',drop:'postgresql-drop-table'};
+const QZ={apa:[['Apa itu PostgreSQL?',['Aplikasi spreadsheet','Sistem manajemen basis data relasional open source','Bahasa pemrograman web'],1,'PostgreSQL adalah RDBMS open source yang diakses dengan SQL.'],['Apa arti ACID pada transaksi?',['Perubahan berhasil semuanya atau dibatalkan semuanya, dan data tetap konsisten','Data dienkripsi otomatis','Tabel dibuat lebih cepat'],0,'ACID menjaga konsistensi dan keandalan transaksi.']],
+create:[['Apa yang terjadi jika CREATE TABLE produk dijalankan dua kali tanpa IF NOT EXISTS?',['Tabel kedua menimpa yang pertama','Error karena relasi sudah ada','Tabel digandakan'],1,'PostgreSQL menolak dengan error relation already exists.'],['Fungsi PRIMARY KEY?',['Mengenali tiap baris secara unik dan tidak boleh NULL','Mengurutkan tabel','Menyembunyikan kolom'],0,'Primary key bernilai unik dan tidak NULL.']],
+insert:[['Bagaimana menulis nilai teks dalam VALUES?',['Dengan tanda kutip tunggal','Dengan tanda kutip ganda','Tanpa tanda kutip'],0,"Teks memakai tanda kutip tunggal, misalnya 'Kopi'."],['INSERT tiga baris, dan baris kedua melanggar primary key. Hasilnya?',['Baris 1 dan 3 masuk','Tidak ada baris yang masuk','Hanya baris 1 masuk'],1,'Satu perintah INSERT bersifat all-or-nothing.']],
+select:[['Apa yang dilakukan SELECT * FROM produk?',['Mengubah semua baris','Mengambil semua kolom dan baris','Menghapus tabel'],1,'Tanda * berarti semua kolom.'],['Berapa hasil SELECT 7 / 2 pada PostgreSQL?',['3.5','3','4'],1,'Pembagian dua integer menghasilkan integer (dipotong ke 3).']],
+concat:[["Hasil 'Kopi' || NULL?",["'Kopi'",'NULL',"''"],1,'Operator || menghasilkan NULL jika ada operand NULL.'],['Fungsi mana yang melewati NULL dan memakai pemisah?',['CONCAT','CONCAT_WS','||'],1,'CONCAT_WS(pemisah, ...) menyambung nilai non-NULL dengan pemisah.']],
+drop:[['DROP TABLE x pada tabel yang tidak ada akan?',['Berhasil diam-diam','Error','Membuat tabel x'],1,'Gunakan IF EXISTS jika ingin melewatinya.'],['Apa yang dihapus oleh DROP TABLE?',['Hanya isi tabel','Tabel beserta isinya','Hanya struktur kolom'],1,'Tabel dan seluruh datanya hilang. Untuk mengosongkan isi saja, gunakan DELETE atau TRUNCATE.']]};
+/* ---------- tampilan ---------- */
+function play(){const s=ST[tab==='select'?'sel':tab];
+if(tab==='create')return`<div class="play"><div class="row"><b>tabel</b>${txt('create.name',s.name)}${chk('create.ine',s.ine,'IF NOT EXISTS')}</div>
+${s.cols.map((c,i)=>`<div class="row"><b>kolom ${i+1}</b>${txt(`create.cols.${i}.n`,c.n,'9em')}${sel(`create.cols.${i}.t`,TYPES,c.t)}${chk(`create.cols.${i}.pk`,c.pk,'PRIMARY KEY')}<button class="btn" data-a="delcol" data-i="${i}" type="button" aria-label="Hapus kolom ${i+1}">Hapus</button></div>`).join('')}
+<div class="row"><button class="btn" data-a="addcol" type="button">Tambah kolom</button></div>
+<pre id="prev">${hl(sqlCreate())}</pre><div class="row"><button class="btn p" data-a="run" type="button">Jalankan CREATE TABLE</button></div>${msg()}${dbLine()}</div>`;
+if(tab==='drop')return`<div class="play"><div class="row"><b>tabel</b>${txt('drop.name',s.name)}${chk('drop.ine',s.ine,'IF EXISTS')}${sel('drop.mode',['(tanpa)','CASCADE','RESTRICT'],s.mode)}</div>
+<pre id="prev">${hl(sqlDrop())}</pre><div class="msg bad">Peringatan: DROP TABLE menghapus tabel beserta seluruh datanya.</div><div class="row"><button class="btn d" data-a="run" type="button">Jalankan DROP TABLE</button></div>${msg()}${dbLine()}</div>`;
+if(tab==='select'){const ex=evalExpr(s.expr),exH=`<div class="row"><b>SELECT</b>${txt('sel.expr',s.expr,'12em')}</div><pre id="prev2">${hl('SELECT '+s.expr+';')}</pre><div id="exres" class="msg${ex.e?' bad':''}">${ex.e?h(ex.e):'hasil: '+h(ex.v)}</div>`;
+if(!names().length)return`<div class="play">${empty()}<p class="sub">SELECT tanpa tabel</p>${exH}</div>`;
+const T=db[tbN('sel')],c=selCols();
+return`<div class="play"><div class="row"><b>FROM</b>${tblSel('sel')}</div><div class="row"><b>kolom</b>${T.cols.map(x=>`<label class="chk"><input type="checkbox" data-col="${x.n}"${c.includes(x.n)?' checked':''}> ${x.n}</label>`).join('')}</div><p class="why">Tidak ada kolom dicentang berarti SELECT *.</p>
+<pre>${hl(sqlSelect())}</pre>${tbl(c.length?c:T.cols.map(x=>x.n),T.rows)}<p class="sub">SELECT tanpa FROM: ekspresi</p>${exH}${dbLine()}</div>`}
+if(!names().length)return`<div class="play">${empty()}</div>`;
+if(tab==='insert'){const t=tbN('insert'),T=db[t];
+return`<div class="play"><div class="row"><b>tabel</b>${tblSel('insert')}</div><p class="sub">Isi nilai. Kosong atau NULL berarti NULL.</p>
+<div class="form">${T.cols.map(c=>`<label>${c.n} (${c.t})${c.pk?' PK':''}<input type="text" data-val="${c.n}" value="${h(s.vals[c.n]||'')}" autocomplete="off" spellcheck="false"></label>`).join('')}</div>
+<div class="row"><button class="btn" data-a="pend" type="button">Tambah baris lain</button>${s.pend.length?`<span class="why">${s.pend.length} baris menunggu</span>`:''}</div>
+<pre id="prev">${hl(sqlInsert())}</pre><div class="row"><button class="btn p" data-a="run" type="button">Jalankan INSERT</button></div>${msg()}<p class="sub">Isi tabel ${t}</p>${tbl(T.cols.map(c=>c.n),T.rows)}${dbLine()}</div>`}
+const t=tbN('concat'),T=db[t],cc=concatInfo(),opts=[NO,...T.cols.map(c=>c.n),LIT];
+return`<div class="play"><div class="row"><b>FROM</b>${tblSel('concat')}${sel('concat.method',['||','CONCAT','CONCAT_WS'],s.method)}${s.method==='CONCAT_WS'?'pemisah '+txt('concat.sep',s.sep,'5em'):''}</div>
+${s.slots.map((x,i)=>`<div class="row"><b>bagian ${i+1}</b>${sel(`concat.slots.${i}.k`,opts,x.k)}${x.k===LIT?txt(`concat.slots.${i}.lit`,x.lit,'8em'):''}</div>`).join('')}
+<pre id="prev">${hl(cc.sql)}</pre>${tbl([...cc.used,'hasil'],cc.rows,['hasil'])}${dbLine()}</div>`}
+function apaLab(){return`<h2>Jelajahi PostgreSQL</h2><div class="chips">${FEAT.map((f,i)=>`<button class="chip" data-f="${i}" aria-pressed="${i===FT}" type="button">${f[0]}</button>`).join('')}</div><div class="detail" id="fd"><b>${FEAT[FT][0]}</b><p>${FEAT[FT][1]}</p></div>
+<h3>Dari aplikasi ke tabel</h3><div class="flow"><div class="node"><b>Klien</b><span>psql, pgAdmin, aplikasi</span></div><span class="arrow">→</span><div class="node"><b>Server PostgreSQL</b><span>menerima perintah SQL</span></div><span class="arrow">→</span><div class="node"><b>Database</b><span>satu server, banyak database</span></div><span class="arrow">→</span><div class="node"><b>Tabel</b><span>baris dan kolom data</span></div></div>
+<pre>${hl("-- Contoh SQL pertama\nSELECT 'Halo, PostgreSQL!' AS sapaan;")}</pre>`}
+function quiz(){return QZ[tab].map((x,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(x[0])}</p>${x[1].map((o,j)=>`<button class="opt${a!=null?(j===x[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===x[2]?'Benar. ':'Belum tepat. '}${h(x[3])}</p>`:''}</div>`}).join('')}
+function page(){const i=INFO[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${LINK[tab]}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>
+<section class="card">${tab==='apa'?apaLab():`<h2>Lab</h2><div id="play">${play()}</div>`}</section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+const TABS=[['apa','Apa itu PostgreSQL'],['create','CREATE TABLE'],['insert','INSERT'],['select','SELECT'],['concat','CONCAT'],['drop','DROP TABLE']];
+function tabs(){$('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${t}</button>`).join('')}
+function go(t){tab=t;R=null;tabs();page()}
+const redo=()=>{if($('play'))$('play').innerHTML=play()};
+function sampleLoad(){db.produk=sample();R=null}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.t)return go(d.t);
+if(d.f!==undefined){FT=+d.f;return page()}
+if(d.q!==undefined){QA[tab+d.q]=+d.o;return $('quiz').innerHTML=quiz()}
+if(d.a==='load'){sampleLoad();return page()}
+if(d.a==='clear'){db={};R=null;ST.insert.pend=[];ST.insert.vals={};return page()}
+if(d.a==='addcol'){ST.create.cols.push({n:'kolom'+(ST.create.cols.length+1),t:'text',pk:false});R=null;return redo()}
+if(d.a==='delcol'){ST.create.cols.splice(+d.i,1);R=null;return redo()}
+if(d.a==='pend'){const T=db[tbN('insert')],cur=T.cols.map(c=>ST.insert.vals[c.n]||'');if(cur.some(v=>v.trim()!=='')){ST.insert.pend.push(cur);ST.insert.vals={};R=null}return redo()}
+if(d.a==='run'){({create:runCreate,insert:runInsert,drop:runDrop})[tab]();return redo()}});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+if(d.val!==undefined){ST.insert.vals[d.val]=t.value;return $('prev').innerHTML=hl(sqlInsert())}
+if(d.col!==undefined){const a=ST.sel.cols,i=a.indexOf(d.col);if(t.checked&&i<0)a.push(d.col);if(!t.checked&&i>=0)a.splice(i,1);return redo()}
+if(!d.p)return;const p=d.p.split('.');let o=ST;p.slice(0,-1).forEach(x=>o=o[x]);o[p.at(-1)]=t.type==='checkbox'?t.checked:t.value;
+if(p[0]==='insert'&&p[1]==='table'){ST.insert.pend=[];ST.insert.vals={}}
+R=null;
+if(d.live){if(p[0]==='sel'){const r=evalExpr(ST.sel.expr);$('prev2').innerHTML=hl('SELECT '+ST.sel.expr+';');const x=$('exres');x.className='msg'+(r.e?' bad':'');x.textContent=r.e?r.e:'hasil: '+r.v;return}
+if(tab==='concat'){const ap=d.p;redo();const nn=document.querySelector(`[data-p="${ap}"]`);if(nn){nn.focus();nn.setSelectionRange(nn.value.length,nn.value.length)}return}$('prev').innerHTML=hl(({create:sqlCreate,drop:sqlDrop})[tab]());return}
+redo()});
+const EXTRA={"apa": {"tag": "Sistem basis data relasional open source", "syn": "SELECT version();"}, "create": {"tag": "Membuat tabel baru", "syn": "CREATE TABLE [IF NOT EXISTS] nama_tabel (\n  kolom_1 tipe_data [constraint],\n  kolom_2 tipe_data [constraint]\n);"}, "insert": {"tag": "Menambah satu atau beberapa baris", "syn": "INSERT INTO nama_tabel (kolom_1, kolom_2)\nVALUES (nilai_1, nilai_2),\n       (nilai_3, nilai_4);"}, "select": {"tag": "Mengambil data dari tabel", "syn": "SELECT kolom_1, kolom_2\nFROM nama_tabel;"}, "concat": {"tag": "Menyambung beberapa string", "syn": "SELECT 'a' || 'b';\nSELECT CONCAT('a', 'b');\nSELECT CONCAT_WS(', ', 'a', 'b');"}, "drop": {"tag": "Menghapus tabel beserta datanya", "syn": "DROP TABLE [IF EXISTS] nama_tabel [CASCADE | RESTRICT];"}};
+Object.keys(EXTRA).forEach(k=>Object.assign(INFO[k],EXTRA[k]));
+go(TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'apa');
+
+</script></body></html>

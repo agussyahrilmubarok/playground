@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 20: Triggers</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar trigger PostgreSQL: CREATE TRIGGER, BEFORE INSERT, AFTER INSERT, DROP TRIGGER, menonaktifkan trigger, dan event trigger untuk DDL. Buat trigger, jalankan INSERT, UPDATE, DELETE pada tabel products, lalu baca jejak eksekusi dan tabel price_audit. Dilengkapi tantangan dengan pengecekan otomatis dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{display:flex;flex-direction:column;gap:10px}
+.step+.step{border-top:1px solid var(--line);padding-top:14px}
+.row label{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
+.row input[type=text]{width:9em}
+.row input.sn{width:5em}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.logbox{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--code-bg);font:.8rem/1.6 var(--fm);padding:4px 12px}
+.logbox .ent{padding:8px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.logbox .ent:last-child{border-bottom:0}
+.logbox .okk{color:var(--ok)}
+.logbox .er{color:var(--warn)}
+.logbox .stp{color:var(--muted)}
+.ch{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px}
+.ch:first-of-type{border-top:0;padding-top:0}
+.ch .btn{flex:none}
+.fb-ok{color:var(--ok);font-weight:600}
+.fb-no{color:var(--warn);font-weight:600}
+.pat{display:flex;flex-direction:column;gap:8px}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 20 dari 20 · PostgreSQL</p><h1>Triggers</h1>
+<p class="intro">Pelajari trigger PostgreSQL: BEFORE dan AFTER INSERT, menghapus dan menonaktifkan trigger, serta event trigger untuk DDL. Pasang trigger, jalankan perintah pada tabel products, lalu baca jejak eksekusinya.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="19-Lab_Denormalized_Data_Types.html">← Lab 19: Denormalized Data Types</a><a href="00-Daftar_Lab.html">Daftar lab</a><span></span></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const $=id=>document.getElementById(id),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KWS='CREATE EVENT TRIGGER|ALTER EVENT TRIGGER|DROP EVENT TRIGGER|CREATE OR REPLACE FUNCTION|CREATE TRIGGER|CREATE FUNCTION|CREATE TABLE|DROP TRIGGER|DROP FUNCTION|DROP TABLE|ALTER TABLE|DISABLE TRIGGER|ENABLE TRIGGER|ENABLE REPLICA TRIGGER|ENABLE ALWAYS TRIGGER|ADD COLUMN|IF NOT EXISTS|IF EXISTS|FOR EACH ROW|FOR EACH STATEMENT|EXECUTE FUNCTION|RETURNS|LANGUAGE|DECLARE|BEGIN|ROLLBACK|END IF|END LOOP|END|ELSIF|ELSE|IF|THEN|FOR|IN|LOOP|RAISE EXCEPTION|RAISE NOTICE|RETURN|INSERT INTO|VALUES|UPDATE|DELETE FROM|DELETE|INSERT|SELECT|FROM|SET|WHERE|WHEN TAG IN|WHEN|BEFORE|AFTER|OR|ON|AS|AND|IS DISTINCT FROM|IS NULL|IS NOT NULL|NULL|CASCADE|RESTRICT|TRIGGER|ALL|USER|DEFAULT|SHOW';
+const KW=new RegExp("(--[^\\n]*)|('[^']*')|\\b("+KWS+")\\b|\\b(\\d+)\\b","g");
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const nv=v=>v==null?'<span class="null">NULL</span>':h(v);
+const ini=s=>s.trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const byName=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
+let st,logs,flags,F,CR,QA,mk,mA,tab='trigger';
+
+/* ---------- fungsi trigger yang tersedia ---------- */
+const addA=(pid,act,o,n)=>st.A.push({id:st.nA++,pid,act,o,n});
+const FN={
+ trg_normalize:{needs:['new'],body:`NEW.name := INITCAP(TRIM(NEW.name));\n  IF NEW.price < 0 THEN\n    RAISE EXCEPTION 'Harga tidak boleh negatif';\n  END IF;\n  RETURN NEW;`,
+  run(c){const N=c.NEW,n=ini(N.name);
+   if(n!==N.name){c.say(`NEW.name '${N.name}' menjadi '${n}'`+(c.timing==='AFTER'?' (tidak berpengaruh: baris sudah tersimpan)':''));if(c.timing==='BEFORE'){N.name=n;flags.norm=true}else flags.afterIgn=true}else c.say('nama sudah rapi');
+   if(N.price<0){flags.neg=true;throw new Error('Harga tidak boleh negatif')}}},
+ trg_log_insert:{needs:['new'],body:`INSERT INTO price_audit(product_id, action, new_price)\n  VALUES (NEW.id, TG_OP, NEW.price);\n  RETURN NEW;`,
+  run(c){addA(c.NEW.id,c.op,null,c.NEW.price);c.say(`price_audit bertambah: (${c.NEW.id}, ${c.op}, new=${c.NEW.price})`)}},
+ trg_log_price:{needs:['old','new'],body:`IF OLD.price IS DISTINCT FROM NEW.price THEN\n    INSERT INTO price_audit(product_id, action, old_price, new_price)\n    VALUES (OLD.id, 'PRICE', OLD.price, NEW.price);\n  END IF;\n  RETURN NEW;`,
+  run(c){if(c.OLD.price!==c.NEW.price){addA(c.OLD.id,'PRICE',c.OLD.price,c.NEW.price);c.say(`price_audit bertambah: (${c.OLD.id}, PRICE, ${c.OLD.price} menjadi ${c.NEW.price})`)}else c.say('harga sama, tidak ada catatan')}},
+ trg_log_delete:{needs:['old'],body:`INSERT INTO price_audit(product_id, action, old_price)\n  VALUES (OLD.id, 'DELETE', OLD.price);\n  RETURN OLD;`,
+  run(c){addA(c.OLD.id,'DELETE',c.OLD.price,null);c.say(`price_audit bertambah: (${c.OLD.id}, DELETE, old=${c.OLD.price})`)}}};
+const ALLC={tm:['BEFORE','AFTER'],ev:['INSERT','UPDATE','DELETE'],fn:Object.keys(FN)};
+const CFG={
+ trigger:{c:ALLC,d:['INSERT','UPDATE','DELETE']},
+ before:{c:{tm:['BEFORE'],ev:['INSERT'],fn:['trg_normalize']},d:['INSERT']},
+ after:{c:{tm:['AFTER'],ev:['INSERT'],fn:['trg_log_insert','trg_normalize']},d:['INSERT']},
+ drop:{c:ALLC,d:['INSERT','UPDATE','DELETE'],m:['DROP'],seed:1},
+ disable:{c:ALLC,d:['INSERT','UPDATE','DELETE'],m:['DISABLE','ENABLE'],seed:1},
+ event:{e:1}};
+const SEED=[['normalize_before_insert','BEFORE','INSERT','trg_normalize'],['log_after_insert','AFTER','INSERT','trg_log_insert'],['price_after_update','AFTER','UPDATE','trg_log_price']];
+
+/* ---------- materi ---------- */
+const INFO={
+trigger:{t:'Triggers',tag:'Fungsi otomatis saat data berubah',lead:'Trigger menjalankan sebuah fungsi secara otomatis ketika INSERT, UPDATE, atau DELETE terjadi pada tabel. Logikanya ditulis sebagai fungsi trigger (umumnya PL/pgSQL) yang mengembalikan TRIGGER, lalu dipasang ke tabel dengan CREATE TRIGGER.',
+syn:`CREATE FUNCTION nama_fungsi() RETURNS TRIGGER
+LANGUAGE plpgsql AS $$
+BEGIN
+  -- logika memakai NEW dan OLD
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER nama_trigger
+  BEFORE | AFTER  INSERT | UPDATE | DELETE
+  ON nama_tabel
+  FOR EACH ROW
+  EXECUTE FUNCTION nama_fungsi();`,
+awas:['NEW hanya ada pada INSERT dan UPDATE, OLD hanya pada UPDATE dan DELETE. Mengakses yang tidak ada menimbulkan error "record is not assigned yet".','Jika fungsi trigger melempar error, seluruh perintah dibatalkan, termasuk baris dan catatan audit yang sudah ditulis.','Beberapa trigger untuk event yang sama pada satu tabel berjalan berurutan menurut nama (abjad).','Trigger berjalan tanpa terlihat dari perintah SQL-nya, jadi terlalu banyak trigger membuat perilaku tabel sulit dilacak.'],
+coba:'Coba: pasang trg_log_price sebagai AFTER UPDATE, ubah harga produk 1, lalu ubah lagi dengan harga yang sama dan bandingkan isi price_audit.',
+extra:[['Trigger per pernyataan, bukan per baris','CREATE TRIGGER catat_sekali\n  AFTER INSERT ON products\n  FOR EACH STATEMENT\n  EXECUTE FUNCTION nama_fungsi();'],['Hanya aktif jika kondisi terpenuhi','CREATE TRIGGER catat_harga\n  AFTER UPDATE ON products\n  FOR EACH ROW\n  WHEN (OLD.price IS DISTINCT FROM NEW.price)\n  EXECUTE FUNCTION trg_log_price();'],['Satu fungsi untuk beberapa event, dibedakan dengan TG_OP','CREATE TRIGGER catat_semua\n  AFTER INSERT OR UPDATE OR DELETE ON products\n  FOR EACH ROW\n  EXECUTE FUNCTION nama_fungsi();\n-- di dalam fungsi: IF TG_OP = \'DELETE\' THEN ... END IF;']],
+note:'Trigger FOR EACH STATEMENT berjalan sekali per perintah dan tidak punya akses ke NEW atau OLD. Klausa WHEN menghemat pemanggilan fungsi.',link:'postgresql-triggers'},
+before:{t:'BEFORE INSERT Trigger',tag:'Merapikan atau menolak data sebelum disimpan',lead:'BEFORE INSERT trigger berjalan sebelum baris baru ditulis ke tabel. Karena baris belum tersimpan, fungsi boleh mengubah NEW (misalnya merapikan nama) lalu mengembalikannya, atau melempar error untuk menolak INSERT.',
+syn:`CREATE FUNCTION trg_normalize() RETURNS TRIGGER
+LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.name := INITCAP(TRIM(NEW.name));
+  IF NEW.price < 0 THEN
+    RAISE EXCEPTION 'Harga tidak boleh negatif';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER normalize_before_insert
+  BEFORE INSERT ON products
+  FOR EACH ROW
+  EXECUTE FUNCTION trg_normalize();`,
+awas:['Fungsi BEFORE tingkat baris harus RETURN NEW agar baris (beserta perubahannya) disimpan.','RETURN NULL membatalkan penyisipan baris itu tanpa error, sehingga mudah terlewat.','RAISE EXCEPTION membatalkan seluruh perintah INSERT, bukan hanya satu baris.','BEFORE trigger berjalan sebelum constraint NOT NULL dan CHECK diperiksa, jadi bisa memperbaiki nilai sebelum constraint menolaknya.'],
+coba:'Coba: pasang trigger, INSERT nama " kopi arabika " dan lihat hasil tersimpan rapi. Lalu isi harga -500 dan perhatikan tabel products tidak berubah.',
+extra:[['Mengisi kolom otomatis','IF NEW.created_at IS NULL THEN\n  NEW.created_at := now();\nEND IF;\nRETURN NEW;'],['Melewati baris tanpa error','IF NEW.name IS NULL THEN\n  RETURN NULL;  -- baris ini tidak disisipkan\nEND IF;\nRETURN NEW;']],
+note:'Kedua potongan ada di dalam BEGIN ... END fungsi trigger. Kolom created_at hanya contoh, tabel products di lab ini tidak memilikinya.',link:'postgresql-before-insert-trigger'},
+after:{t:'AFTER INSERT Trigger',tag:'Mencatat jejak setelah baris tersimpan',lead:'AFTER INSERT trigger berjalan setelah baris tersimpan. Cocok untuk efek samping seperti menulis ke tabel audit, karena baris sudah pasti ada. Perubahan pada NEW tidak lagi memengaruhi baris.',
+syn:`CREATE FUNCTION trg_log_insert() RETURNS TRIGGER
+LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO price_audit(product_id, action, new_price)
+  VALUES (NEW.id, TG_OP, NEW.price);
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER log_after_insert
+  AFTER INSERT ON products
+  FOR EACH ROW
+  EXECUTE FUNCTION trg_log_insert();`,
+awas:['Nilai yang dikembalikan AFTER trigger tingkat baris diabaikan. Mengubah NEW di sini tidak mengubah baris.','Error di AFTER trigger tetap membatalkan seluruh INSERT, termasuk baris yang baru disisipkan.','AFTER trigger tingkat baris dijalankan di akhir perintah, setelah semua baris disisipkan.','Untuk audit, AFTER lebih tepat karena baris sudah lolos constraint.'],
+coba:'Coba: pasang trg_log_insert, INSERT satu produk dan lihat price_audit. Lalu pasang trg_normalize sebagai AFTER dan perhatikan nama tidak dirapikan.',
+extra:[['Hanya untuk harga tinggi','CREATE TRIGGER log_mahal\n  AFTER INSERT ON products\n  FOR EACH ROW\n  WHEN (NEW.price > 100000)\n  EXECUTE FUNCTION trg_log_insert();'],['Mencatat nama tabel dan operasi','INSERT INTO audit_log(tabel, aksi)\nVALUES (TG_TABLE_NAME, TG_OP);'],['Satu trigger untuk INSERT dan UPDATE','CREATE TRIGGER log_perubahan\n  AFTER INSERT OR UPDATE ON products\n  FOR EACH ROW\n  EXECUTE FUNCTION nama_fungsi();']],
+note:'TG_OP berisi nama operasi (INSERT, UPDATE, DELETE) dan TG_TABLE_NAME berisi nama tabel. Tabel audit_log pada contoh kedua hanyalah ilustrasi.',link:'postgresql-after-insert-trigger'},
+drop:{t:'Drop Trigger',tag:'Menghapus trigger dari tabel',lead:'DROP TRIGGER menghapus trigger dari sebuah tabel. Fungsi trigger tidak ikut terhapus, jadi masih bisa dipakai trigger lain atau dihapus terpisah dengan DROP FUNCTION.',
+syn:`DROP TRIGGER [IF EXISTS] nama_trigger
+  ON nama_tabel
+  [CASCADE | RESTRICT];`,
+awas:['Klausa ON nama_tabel wajib, karena nama trigger hanya unik di dalam satu tabel.','Nama yang tidak ada menghasilkan error. Dengan IF EXISTS hanya muncul NOTICE.','Setelah dihapus, trigger tidak lagi dijalankan dan tidak bisa dihidupkan kembali. Untuk sementara, pakai DISABLE.','Fungsi trigger tetap ada di database sampai dihapus dengan DROP FUNCTION.'],
+coba:'Coba: pasang trigger contoh, DROP salah satunya, jalankan INSERT dan lihat trigger itu tidak lagi muncul di jejak. Ulangi DROP dengan dan tanpa IF EXISTS.',
+extra:[['Menghapus fungsi trigger setelah triggernya','DROP TRIGGER normalize_before_insert ON products;\nDROP FUNCTION trg_normalize();'],['Mencoba di dalam transaksi','BEGIN;\nDROP TRIGGER log_after_insert ON products;\n-- uji perilaku tabel ...\nROLLBACK;  -- trigger kembali seperti semula']],
+note:'DROP FUNCTION gagal jika masih ada trigger yang memakainya, kecuali memakai CASCADE. DDL di PostgreSQL bersifat transaksional, sehingga bisa dibatalkan dengan ROLLBACK.',link:'postgresql-drop-trigger'},
+disable:{t:'Disabling Triggers',tag:'Mematikan trigger tanpa menghapusnya',lead:'ALTER TABLE ... DISABLE TRIGGER mematikan trigger sementara. Definisinya tetap tersimpan dan bisa dihidupkan lagi dengan ENABLE TRIGGER, misalnya setelah memuat data massal.',
+syn:`ALTER TABLE nama_tabel DISABLE TRIGGER nama_trigger;
+ALTER TABLE nama_tabel DISABLE TRIGGER USER;  -- semua trigger buatan pengguna
+ALTER TABLE nama_tabel DISABLE TRIGGER ALL;   -- termasuk trigger internal
+ALTER TABLE nama_tabel ENABLE TRIGGER nama_trigger;`,
+awas:['Baris yang masuk saat trigger mati tidak diproses ulang setelah trigger dihidupkan lagi.','ALL juga mematikan trigger internal untuk foreign key dan butuh hak superuser. Untuk trigger buatan sendiri, pakai USER.','Mudah lupa ENABLE. Trigger yang tertinggal mati membuat audit atau validasi diam-diam hilang.','ALTER TABLE mengunci tabel sebentar, jadi hati-hati di jam sibuk.'],
+coba:'Coba: pasang trigger contoh, DISABLE TRIGGER ALL, INSERT satu produk dan lihat price_audit tetap kosong. Lalu ENABLE dan INSERT lagi.',
+extra:[['Mematikan trigger hanya selama sesi','SET session_replication_role = replica;\n-- muat data massal ...\nSET session_replication_role = DEFAULT;'],['Tetap aktif pada replika','ALTER TABLE products ENABLE REPLICA TRIGGER log_after_insert;\nALTER TABLE products ENABLE ALWAYS TRIGGER log_after_insert;']],
+note:'session_replication_role = replica melewati trigger biasa untuk sesi itu saja dan umumnya butuh hak superuser. ENABLE REPLICA hanya aktif saat peran replika, ENABLE ALWAYS aktif di semua kondisi.',link:'postgresql-disable-triggers'},
+event:{t:'Event Triggers',tag:'Bereaksi pada perubahan struktur (DDL)',lead:'Event trigger dipicu oleh perintah DDL seperti CREATE, ALTER, dan DROP, bukan oleh perubahan baris. Ia dipasang pada level database, bukan tabel, dan fungsinya mengembalikan event_trigger.',
+syn:`CREATE FUNCTION nama_fungsi() RETURNS event_trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  -- TG_EVENT dan TG_TAG tersedia di sini
+END;
+$$;
+
+CREATE EVENT TRIGGER nama_trigger
+  ON ddl_command_start | ddl_command_end | sql_drop | table_rewrite
+  [WHEN TAG IN ('CREATE TABLE', 'DROP TABLE')]
+  EXECUTE FUNCTION nama_fungsi();`,
+awas:['Hanya superuser yang boleh membuat event trigger.','ddl_command_start berjalan sebelum perintah, cocok untuk menolak lewat RAISE EXCEPTION. ddl_command_end berjalan setelah perintah selesai, cocok untuk mencatat.','Event trigger tidak dipicu untuk objek bersama seperti database, role, dan tablespace.','Event trigger yang salah dapat menggagalkan semua DDL. Untuk darurat, jalankan server dalam mode single-user, tempat event trigger tidak aktif.'],
+coba:'Coba: aktifkan log_ddl lalu jalankan tiga perintah DDL berurutan. Kemudian aktifkan block_drop dan coba DROP TABLE.',
+extra:[['Mengetahui objek yang dihapus','CREATE FUNCTION catat_drop() RETURNS event_trigger\nLANGUAGE plpgsql AS $$\nDECLARE r record;\nBEGIN\n  FOR r IN SELECT * FROM pg_event_trigger_dropped_objects() LOOP\n    RAISE NOTICE \'dihapus: % %\', r.object_type, r.object_identity;\n  END LOOP;\nEND;\n$$;\nCREATE EVENT TRIGGER log_drop ON sql_drop\n  EXECUTE FUNCTION catat_drop();'],['Membaca perintah DDL yang baru selesai','SELECT command_tag, object_identity\nFROM pg_event_trigger_ddl_commands();'],['Mematikan atau menghapus event trigger','ALTER EVENT TRIGGER block_drop DISABLE;\nDROP EVENT TRIGGER IF EXISTS block_drop;']],
+note:'pg_event_trigger_dropped_objects() hanya valid di event sql_drop, dan pg_event_trigger_ddl_commands() hanya di ddl_command_end. Keduanya dipanggil dari dalam fungsi event trigger.',link:'postgresql-event-triggers'}};
+const TABS=Object.keys(INFO);
+const QZ={
+trigger:[['Pada trigger INSERT, record mana yang tersedia di fungsi trigger?',['Hanya OLD','Hanya NEW','NEW dan OLD sama-sama berisi baris'],1,'INSERT tidak punya baris lama, jadi hanya NEW. DELETE hanya OLD, sedangkan UPDATE punya keduanya.'],['Dua trigger cocok dengan event dan tabel yang sama. Urutan eksekusinya?',['Acak','Berurutan menurut nama trigger','Menurut waktu pembuatan'],1,'PostgreSQL menjalankannya berurutan menurut nama (abjad).'],['Trigger AFTER INSERT melempar error. Bagaimana nasib baris yang baru disisipkan?',['Tetap tersimpan','Ikut dibatalkan bersama seluruh perintah','Tersimpan tetapi ditandai'],1,'Error di trigger membatalkan seluruh perintah, termasuk baris yang sudah disisipkan.']],
+before:[['Agar perubahan NEW.name di BEFORE INSERT trigger berlaku, fungsi harus...',['RETURN NEW','RETURN NULL','RETURN OLD'],0,'Baris yang dikembalikan itulah yang disimpan. NEW membawa perubahan yang dibuat.'],['BEFORE INSERT trigger tingkat baris melakukan RETURN NULL. Hasilnya?',['Error','Baris itu tidak disisipkan, tanpa error','Baris disisipkan dengan semua kolom NULL'],1,'RETURN NULL membatalkan operasi untuk baris itu secara diam-diam.'],['Mengapa BEFORE cocok untuk merapikan data?',['Karena lebih cepat','Karena baris belum tersimpan sehingga NEW masih bisa diubah','Karena tidak pernah gagal'],1,'Sebelum disimpan, NEW masih bisa dimodifikasi dan hasilnya yang ditulis ke tabel.']],
+after:[['Fungsi AFTER INSERT mengubah NEW.name. Apakah baris yang tersimpan berubah?',['Ya','Tidak, baris sudah tersimpan','Hanya jika RETURN NEW'],1,'Pada AFTER, baris sudah ditulis dan nilai kembalian diabaikan.'],['Mana yang paling cocok untuk AFTER INSERT?',['Mengubah harga sebelum disimpan','Menulis catatan ke tabel audit','Membuat nilai default'],1,'Mencatat jejak adalah efek samping setelah baris pasti tersimpan.'],['Nilai yang dikembalikan AFTER trigger tingkat baris...',['Menentukan baris yang tersimpan','Diabaikan','Wajib NEW'],1,'Nilai kembalian AFTER trigger tingkat baris diabaikan.']],
+drop:[['Apakah DROP TRIGGER ikut menghapus fungsi trigger?',['Ya','Tidak, fungsi tetap ada','Hanya jika memakai CASCADE'],1,'Fungsi dihapus terpisah dengan DROP FUNCTION.'],['DROP TRIGGER pada nama yang tidak ada, tanpa IF EXISTS, menghasilkan?',['Error','NOTICE saja','Tidak terjadi apa-apa'],0,'Tanpa IF EXISTS, nama yang tidak ada menimbulkan error.'],['Mengapa DROP TRIGGER butuh klausa ON nama_tabel?',['Nama trigger hanya unik di dalam satu tabel','Agar lebih cepat','Hanya aturan gaya penulisan'],0,'Dua tabel boleh punya trigger bernama sama, jadi tabelnya harus disebut.']],
+disable:[['Apa beda DISABLE TRIGGER dan DROP TRIGGER?',['Tidak ada bedanya','DISABLE menyimpan definisi sehingga bisa di-ENABLE lagi','DISABLE menghapus fungsinya'],1,'Trigger yang dinonaktifkan tetap terdaftar di tabel.'],['Trigger audit dimatikan, INSERT dijalankan, lalu trigger dihidupkan lagi. Apakah baris itu tercatat?',['Ya, otomatis','Tidak, baris lama tidak diproses ulang'],1,'Trigger hanya bereaksi pada perintah yang berjalan saat ia aktif.'],['DISABLE TRIGGER USER mematikan?',['Hanya trigger buatan pengguna','Semua trigger termasuk internal foreign key','Hanya event trigger'],0,'USER tidak menyentuh trigger sistem. ALL ikut mematikan trigger internal.']],
+event:[['Event trigger dipicu oleh...',['INSERT, UPDATE, DELETE','Perintah DDL seperti CREATE, ALTER, DROP','Perintah SELECT'],1,'Event trigger bereaksi pada perubahan struktur, bukan data.'],['Event mana yang berjalan sebelum perintah DDL dieksekusi?',['ddl_command_start','ddl_command_end','sql_drop'],0,'ddl_command_start berjalan lebih dulu dan dapat menolak perintah.'],['Event trigger dibuat pada level...',['Tabel','Database','Kolom'],1,'Event trigger berlaku untuk seluruh database, bukan tabel tertentu.']]};
+
+/* ---------- tantangan ---------- */
+const CH={
+ trigger:[
+  {k:'t1',q:'Pasang trigger AFTER UPDATE dengan trg_log_price, lalu ubah harga satu produk. price_audit mendapat baris PRICE.',t:()=>st.A.some(a=>a.act==='PRICE'),h:'Pilih AFTER, UPDATE, trg_log_price. Jalankan UPDATE dengan harga berbeda dari harga sekarang.'},
+  {k:'t2',q:'Picu error "record old is not assigned yet": pasang trg_log_price sebagai BEFORE INSERT lalu jalankan INSERT.',t:()=>!!flags.rec,h:'trg_log_price memakai OLD, yang tidak ada pada INSERT.'}],
+ before:[
+  {k:'b1',q:'Pasang BEFORE INSERT dengan trg_normalize, lalu INSERT nama " kopi arabika ". Nama tersimpan sebagai Kopi Arabika.',t:()=>!!flags.norm&&st.P.some(p=>p.name==='Kopi Arabika'),h:'Pasang trigger, lalu Jalankan INSERT dengan isian bawaan.'},
+  {k:'b2',q:'Picu error: INSERT harga negatif saat trg_normalize aktif. Baris tidak tersimpan.',t:()=>!!flags.neg,h:'Isi price -500 pada INSERT dengan trigger trg_normalize terpasang.'}],
+ after:[
+  {k:'a1',q:'Pasang AFTER INSERT dengan trg_log_insert, lalu INSERT satu baris. price_audit terisi.',t:()=>st.A.some(a=>a.act==='INSERT'),h:'Pilih trg_log_insert, pasang, lalu jalankan INSERT.'},
+  {k:'a2',q:'Pasang trg_normalize sebagai AFTER INSERT dan INSERT nama yang berantakan. Lihat bahwa nama tidak dirapikan.',t:()=>!!flags.afterIgn,h:'Pilih fungsi trg_normalize, pasang, lalu INSERT dengan nama " kopi arabika ".'}],
+ drop:[
+  {k:'d1',q:'Hapus sebuah trigger dengan DROP TRIGGER.',t:()=>!!flags.dropped,h:'Pasang trigger contoh dulu, lalu DROP dengan nama yang ada.'},
+  {k:'d2',q:'Picu error dengan DROP TRIGGER pada nama yang tidak ada, tanpa IF EXISTS.',t:()=>!!flags.dropErr,h:'Biarkan IF EXISTS tidak dicentang dan isi nama sembarang.'}],
+ disable:[
+  {k:'x1',q:'Matikan semua trigger dengan DISABLE TRIGGER ALL, lalu INSERT tanpa meninggalkan catatan audit.',t:()=>!!flags.bulk,h:'Pasang trigger contoh, DISABLE dengan nama ALL, lalu INSERT.'},
+  {k:'x2',q:'Matikan satu trigger, lalu hidupkan lagi dengan ENABLE TRIGGER.',t:()=>!!flags.reen,h:'DISABLE dengan nama trigger, kemudian ENABLE dengan nama yang sama.'}],
+ event:[
+  {k:'e1',q:'Aktifkan event trigger block_drop, lalu coba DROP TABLE dan lihat perintah ditolak.',t:()=>!!flags.blocked,h:'Centang block_drop, pilih DROP TABLE temp_report, jalankan.'},
+  {k:'e2',q:'Aktifkan log_ddl dan jalankan dua perintah DDL. Tabel ddl_log berisi dua baris atau lebih.',t:()=>st.D.length>=2,h:'Centang log_ddl, jalankan CREATE TABLE lalu ALTER TABLE.'}]};
+
+/* ---------- state ---------- */
+function init(){st={P:[{id:1,name:'Teh Hijau',price:15000},{id:2,name:'Kopi Hitam',price:20000}],nP:3,A:[],nA:1,T:[],D:[],et:{log_ddl:false,block_drop:false},temp:false};
+ logs=[];flags={};mk=[];mA=[];CR={};QA={};
+ F={tm:'BEFORE',ev:'INSERT',fn:'trg_normalize',nm:'',auto:true,dk:'INSERT',in:' kopi arabika ',ip:'25000',ui:'1',up:'18000',di:'2',ma:'DISABLE',mn:'',ie:false,dd:'CREATE TABLE temp_report (id INT)'}}
+const DDLS=['CREATE TABLE temp_report (id INT)','ALTER TABLE temp_report ADD COLUMN note TEXT','DROP TABLE temp_report'];
+const nameOf=()=>`${F.fn.replace('trg_','')}_${F.tm.toLowerCase()}_${F.ev.toLowerCase()}`;
+function fix(){const c=CFG[tab];if(c.c){['tm','ev','fn'].forEach(k=>{if(!c.c[k].includes(F[k]))F[k]=c.c[k][0]});if(F.auto)F.nm=nameOf()}
+ if(c.d&&!c.d.includes(F.dk))F.dk=c.d[0];if(c.m&&!c.m.includes(F.ma))F.ma=c.m[0]}
+const q=s=>String(s).replace(/'/g,"''");
+function sqlC(){const F1=FN[F.fn];return`CREATE FUNCTION ${F.fn}() RETURNS TRIGGER\nLANGUAGE plpgsql AS $$\nBEGIN\n  ${F1.body}\nEND;\n$$;\n\nCREATE TRIGGER ${F.nm||'...'}\n  ${F.tm} ${F.ev} ON products\n  FOR EACH ROW\n  EXECUTE FUNCTION ${F.fn}();`}
+function sqlD(){const k=F.dk;return k==='INSERT'?`INSERT INTO products(name, price)\nVALUES ('${q(F.in)}', ${F.ip||'...'});`:k==='UPDATE'?`UPDATE products SET price = ${F.up||'...'}\nWHERE id = ${F.ui||'...'};`:`DELETE FROM products\nWHERE id = ${F.di||'...'};`}
+function sqlM(){const a=F.ma;return a==='DROP'?`DROP TRIGGER ${F.ie?'IF EXISTS ':''}${F.mn||'...'} ON products;`:`ALTER TABLE products\n${a} TRIGGER ${F.mn||'...'};`}
+function sqlE(){const E={log_ddl:`CREATE FUNCTION log_ddl() RETURNS event_trigger ... INSERT INTO ddl_log(tag) VALUES (TG_TAG) ...;\nCREATE EVENT TRIGGER log_ddl ON ddl_command_end\n  EXECUTE FUNCTION log_ddl();`,block_drop:`CREATE FUNCTION abort_drop() RETURNS event_trigger ... RAISE EXCEPTION 'DROP TABLE tidak diizinkan' ...;\nCREATE EVENT TRIGGER block_drop ON ddl_command_start\n  WHEN TAG IN ('DROP TABLE')\n  EXECUTE FUNCTION abort_drop();`};
+ const on=Object.keys(E).filter(k=>st.et[k]);return on.map(k=>E[k]).join('\n\n')+(on.length?'\n\n':'')+'-- perintah yang dijalankan:\n'+F.dd+';'}
+function L(s,e,m,steps){logs.unshift({s,e,m,steps:steps||[]});render()}
+
+/* ---------- aksi simulasi ---------- */
+function create(){const s=sqlC(),n=F.nm;let e=null;
+ if(!/^[a-z_][a-z0-9_]*$/.test(n))e='syntax error: nama trigger harus huruf kecil, angka, atau _';
+ else if(st.T.some(t=>t.name===n))e=`trigger "${n}" for relation "products" already exists`;
+ else st.T.push({name:n,timing:F.tm,event:F.ev,fn:F.fn,on:true});
+ L(s,e,'CREATE TRIGGER')}
+function seed(){const added=[];SEED.forEach(r=>{if(!st.T.some(t=>t.name===r[0])){st.T.push({name:r[0],timing:r[1],event:r[2],fn:r[3],on:true});added.push(r[0])}});
+ L(added.map(n=>{const r=SEED.find(x=>x[0]===n);return`CREATE TRIGGER ${n} ${r[1]} ${r[2]} ON products ... EXECUTE FUNCTION ${r[3]}();`}).join('\n')||'-- trigger contoh sudah terpasang',null,added.length?'CREATE TRIGGER x '+added.length:'tidak ada yang ditambahkan')}
+function dml(){const k=F.dk,s=sqlD(),snapP=JSON.stringify(st.P),snapA=JSON.stringify(st.A),steps=[],a0=st.nA;mk=[];mA=[];let m='';
+ const fire=(tm,N,O)=>st.T.filter(t=>t.on&&t.timing===tm&&t.event===k).sort(byName).forEach(t=>{const f=FN[t.fn];
+  if(f.needs.includes('new')&&!N)throw new Error('record "new" is not assigned yet\nDETAIL: The tuple structure of a not-yet-assigned record is indeterminate.');
+  if(f.needs.includes('old')&&!O)throw new Error('record "old" is not assigned yet\nDETAIL: The tuple structure of a not-yet-assigned record is indeterminate.');
+  steps.push(`${tm} ${k}: ${t.name} memanggil ${t.fn}()`);f.run({op:k,timing:tm,NEW:N,OLD:O,say:x=>steps.push('    '+x)})});
+ try{
+  if(k==='INSERT'){const p=Number(F.ip);if(!F.in.trim())throw new Error('isi name terlebih dahulu');if(F.ip.trim()===''||isNaN(p))throw new Error(`invalid input syntax for type numeric: "${F.ip}"`);
+   const bulk=st.T.length>0&&!st.T.some(t=>t.on);const r={id:st.nP++,name:F.in,price:p};fire('BEFORE',r,null);st.P.push(r);steps.push(`baris disimpan: (${r.id}, '${r.name}', ${r.price})`);fire('AFTER',{...r},null);mk=[r.id];if(bulk)flags.bulk=true;m='INSERT 0 1'}
+  else{const id=Number(k==='UPDATE'?F.ui:F.di),r=st.P.find(x=>x.id===id);
+   if(!r){m=k+' 0';steps.push('tidak ada baris yang cocok, trigger tidak dipicu')}
+   else if(k==='UPDATE'){const p=Number(F.up);if(F.up.trim()===''||isNaN(p))throw new Error(`invalid input syntax for type numeric: "${F.up}"`);const o={...r},n={...r,price:p};fire('BEFORE',n,o);Object.assign(r,n);steps.push('baris diperbarui');fire('AFTER',{...r},o);mk=[id];m='UPDATE 1'}
+   else{const o={...r};fire('BEFORE',null,o);st.P=st.P.filter(x=>x!==r);steps.push('baris dihapus');fire('AFTER',null,o);m='DELETE 1'}}
+ }catch(e){st.P=JSON.parse(snapP);st.A=JSON.parse(snapA);mk=[];mA=[];steps.push('Dibatalkan (rollback): tidak ada perubahan yang tersimpan');if(/record "(old|new)"/.test(e.message))flags.rec=true;return L(s,e.message,'',steps)}
+ mA=st.A.filter(x=>x.id>=a0).map(x=>x.id);L(s,null,m,steps)}
+function manage(){const s=sqlM(),a=F.ma,n=F.mn.trim().toLowerCase(),T=st.T;let e=null,m='';
+ if(a==='DROP'){const i=T.findIndex(t=>t.name===n);if(i>=0){T.splice(i,1);flags.dropped=true;m='DROP TRIGGER'}else if(F.ie)m=`NOTICE: trigger "${n}" for relation "products" does not exist, skipping\nDROP TRIGGER`;else{e=`trigger "${n}" for table "products" does not exist`;flags.dropErr=true}}
+ else if(n==='all'||n==='user'){T.forEach(t=>t.on=a==='ENABLE');m='ALTER TABLE'}
+ else{const t=T.find(t=>t.name===n);if(t){if(a==='ENABLE'&&!t.on)flags.reen=true;t.on=a==='ENABLE';m='ALTER TABLE'}else e=`trigger "${n}" for table "products" does not exist`}
+ L(s,e,m)}
+function ddl(){const s=sqlE(),c=F.dd,tag=c.split(' ').slice(0,2).join(' ');let e=null;
+ if(tag==='DROP TABLE'&&st.et.block_drop){flags.blocked=true;e='DROP TABLE tidak diizinkan\nCONTEXT: PL/pgSQL function abort_drop() (event ddl_command_start)'}
+ else if(tag==='CREATE TABLE'&&st.temp)e='relation "temp_report" already exists';
+ else if(tag!=='CREATE TABLE'&&!st.temp)e='relation "temp_report" does not exist';
+ else{st.temp=tag!=='DROP TABLE';if(st.et.log_ddl)st.D.push({id:st.D.length+1,tag})}
+ L(s,e,tag+(st.et.log_ddl&&!e?'\n(ddl_command_end: log_ddl mencatat perintah ini)':''))}
+function toggleEt(k,on){st.et[k]=on;const ev=k==='log_ddl'?'ddl_command_end':'ddl_command_start';
+ L(on?`CREATE EVENT TRIGGER ${k} ON ${ev} ...;`:`DROP EVENT TRIGGER ${k};`,null,on?'CREATE EVENT TRIGGER':'DROP EVENT TRIGGER')}
+
+/* ---------- tampilan ---------- */
+const opts=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+const sel=(k,a)=>`<select data-f="${k}">${opts(a,F[k])}</select>`;
+const txt=(k,cls)=>`<input type="text" data-f="${k}" value="${h(F[k])}"${cls?` class="${cls}"`:''} autocomplete="off" spellcheck="false">`;
+function stepC(c){return`<div class="step"><h3>Pasang trigger</h3><div class="row"><label>waktu ${sel('tm',c.tm)}</label><label>event ${sel('ev',c.ev)}</label><label>fungsi ${sel('fn',c.fn)}</label><label>nama ${txt('nm')}</label></div>
+<pre id="sqlc">${hl(sqlC())}</pre><div class="row"><button class="btn p" data-a="create" type="button">Pasang trigger</button>${CFG[tab].seed?'<button class="btn" data-a="seed" type="button">Pasang 3 trigger contoh</button>':''}</div></div>`}
+function stepD(ds){const k=F.dk;return`<div class="step"><h3>Jalankan perintah</h3><div class="row"><label>perintah ${sel('dk',ds)}</label>${k==='INSERT'?`<label>name ${txt('in')}</label><label>price ${txt('ip','sn')}</label>`:k==='UPDATE'?`<label>id ${txt('ui','sn')}</label><label>price baru ${txt('up','sn')}</label>`:`<label>id ${txt('di','sn')}</label>`}</div>
+<pre id="sqld">${hl(sqlD())}</pre><div class="row"><button class="btn p" data-a="dml" type="button">Jalankan</button></div></div>`}
+function stepM(ms){return`<div class="step"><h3>${ms.includes('DROP')?'Hapus trigger':'Nonaktifkan atau aktifkan trigger'}</h3><div class="row"><label>perintah ${sel('ma',ms)}</label><label>trigger <input type="text" data-f="mn" value="${h(F.mn)}" list="tl" placeholder="${ms.includes('DROP')?'nama trigger':'nama, ALL, atau USER'}" autocomplete="off" spellcheck="false"></label><datalist id="tl">${st.T.map(t=>`<option value="${h(t.name)}"></option>`).join('')}${ms.includes('DROP')?'':'<option value="ALL"></option><option value="USER"></option>'}</datalist>${ms.includes('DROP')?`<label class="chk"><input type="checkbox" data-f="ie"${F.ie?' checked':''}> IF EXISTS</label>`:''}</div>
+<pre id="sqlm">${hl(sqlM())}</pre><div class="row"><button class="btn p" data-a="manage" type="button">Jalankan</button></div></div>`}
+function stepE(){return`<div class="step"><h3>Event trigger dan perintah DDL</h3><div class="row"><label class="chk"><input type="checkbox" data-e="log_ddl"${st.et.log_ddl?' checked':''}> log_ddl (ddl_command_end)</label><label class="chk"><input type="checkbox" data-e="block_drop"${st.et.block_drop?' checked':''}> block_drop (ddl_command_start)</label><label>perintah <select data-f="dd">${opts(DDLS,F.dd)}</select></label></div>
+<pre id="sqle">${hl(sqlE())}</pre><div class="row"><button class="btn p" data-a="ddl" type="button">Jalankan DDL</button></div></div>`}
+const tbl=(title,dot,head,rows,empty)=>`<div class="tbl"><div class="tt"><span class="dot ${dot}"></span>${title}</div><div class="scroll"><table><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}" class="null">${empty}</td></tr>`}</tbody></table></div></div>`;
+function data(){const c=CFG[tab];
+ if(c.e){const ets=Object.keys(st.et).filter(k=>st.et[k]);
+  return`<div class="labgrid">${tbl('event trigger aktif','l',['nama','event','filter'],ets.map(k=>`<tr><td>${k}</td><td>${k==='log_ddl'?'ddl_command_end':'ddl_command_start'}</td><td>${k==='block_drop'?'DROP TABLE':'semua perintah'}</td></tr>`),'tidak ada')}${tbl('ddl_log','m',['id','tag'],st.D.map(r=>`<tr><td>${r.id}</td><td>${h(r.tag)}</td></tr>`),'kosong')}</div><p class="sm">Tabel temp_report: ${st.temp?'ada':'belum ada'}</p>`}
+ return`<div class="labgrid">${tbl('products','l',['id','name','price'],st.P.map(r=>`<tr class="${mk.includes(r.id)?'new':''}"><td>${r.id}</td><td>${h(r.name)}</td><td>${r.price}</td></tr>`),'kosong')}
+${tbl('price_audit','m',['id','product_id','action','old_price','new_price'],st.A.map(r=>`<tr class="${mA.includes(r.id)?'new':''}"><td>${r.id}</td><td>${r.pid}</td><td>${r.act}</td><td>${nv(r.o)}</td><td>${nv(r.n)}</td></tr>`),'kosong')}
+${tbl('trigger pada products','r',['nama','kapan','fungsi','status'],st.T.map(t=>`<tr class="${t.on?'':'off'}"><td>${h(t.name)}</td><td>${t.timing} ${t.event}</td><td>${t.fn}</td><td>${t.on?'aktif':'nonaktif'}</td></tr>`),'belum ada trigger')}</div>
+<div class="legend"><span><i style="background:var(--m-bg);border:1px solid var(--m)"></i>baris baru atau berubah</span><span><i style="background:var(--surface2);border:1px solid var(--line)"></i>trigger nonaktif (dicoret)</span></div>`}
+function logHtml(){return`<div class="tbl"><div class="tt"><span class="dot l"></span>jejak eksekusi (terbaru di atas)</div><div class="logbox" aria-live="polite">${logs.length?logs.map(x=>`<div class="ent">${hl(x.s)}${x.steps.length?'\n<span class="stp">'+x.steps.map(h).join('\n')+'</span>':''}\n${x.e?`<span class="er">ERROR: ${h(x.e)}</span>`:`<span class="okk">${h(x.m)}</span>`}</div>`).join(''):'<div class="ent stp">Belum ada perintah. Pasang trigger lalu jalankan perintah.</div>'}</div></div>`}
+function lab(){const c=CFG[tab];return`<section class="card"><h2>Lab</h2><div class="steps">${c.c?stepC(c.c):''}${c.d?stepD(c.d):''}${c.m?stepM(c.m):''}${c.e?stepE():''}</div>${data()}${logHtml()}</section>`}
+function chal(){return`<section class="card"><h2>Tantangan</h2><p class="why">Kerjakan di lab di atas, lalu tekan Cek.</p>${CH[tab].map((c,i)=>{const r=CR[c.k];return`<div class="ch"><button class="btn" data-a="chk" data-k="${c.k}" type="button">Cek</button><div><p>${i+1}. ${c.q}</p><p class="why" aria-live="polite">${r===undefined?'':r?'<span class="fb-ok">Benar.</span>':`<span class="fb-no">Belum tepat.</span> ${c.h}`}</p></div></div>`}).join('')}</section>`}
+function quiz(){return`<section class="card"><h2>Uji pemahaman</h2>${QZ[tab].map((q,i)=>{const k=tab+i,a=QA[k];return`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'right':j===a?'wrong':''}" data-a="ans" data-k="${k}" data-o="${j}" type="button" ${a==null?'':'disabled'}>${o}</button>`).join('')}${a==null?'':`<p class="why"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`}</div>`}).join('')}</section>`}
+function page(){const i=INFO[tab];return`<div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="sm"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>${lab()}${chal()}
+<section class="card"><h2>Pola lain yang sering dipakai</h2>${i.extra.map(e=>`<div class="pat"><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}<p class="sm">${i.note}</p></section>${quiz()}`}
+$('tabs').innerHTML=TABS.map(k=>`<button class="tab" data-a="tab" data-t="${k}" type="button">${INFO[k].t}</button>`).join('');
+function render(){fix();const ae=document.activeElement,fk=ae&&ae.dataset&&(ae.dataset.f||ae.dataset.e);
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));
+ $('app').innerHTML=page();
+ if(fk&&ae.tagName!=='INPUT'||fk&&ae.type==='checkbox'){const n=document.querySelector(`[data-f="${ae.dataset.f}"],[data-e="${ae.dataset.e}"]`);if(n)n.focus()}}
+function updSql(){fix();[['sqlc',sqlC],['sqld',sqlD],['sqlm',sqlM],['sqle',sqlE]].forEach(([id,f])=>{const e=$(id);if(e)e.innerHTML=hl(f())})}
+function go(t){tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render()}
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(!el)return;const a=el.dataset.a;
+ if(a==='tab')return go(el.dataset.t);
+ if(a==='create')create();else if(a==='seed')seed();else if(a==='dml')dml();else if(a==='manage')manage();else if(a==='ddl')ddl();
+ else if(a==='chk'){const c=CH[tab].find(x=>x.k===el.dataset.k);CR[c.k]=!!c.t();render()}
+ else if(a==='ans'){QA[el.dataset.k]=+el.dataset.o;render()}});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.e){toggleEt(el.dataset.e,el.checked);return}
+ const k=el.dataset.f;if(!k)return;F[k]=el.type==='checkbox'?el.checked:el.value;
+ if(k==='nm')F.auto=false;
+ if(['tm','ev','fn'].includes(k)&&F.auto)F.nm=nameOf();
+ if(el.tagName==='SELECT'||el.type==='checkbox'){render()}else updSql()});
+$('reset').addEventListener('click',()=>{init();render()});
+window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==tab){tab=t;render()}});
+init();
+go(TABS.includes(location.hash.slice(1))?location.hash.slice(1):'trigger');
+</script></body></html>

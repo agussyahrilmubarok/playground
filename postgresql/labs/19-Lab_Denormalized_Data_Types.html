@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 19: Denormalized Data Types</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar tipe data non-atomik PostgreSQL: composite type, DROP TYPE, array, XML, enum, JSON dan JSONB, serta CAST. Coba operator dan fungsi pada data contoh, lihat hasil dan error yang disimulasikan, dan kerjakan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+select,input[type=number],input[type=text],textarea{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+input[type=number]{width:96px}
+input[type=text]{width:200px}
+textarea{width:100%;min-height:64px;resize:vertical}
+.tt{font:500 .82rem var(--fm);color:var(--muted)}
+.badge.w{background:var(--r-bg);color:var(--r)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:.9rem;font-family:var(--fm)}
+.narr.ok{background:var(--m-bg)}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--warn-bg);color:var(--warn);font-family:var(--fm)}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 19 dari 20 · PostgreSQL</p><h1>Denormalized Data Types</h1>
+<p class="intro">Pelajari tipe data yang menyimpan banyak nilai dalam satu kolom: composite, array, XML, enum, dan JSON, ditambah DROP TYPE dan CAST. Semua dijalankan sebagai simulasi di halaman ini.</p></div>
+<div class="row"><button class="btn" data-a="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="18-Lab_Index.html">← Lab 18: Index</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="20-Lab_Triggers.html">Lab 20: Triggers →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const mkS=()=>({comp:{op:'field',city:'Bandung',jalan:'Jl. Sudirman 5',kota:'Jakarta',pos:'10220'},
+drop:{types:[{n:'alamat',d:'column alamat of table pelanggan'},{n:'status_pesanan',d:'column status of table pesanan'},{n:'koordinat',d:null}],sel:[],ife:false,cas:'0',ghost:false,out:[]},
+arr:{op:'any',t:'panas',t2:'',i:1},xml:{xp:'/produk/nama/text()',val:'<produk><nama>Teh Tarik</nama><harga>18000</harga></produk>'},
+enm:{op:'ord',x:'dikirim',vals:['baru','diproses','dikirim','selesai'],rows:[['#101','diproses'],['#102','baru'],['#103','selesai'],['#104','dikirim'],['#105','baru']],nv:'dibatalkan',pos:'(di akhir)',ine:false,ins:'diproses',out:[]},
+js:{op:'a1',k:'harga',path:'stok,toko',idx:0,frag:'{"tag": ["minuman"]}',raw:'{"b": 1, "a": 2, "a": 3}'},cast:{src:'text',val:'123',to:'integer'}});
+let S=mkS(),tab='comp',QA={};
+const $=id=>document.getElementById(id),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('[^']*')|\b(CREATE|TYPE|AS|ENUM|SELECT|FROM|WHERE|ORDER|BY|ROW|ANY|ARRAY|UNNEST|DROP|IF|EXISTS|CASCADE|RESTRICT|ALTER|ADD|VALUE|AFTER|NOT|INSERT|INTO|VALUES|CAST|GROUP|NULL|COUNT|TABLE|XMLELEMENT|XMLATTRIBUTES|NAME|UPDATE|SET)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const nv=v=>v==null?'<span class="null">NULL</span>':typeof v==='boolean'?String(v):h(v);
+const T=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(v=>`<td>${nv(v)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="sm">Tidak ada baris.</td></tr>`}</tbody></table></div>`;
+const inp=(k,l,t='text')=>`<label>${l}: <input type="${t}" data-a="set" data-k="${k}" ${t==='number'?'data-n="1" ':''}value="${h(S[tab][k])}" spellcheck="false"></label>`;
+const slc=(k,l,o)=>`<label>${l}: <select data-a="set" data-k="${k}">${o.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return`<option value="${h(v)}"${v===String(S[tab][k])?' selected':''}>${h(t)}</option>`}).join('')}</select></label>`;
+const res=(sql,cols,rows,err)=>`<pre>${hl(sql)}</pre>${err?`<div class="msg">${err}</div>`:`<div class="tt">hasil</div>${T(cols,rows)}`}`;
+const lines=o=>o.map(x=>x[0]==='E'?`<div class="msg"><b>ERROR:</b> ${x[1]}</div>`:`<div class="narr ${x[0]==='O'?'ok':''}">${x[0]==='N'?'NOTICE: ':''}${x[1]}</div>`).join('');
+/* ===== COMPOSITE ===== */
+const PEL=[['Sari',['Jl. Merdeka 10','Bandung','40111']],['Budi',['Jl. Sudirman 5','Jakarta','10220']],['Dewi',['Jl. Malioboro 3','Yogyakarta','55213']],['Andi',['Jl. Asia Afrika 8','Bandung','40112']]];
+const qc=v=>/[\s,()"]|^$/.test(v)?`"${v}"`:v,cf=a=>`(${a.map(qc).join(',')})`;
+function labComp(){const s=S.comp,a=[s.jalan,s.kota,s.pos],o=s.op;let r;
+if(o==='all')r=['SELECT nama, alamat\nFROM pelanggan;',['nama','alamat'],PEL.map(p=>[p[0],cf(p[1])])];
+if(o==='field')r=['SELECT nama, (alamat).kota\nFROM pelanggan;',['nama','kota'],PEL.map(p=>[p[0],p[1][1]])];
+if(o==='star')r=['SELECT nama, (alamat).*\nFROM pelanggan;',['nama','jalan','kota','kode_pos'],PEL.map(p=>[p[0],...p[1]])];
+if(o==='where')r=[`SELECT nama\nFROM pelanggan\nWHERE (alamat).kota = '${s.city}';`,['nama'],PEL.filter(p=>p[1][1]===s.city).map(p=>[p[0]])];
+if(o==='row')r=[`SELECT nama\nFROM pelanggan\nWHERE alamat = ROW('${a[0]}', '${a[1]}', '${a[2]}');`,['nama'],PEL.filter(p=>p[1].join('|')===a.join('|')).map(p=>[p[0]])];
+if(o==='nopar')r=['SELECT nama, alamat.kota\nFROM pelanggan;',[],[],'missing FROM-clause entry for table "alamat"<br>HINT: bungkus kolom dengan tanda kurung, yaitu (alamat).kota. Tanpa kurung, PostgreSQL mengira alamat adalah nama tabel.'];
+return`<section class="card"><h2>Lab</h2><pre>${hl("CREATE TYPE alamat AS (\n  jalan    text,\n  kota     text,\n  kode_pos text\n);\n\nCREATE TABLE pelanggan (nama text, alamat alamat);")}</pre>
+<div class="row">${slc('op','Query',[['all','Lihat kolom komposit utuh'],['field','Ambil satu field: (alamat).kota'],['star','Ekspansi semua field: (alamat).*'],['where','Filter pada field'],['row','Bandingkan dengan ROW(...)'],['nopar','Lupa tanda kurung']])}${o==='where'?slc('city','Kota',['Bandung','Jakarta','Yogyakarta']):''}</div>${res(...r)}
+<hr><h3>Menyusun nilai komposit</h3><div class="row">${inp('jalan','jalan')}${inp('kota','kota')}${inp('pos','kode_pos')}</div>
+<pre>${hl(`-- bentuk ROW\nINSERT INTO pelanggan VALUES ('Rina', ROW('${a[0]}', '${a[1]}', '${a[2]}'));\n-- bentuk literal teks\nINSERT INTO pelanggan VALUES ('Rina', '${cf(a)}');`)}</pre><p class="sm">Pada literal teks, nilai yang mengandung spasi atau koma dibungkus tanda kutip ganda, seperti yang PostgreSQL tampilkan.</p></section>`}
+/* ===== DROP TYPE ===== */
+function runDrop(){const s=S.drop,t=s.types.filter(x=>s.sel.includes(x.n)),out=[],cas=s.cas==='1';if(!t.length&&!s.ghost)return[['E','Pilih minimal satu tipe untuk dihapus.']];
+if(s.ghost){if(!s.ife)return[['E','type "tipe_tidak_ada" does not exist']];out.push(['N','type "tipe_tidak_ada" does not exist, skipping'])}
+for(const x of t){if(x.d){if(!cas)return[['E',`cannot drop type ${x.n} because other objects depend on it<br>DETAIL: ${x.d} depends on type ${x.n}<br>HINT: Use DROP ... CASCADE to drop the dependent objects too.`]];out.push(['N',`drop cascades to ${x.d}. Kolom itu beserta seluruh isinya ikut terhapus.`])}}
+s.types=s.types.filter(x=>!s.sel.includes(x.n));s.sel=[];out.push(['O','DROP TYPE']);return out}
+function labDrop(){const s=S.drop,L=[...s.types.filter(x=>s.sel.includes(x.n)).map(x=>x.n),...(s.ghost?['tipe_tidak_ada']:[])];
+return`<section class="card"><h2>Lab</h2><div class="scroll"><table><thead><tr><th></th><th>tipe</th><th>dipakai oleh</th></tr></thead><tbody>${s.types.length?s.types.map(x=>`<tr><td class="cb"><input type="checkbox" data-a="dchk" data-n="${x.n}" ${s.sel.includes(x.n)?'checked':''} aria-label="Pilih ${x.n}"></td><td>${x.n}</td><td>${x.d?`<span class="badge w">${x.d}</span>`:'<span class="badge">tidak ada</span>'}</td></tr>`).join(''):'<tr><td colspan="3" class="sm">Semua tipe sudah dihapus. Klik Reset data.</td></tr>'}</tbody></table></div>
+<div class="row"><label class="chk"><input type="checkbox" data-a="dghost" ${s.ghost?'checked':''}> Tambahkan tipe_tidak_ada</label><label class="chk"><input type="checkbox" data-a="dife" ${s.ife?'checked':''}> IF EXISTS</label>${slc('cas','Ketergantungan',[['0','RESTRICT (default)'],['1','CASCADE']]).replace('data-a="set" data-k="cas"','data-a="dcas"')}</div>
+<pre>${hl(L.length?`DROP TYPE ${s.ife?'IF EXISTS ':''}${L.join(', ')}${s.cas==='1'?' CASCADE':''};`:'-- centang tipe di tabel')}</pre><div class="row"><button class="btn p" data-a="drun" type="button">Jalankan DROP TYPE</button></div>${lines(s.out)}</section>`}
+/* ===== ARRAY ===== */
+const AR=[['Kopi Gayo',['minuman','panas','kafein']],['Teh Tarik',['minuman','manis','kafein','panas']],['Roti Bakar',['makanan','manis']],['Nasi Goreng',['makanan','pedas','panas']],['Es Jeruk',['minuman','dingin','manis']],['Air Mineral',['minuman','dingin']]];
+const TAGS=[...new Set(AR.flatMap(r=>r[1]))].sort(),fa=a=>'{'+a.join(',')+'}';
+function labArr(){const s=S.arr,o=s.op,need=[s.t,s.t2].filter(Boolean),ls=need.map(x=>`'${x}'`).join(', ');let r;
+if(o==='idx')r=[`SELECT nama, tag[${s.i}]\nFROM produk;`,['nama','tag[i]'],AR.map(x=>[x[0],x[1][s.i-1]??null])];
+if(o==='any')r=[`SELECT nama, tag\nFROM produk\nWHERE '${s.t}' = ANY(tag);`,['nama','tag'],AR.filter(x=>x[1].includes(s.t)).map(x=>[x[0],fa(x[1])])];
+if(o==='ct')r=[`SELECT nama, tag\nFROM produk\nWHERE tag @> ARRAY[${ls}];`,['nama','tag'],AR.filter(x=>need.every(n=>x[1].includes(n))).map(x=>[x[0],fa(x[1])])];
+if(o==='ov')r=[`SELECT nama, tag\nFROM produk\nWHERE tag && ARRAY[${ls}];`,['nama','tag'],AR.filter(x=>need.some(n=>x[1].includes(n))).map(x=>[x[0],fa(x[1])])];
+if(o==='len')r=['SELECT nama, cardinality(tag) AS jumlah\nFROM produk;',['nama','jumlah'],AR.map(x=>[x[0],x[1].length])];
+if(o==='un')r=['SELECT nama, UNNEST(tag) AS tag\nFROM produk;',['nama','tag'],AR.flatMap(x=>x[1].map(t=>[x[0],t]))];
+if(o==='agg')r=['SELECT t.tag, array_agg(t.nama) AS produk\nFROM (SELECT nama, UNNEST(tag) AS tag FROM produk) AS t\nGROUP BY t.tag\nORDER BY t.tag;',['tag','produk','jumlah'],TAGS.map(t=>{const n=AR.filter(x=>x[1].includes(t)).map(x=>x[0]);return[t,fa(n),n.length]})];
+return`<section class="card"><h2>Lab</h2><pre>${hl('CREATE TABLE produk (nama text, tag text[]);\nINSERT INTO produk VALUES\n  (\'Kopi Gayo\', ARRAY[\'minuman\', \'panas\', \'kafein\']),\n  (\'Roti Bakar\', \'{makanan,manis}\');')}</pre>${T(['nama','tag'],AR.map(x=>[x[0],fa(x[1])]))}
+<div class="row">${slc('op','Operasi',[['idx','Elemen ke-i: tag[i]'],['any','Cocok salah satu: = ANY(tag)'],['ct','Mengandung semua: @>'],['ov','Beririsan: &&'],['len','Jumlah elemen: cardinality'],['un','Pecah jadi baris: UNNEST'],['agg','Kumpulkan: array_agg']])}${o==='idx'?inp('i','i','number'):''}${['any','ct','ov'].includes(o)?slc('t','tag',TAGS):''}${['ct','ov'].includes(o)?slc('t2','tag kedua',[['','(tidak ada)'],...TAGS]):''}</div>${res(...r)}${o==='idx'&&s.i<1?'<div class="narr">Indeks array di PostgreSQL dimulai dari 1. Indeks 0 atau di luar jangkauan menghasilkan NULL, bukan error.</div>':''}</section>`}
+/* ===== XML ===== */
+const XD=[['<produk><nama>Kopi Gayo</nama><harga>45000</harga><tag>minuman</tag><tag>panas</tag></produk>'],['<produk><nama>Roti Bakar</nama><harga>25000</harga><tag>makanan</tag></produk>'],['<produk><nama>Es Jeruk</nama><harga>15000</harga><tag>minuman</tag><tag>dingin</tag></produk>']];
+function xp(x,q){try{const d=new DOMParser().parseFromString(x,'application/xml'),r=d.evaluate(q,d,null,XPathResult.ANY_TYPE,null),o=[];
+if(r.resultType===1)return[String(r.numberValue)];if(r.resultType===2)return[r.stringValue];if(r.resultType===3)return[String(r.booleanValue)];
+let n;while((n=r.iterateNext()))o.push(n.nodeType===3||n.nodeType===2?n.nodeValue:new XMLSerializer().serializeToString(n));return o}catch(e){return null}}
+function xv(x){try{const d=new DOMParser().parseFromString(x,'application/xml'),e=d.getElementsByTagName('parsererror')[0];return e?e.textContent.split('\n').filter(Boolean)[0].slice(0,150):null}catch(e){return'XML parser tidak tersedia'}}
+function labXml(){const s=S.xml,a=XD.map(r=>xp(r[0],s.xp)),bad=a.some(x=>x===null),ve=xv(s.val);
+const el=XD.map(r=>{const n=xp(r[0],'/produk/nama/text()'),p=xp(r[0],'/produk/harga/text()');return n&&p?[`<item harga="${p[0]}">${n[0]}</item>`]:['']});
+return`<section class="card"><h2>Lab</h2><pre>${hl('CREATE TABLE produk_xml (id int, detail xml);')}</pre>${T(['detail'],XD)}
+<h3>Membaca XML dengan xpath()</h3><div class="row">${slc('xp','Contoh XPath',['/produk/nama/text()','/produk/harga/text()','//tag/text()','/produk/tag[1]/text()','/produk/nama','count(//tag)']).replace('data-a="set" data-k="xp"','data-a="set" data-k="xp"')}${inp('xp','atau tulis sendiri')}</div>
+${res(`SELECT xpath('${s.xp}', detail) AS hasil,\n       (xpath('${s.xp}', detail))[1]::text AS pertama\nFROM produk_xml;`,['hasil (xml[])','pertama (text)'],a.map(x=>x?[fa(x),x[0]??null]:['error',null]),bad?'invalid XPath expression, atau XML parser browser tidak tersedia':'')}
+<p class="sm">Hasil xpath() selalu berupa array xml[], walau hanya satu node. Gunakan [1] untuk mengambil elemen pertama, lalu CAST ke tipe yang dibutuhkan, misalnya ::text::numeric.</p>
+<hr><h3>Membangun XML dari data relasional</h3>${res("SELECT XMLELEMENT(NAME item,\n         XMLATTRIBUTES(harga AS harga),\n         nama)\nFROM produk;",['xml'],el)}
+<hr><h3>Validasi saat INSERT</h3><textarea data-a="set" data-k="val" spellcheck="false" aria-label="Isi XML">${h(s.val)}</textarea><pre>${hl("INSERT INTO produk_xml VALUES (4, '"+s.val.replace(/'/g,"''")+"');")}</pre>${ve?`<div class="msg"><b>ERROR:</b> invalid XML content<br>DETAIL: ${h(ve)}<br>HINT: PostgreSQL menolak XML yang tidak well-formed, misalnya tag yang tidak ditutup.</div>`:'<div class="narr ok">INSERT 0 1 (XML well-formed)</div>'}</section>`}
+/* ===== ENUM ===== */
+function runEnum(k){const s=S.enm,out=[];
+if(k==='add'){const v=s.nv.trim();if(!v)return[['E','Isi nama nilai baru.']];if(s.vals.includes(v))return s.ine?[['N',`enum label "${v}" already exists, skipping`],['O','ALTER TYPE']]:[['E',`enum label "${v}" already exists<br>HINT: gunakan ADD VALUE IF NOT EXISTS.`]];
+const i=s.pos==='(di akhir)'?s.vals.length:s.vals.indexOf(s.pos)+1;s.vals.splice(i,0,v);return[['O','ALTER TYPE (nilai baru ditambahkan, urutan enum ikut berubah)']]}
+const v=s.ins.trim();if(!s.vals.includes(v))return[['E',`invalid input value for enum status_pesanan: "${h(v)}"<br>HINT: nilai yang valid: ${fa(s.vals)}`]];s.rows.push(['#'+(106+s.rows.length-5),v]);return[['O','INSERT 0 1']]}
+function labEnum(){const s=S.enm,o=s.op,ix=v=>s.vals.indexOf(v);let r;
+if(o==='ord')r=['SELECT id, status\nFROM pesanan\nORDER BY status;',[...s.rows].sort((a,b)=>ix(a[1])-ix(b[1]))];
+if(o==='txt')r=['SELECT id, status\nFROM pesanan\nORDER BY status::text;',[...s.rows].sort((a,b)=>a[1].localeCompare(b[1]))];
+if(o==='cmp')r=[`SELECT id, status\nFROM pesanan\nWHERE status >= '${s.x}'\nORDER BY status;`,s.rows.filter(a=>ix(a[1])>=ix(s.x)).sort((a,b)=>ix(a[1])-ix(b[1]))];
+return`<section class="card"><h2>Lab</h2><pre>${hl("CREATE TYPE status_pesanan AS ENUM\n  ("+s.vals.map(v=>`'${v}'`).join(', ')+");\n\nCREATE TABLE pesanan (id text, status status_pesanan);")}</pre>
+<div class="narr">SELECT enum_range(NULL::status_pesanan); = ${h(fa(s.vals))}</div>
+<div class="row">${slc('op','Query',[['ord','ORDER BY status (urutan enum)'],['txt','ORDER BY status::text (abjad)'],['cmp','WHERE status >= nilai']])}${o==='cmp'?slc('x','nilai',s.vals):''}</div>${res(r[0],['id','status'],r[1])}
+<hr><h3>Menambah nilai enum</h3><div class="row">${inp('nv','nilai baru')}${slc('pos','AFTER',['(di akhir)',...s.vals])}<label class="chk"><input type="checkbox" data-a="set" data-k="ine" ${s.ine?'checked':''}> IF NOT EXISTS</label><button class="btn p" data-a="eadd" type="button">Jalankan ALTER TYPE</button></div>
+<pre>${hl(`ALTER TYPE status_pesanan ADD VALUE ${s.ine?'IF NOT EXISTS ':''}'${s.nv}'${s.pos==='(di akhir)'?'':` AFTER '${s.pos}'`};`)}</pre>
+<h3>Menyisipkan data</h3><div class="row">${inp('ins','status')}<button class="btn" data-a="eins" type="button">Jalankan INSERT</button></div><pre>${hl(`INSERT INTO pesanan VALUES ('#106', '${s.ins}');`)}</pre>${lines(s.out)}
+<p class="sm">PostgreSQL bisa menambah nilai enum, tetapi tidak punya perintah untuk menghapus nilai dari enum yang sudah dibuat.</p></section>`}
+/* ===== JSON ===== */
+const JD=[{nama:'Kopi Gayo',harga:45000,tag:['minuman','panas'],stok:{gudang:20,toko:5}},{nama:'Roti Bakar',harga:25000,tag:['makanan'],stok:{gudang:8,toko:2},diskon:10},{nama:'Es Jeruk',harga:15000,tag:['minuman','dingin'],stok:{gudang:30,toko:12}}];
+const nz=v=>Array.isArray(v)?v.map(nz):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort((a,b)=>a.length-b.length||(a<b?-1:a>b?1:0)).map(k=>[k,nz(v[k])])):v;
+const pj=v=>v===null?'null':Array.isArray(v)?'['+v.map(pj).join(', ')+']':typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>JSON.stringify(k)+': '+pj(x)).join(', ')+'}':JSON.stringify(v);
+const txt=v=>v===undefined||v===null?null:typeof v==='string'?v:pj(v);
+const ctn=(a,b)=>Array.isArray(b)?Array.isArray(a)&&b.every(y=>a.some(x=>ctn(x,y))):b&&typeof b==='object'?a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(b).every(k=>k in a&&ctn(a[k],b[k])):a===b;
+function labJson(){const s=S.js,o=s.op;let r;const jb=v=>v===undefined?null:pj(v);
+if(o==='a1')r=[`SELECT info -> '${s.k}' AS hasil\nFROM produk;`,['hasil (jsonb)'],JD.map(d=>[jb(d[s.k])])];
+if(o==='a2')r=[`SELECT info ->> '${s.k}' AS hasil\nFROM produk;`,['hasil (text)'],JD.map(d=>[txt(d[s.k])])];
+if(o==='pt')r=[`SELECT info #>> '{${s.path}}' AS hasil\nFROM produk;`,['hasil (text)'],JD.map(d=>[txt(s.path.split(',').map(x=>x.trim()).reduce((a,k)=>a==null?undefined:a[k],d))])];
+if(o==='ix')r=[`SELECT info -> 'tag' ->> ${s.idx} AS hasil\nFROM produk;`,['hasil (text)'],JD.map(d=>[txt(d.tag[s.idx])])];
+if(o==='hk')r=[`SELECT info ->> 'nama' AS nama\nFROM produk\nWHERE info ? '${s.k}';`,['nama'],JD.filter(d=>s.k in d).map(d=>[d.nama])];
+if(o==='ct'){let f;try{f=JSON.parse(s.frag)}catch(e){r=[`SELECT info ->> 'nama' AS nama\nFROM produk\nWHERE info @> '${s.frag}';`,[],[],`invalid input syntax for type json<br>DETAIL: ${h(e.message)}`]}
+if(!r)r=[`SELECT info ->> 'nama' AS nama\nFROM produk\nWHERE info @> '${s.frag}';`,['nama'],JD.filter(d=>ctn(d,f)).map(d=>[d.nama])]}
+let raw,rv=null,re='';try{rv=JSON.parse(s.raw)}catch(e){re=h(e.message)}
+return`<section class="card"><h2>Lab</h2><pre>${hl("CREATE TABLE produk (id serial, info jsonb);")}</pre>${T(['info (jsonb)'],JD.map(d=>[pj(d)]))}
+<div class="row">${slc('op','Operator',[['a1','-> (hasil jsonb)'],['a2','->> (hasil teks)'],['pt','#>> (path, teks)'],['ix','elemen array: -> lalu ->>'],['ct','@> (mengandung)'],['hk','? (punya key)']])}${['a1','a2','hk'].includes(o)?inp('k','key'):''}${o==='pt'?inp('path','path (pisah koma)'):''}${o==='ix'?inp('idx','indeks (mulai 0)','number'):''}${o==='ct'?inp('frag','fragmen JSON'):''}</div>${res(...r)}
+<p class="sm">-> mengembalikan jsonb, sehingga string tampil dengan tanda kutip. ->> mengembalikan teks biasa, dan itulah yang biasanya dibutuhkan untuk WHERE, ORDER BY, atau CAST. Key atau elemen yang tidak ada menghasilkan NULL.</p>
+<hr><h3>json atau jsonb?</h3><textarea data-a="set" data-k="raw" spellcheck="false" aria-label="Isi JSON">${h(s.raw)}</textarea>
+${re?`<div class="msg"><b>ERROR:</b> invalid input syntax for type json<br>DETAIL: ${re}</div>`:`<div class="scroll"><table><thead><tr><th>tipe</th><th>disimpan sebagai</th></tr></thead><tbody><tr><td>json</td><td>${h(s.raw.trim())}</td></tr><tr><td>jsonb</td><td>${h(pj(nz(rv)))}</td></tr></tbody></table></div>`}
+<p class="sm">json menyimpan teks apa adanya, termasuk urutan key dan key ganda. jsonb mengurai dan menyimpan bentuk biner: key ganda dibuang (yang terakhir menang), spasi dirapikan, dan bisa diberi index GIN.</p></section>`}
+/* ===== CAST ===== */
+function cv(src,val,to){const q=`"${val}"`,isT=src==='text',num=+val,ok=/^\s*[+-]?\d+\s*$/.test(val);
+if(!isT&&(val.trim()===''||isNaN(num)))return{e:'Isi angka yang valid untuk sumber bertipe angka.'};
+const ty=isT?'unknown':ok||Number.isInteger(num)?'integer':'numeric';
+if(to==='text')return{v:isT?val:String(num)};
+if(to==='integer'){if(isT){if(!ok)return{e:`invalid input syntax for type integer: ${q}`};const n=parseInt(val,10);return Math.abs(n)>2147483647?{e:`value ${q} is out of range for type integer`}:{v:n}}const n=Math.sign(num)*Math.round(Math.abs(num));return Math.abs(n)>2147483647?{e:'integer out of range'}:{v:n,n:Number.isInteger(num)?'':'Cast dari numeric ke integer membulatkan, bukan memotong.'}}
+if(to==='numeric'){if(isT&&!/^\s*[+-]?(\d+(\.\d*)?|\.\d+)\s*$/.test(val))return{e:`invalid input syntax for type numeric: ${q}`};return{v:isT?+val:num}}
+if(to==='boolean'){if(isT){const l=val.trim().toLowerCase();if(['true','t','yes','y','on','1'].includes(l))return{v:true};if(['false','f','no','n','off','0'].includes(l))return{v:false};return{e:`invalid input syntax for type boolean: ${q}`}}return ty==='integer'?{v:num!==0}:{e:'cannot cast type numeric to boolean'}}
+if(to==='date'){if(!isT)return{e:`cannot cast type ${ty} to date`};const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(val.trim());if(!m)return{e:`invalid input syntax for type date: ${q}`};const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return d.getUTCMonth()===m[2]-1&&d.getUTCDate()===+m[3]?{v:val.trim()}:{e:`date/time field value out of range: ${q}`}}
+if(to==='jsonb'){if(!isT)return{e:`cannot cast type ${ty} to jsonb<br>HINT: gunakan to_jsonb(${val}) untuk nilai non-teks.`};try{return{v:pj(JSON.parse(val))}}catch(e){return{e:`invalid input syntax for type json`}}}}
+const QX=[['text','123','integer','teks bersih'],['text','12.5','integer','teks desimal'],['number','12.5','integer','angka desimal'],['text','yes','boolean','yes'],['text','abc','numeric','bukan angka'],['text','2026-02-30','date','tanggal mustahil'],['text','{"a": 1}','jsonb','JSON'],['number','1','boolean','1']];
+function labCast(){const s=S.cast,r=cv(s.src,s.val,s.to),lit=s.src==='text'?`'${s.val.replace(/'/g,"''")}'`:s.val;
+return`<section class="card"><h2>Lab</h2><div class="row">${slc('src','Sumber',[['text','teks (literal)'],['number','angka']])}${inp('val','nilai')}${slc('to','Ke tipe',['integer','numeric','text','boolean','date','jsonb'])}</div>
+<div class="row"><span class="sm">Coba cepat:</span>${QX.map((x,i)=>`<button class="btn" data-a="cq" data-i="${i}" type="button">${x[3]}</button>`).join('')}</div>
+<pre>${hl(`SELECT CAST(${lit} AS ${s.to});     -- standar SQL\nSELECT ${lit}::${s.to};             -- khas PostgreSQL${s.src==='text'?`\nSELECT ${s.to} ${lit};              -- literal bertipe`:''}`)}</pre>${r.e?`<div class="msg"><b>ERROR:</b> ${r.e}</div>`:`<div class="narr ok">${nv(r.v)} <span class="sm">(${s.to})</span>${r.n?`<br><span class="sm">${r.n}</span>`:''}</div>`}</section>`}
+const INFO={
+comp:{t:'Composite Types',tag:'Satu kolom, beberapa field bernama',lead:'Composite type adalah tipe buatan sendiri yang berisi beberapa field, mirip baris kecil. Satu kolom bisa menyimpan seluruh alamat, lengkap dengan jalan, kota, dan kode pos.',syn:'CREATE TYPE nama AS (\n  field_1 tipe,\n  field_2 tipe\n);',link:'postgresql-composite-types',
+awas:['Mengakses field harus memakai tanda kurung: (alamat).kota. Tanpa kurung, PostgreSQL mengira alamat adalah nama tabel.','(alamat).* memecah semua field menjadi kolom terpisah.','Nilai komposit bisa ditulis dengan ROW(...) atau literal teks ( ... ).','Field komposit tidak bisa diberi constraint atau index sebaik kolom biasa. Untuk data yang sering difilter, kolom terpisah lebih praktis.'],coba:'Coba: pilih Lupa tanda kurung untuk melihat error, lalu ubah field di bagian menyusun nilai.',
+extra:[['Mengubah field di dalam komposit',"UPDATE pelanggan\nSET alamat.kota = 'Depok'\nWHERE nama = 'Budi';"],['Menambah field ke tipe yang ada',"ALTER TYPE alamat ADD ATTRIBUTE negara text;"]],note:'Pada UPDATE, nama field ditulis tanpa tanda kurung (alamat.kota). Tanda kurung hanya dibutuhkan saat membaca field di SELECT atau WHERE.'},
+drop:{t:'Drop Type',tag:'Menghapus tipe buatan sendiri',lead:'DROP TYPE menghapus tipe yang kamu buat dengan CREATE TYPE. Jika sebuah kolom masih memakai tipe itu, PostgreSQL menolak penghapusan kecuali kamu memakai CASCADE.',syn:'DROP TYPE [IF EXISTS] nama [, ...]\n[CASCADE | RESTRICT];',link:'postgresql-drop-type',
+awas:['RESTRICT (default) menolak jika ada kolom atau fungsi yang masih memakai tipe itu.','CASCADE ikut menghapus kolom yang memakai tipe tersebut, beserta seluruh datanya. Pakai dengan sangat hati-hati.','IF EXISTS mengubah error menjadi NOTICE bila tipe tidak ditemukan.','Jika satu tipe dalam perintah gagal, tidak ada tipe yang terhapus.'],coba:'Coba: hapus alamat dengan RESTRICT, lalu dengan CASCADE, dan perhatikan kolom yang ikut hilang.',
+extra:[['Menghapus beberapa tipe sekaligus','DROP TYPE IF EXISTS koordinat, tipe_lama;'],['Melihat dependensi sebelum menghapus',"SELECT table_name, column_name\nFROM information_schema.columns\nWHERE udt_name = 'alamat';"]],note:'Query information_schema membantu memeriksa kolom mana yang memakai sebuah tipe sebelum kamu memakai CASCADE.'},
+arr:{t:'Array',tag:'Banyak nilai bertipe sama dalam satu kolom',lead:'Kolom array menyimpan daftar nilai bertipe sama, misalnya text[] untuk tag produk. Kamu bisa mengambil elemen, mencari di dalamnya, atau memecahnya menjadi baris.',syn:'tipe[]\nARRAY[nilai_1, nilai_2]   -- atau \'{nilai_1,nilai_2}\'\nkolom[1]                  -- indeks mulai dari 1',link:'postgresql-array',
+awas:['Indeks array dimulai dari 1, bukan 0. Indeks di luar jangkauan menghasilkan NULL.','= ANY(array) mencari satu nilai. @> memeriksa semua nilai ada. && memeriksa ada irisan.','UNNEST mengubah array menjadi baris, dan array_agg melakukan kebalikannya.','Array memudahkan data kecil yang selalu dibaca bersama. Untuk relasi yang sering di-JOIN, tabel terpisah tetap lebih tepat.'],coba:'Coba: pilih @> dengan dua tag, lalu ganti ke && dan bandingkan hasilnya.',
+extra:[['Mengubah array',"UPDATE produk\nSET tag = array_append(tag, 'baru')\nWHERE nama = 'Kopi Gayo';"],['Index untuk pencarian array','CREATE INDEX idx_produk_tag ON produk USING GIN (tag);']],note:'Index GIN mempercepat operator @>, &&, dan = ANY pada tabel besar.'},
+xml:{t:'XML',tag:'Menyimpan dokumen XML',lead:'Tipe xml menyimpan dokumen atau fragmen XML dan memeriksa bahwa isinya well-formed. Kamu bisa membaca isinya dengan xpath() dan membangun XML dari data relasional dengan XMLELEMENT.',syn:"xpath('/produk/nama/text()', kolom_xml)  -- hasil: xml[]\nXMLELEMENT(NAME tag, isi)",link:'postgresql-xml',
+awas:['PostgreSQL menolak XML yang tidak well-formed, misalnya tag yang tidak ditutup.','xpath() selalu mengembalikan array xml[]. Ambil elemen dengan [1] lalu CAST bila perlu.','Node teks memakai /text(). Tanpa itu, hasilnya berupa elemen lengkap beserta tag-nya.','Pencarian di dalam XML tidak secepat kolom biasa. Untuk data baru, JSON atau kolom relasional sering lebih praktis.'],coba:'Coba: ganti XPath ke //tag/text(), lalu rusak XML di bagian validasi dengan menghapus satu tag penutup.',
+extra:[['Mengubah hasil xpath menjadi angka',"SELECT (xpath('/produk/harga/text()', detail))[1]::text::numeric AS harga\nFROM produk_xml;"],['Mengubah tabel menjadi XML',"SELECT query_to_xml('SELECT nama, harga FROM produk', true, false, '');"]],note:'Simulasi XPath di lab ini memakai parser XML bawaan browser, jadi hasil sangat mirip tetapi bukan mesin PostgreSQL asli.'},
+enm:{t:'Enum',tag:'Daftar nilai tetap yang berurutan',lead:'Enum membatasi kolom pada daftar nilai tetap. Nilai di luar daftar ditolak, dan urutan pengurutan mengikuti urutan deklarasi, bukan abjad.',syn:"CREATE TYPE nama AS ENUM ('nilai_1', 'nilai_2', ...);\nALTER TYPE nama ADD VALUE 'nilai_baru' [BEFORE | AFTER 'nilai'];",link:'postgresql-enum',
+awas:['ORDER BY dan perbandingan (>, >=) memakai urutan deklarasi. Lihat bedanya dengan ORDER BY status::text.','Nilai di luar daftar ditolak dengan error invalid input value.','ADD VALUE bisa menyisipkan di posisi tertentu, tetapi tidak ada perintah untuk menghapus nilai.','Gunakan enum untuk daftar kecil yang jarang berubah. Jika daftarnya sering berubah, tabel referensi lebih fleksibel.'],coba:'Coba: tambahkan dibatalkan setelah baru, lalu bandingkan ORDER BY urutan enum dan abjad.',
+extra:[['Mengubah nama nilai',"ALTER TYPE status_pesanan\nRENAME VALUE 'baru' TO 'dibuat';"],['Memakai enum sebagai kolom',"ALTER TABLE pesanan\nADD COLUMN prioritas status_pesanan DEFAULT 'baru';"]],note:'Enum disimpan sangat ringkas (4 byte), jadi hemat ruang dibanding teks yang berulang.'},
+js:{t:'JSON',tag:'Dokumen JSON dalam satu kolom',lead:'PostgreSQL punya dua tipe: json (teks apa adanya) dan jsonb (biner, bisa diberi index). Operator khusus memungkinkan kamu menggali isi dokumen langsung di query.',syn:"info -> 'key'      -- hasil json(b)\ninfo ->> 'key'     -- hasil teks\ninfo #>> '{a,b}'   -- path bertingkat, teks\ninfo @> '{...}'    -- mengandung",link:'postgresql-json',
+awas:['-> mengembalikan json(b), ->> mengembalikan teks. Untuk WHERE dan CAST, biasanya dibutuhkan ->>.','Key yang tidak ada menghasilkan NULL, bukan error.','Indeks array pada JSON dimulai dari 0, berbeda dengan array PostgreSQL yang dimulai dari 1.','Pilih jsonb untuk hampir semua kasus. json hanya perlu bila urutan key atau teks asli harus dipertahankan.'],coba:'Coba: bandingkan -> dan ->> pada key nama, lalu isi fragmen @> dengan {"stok": {"toko": 2}}.',
+extra:[['Mengubah nilai di dalam jsonb',"UPDATE produk\nSET info = jsonb_set(info, '{stok,toko}', '10')\nWHERE info ->> 'nama' = 'Kopi Gayo';"],['Index untuk pencarian jsonb','CREATE INDEX idx_produk_info ON produk USING GIN (info);']],note:'Index GIN pada jsonb mempercepat operator @> dan ?.'},
+cast:{t:'Cast',tag:'Mengubah nilai dari satu tipe ke tipe lain',lead:'CAST mengonversi nilai ke tipe lain. PostgreSQL punya tiga bentuk penulisan, dan semuanya menghasilkan hal yang sama. Jika nilainya tidak bisa dikonversi, query berhenti dengan error.',syn:"CAST(nilai AS tipe)\nnilai::tipe\ntipe 'nilai'",link:'postgresql-cast',
+awas:['Teks yang bukan angka valid menyebabkan error saat di-cast ke integer atau numeric.','Cast dari numeric ke integer membulatkan, tidak memotong. 12.5 menjadi 13.','Cast ke boolean menerima banyak bentuk teks: true, t, yes, y, on, 1.','Tidak semua pasangan tipe punya cast. Beberapa harus lewat fungsi khusus seperti to_jsonb atau to_date.'],coba:'Coba: tekan tombol Coba cepat satu per satu dan bandingkan hasil serta error-nya.',
+extra:[['Cast kolom dalam query',"SELECT nama, harga::text || ' rupiah' AS label\nFROM produk;"],['Cast saat membaca JSON',"SELECT (info ->> 'harga')::numeric * 2 AS harga_dua\nFROM produk;"]],note:'Tanda :: mengikat lebih kuat dari operator aritmetika. Gunakan kurung bila perlu: (a + b)::text.'}};
+const QZ={comp:[['Cara benar membaca field kota dari kolom komposit alamat?',['alamat.kota','(alamat).kota','alamat->kota'],1,'Tanda kurung wajib agar alamat tidak dikira nama tabel.'],['Apa yang dilakukan (alamat).*?',['Menghapus semua field','Memecah semua field menjadi kolom','Menyalin tipe'],1,'Setiap field menjadi satu kolom hasil.']],
+drop:[['Kolom masih memakai tipe alamat. DROP TYPE alamat tanpa CASCADE?',['Tipe terhapus','Ditolak karena masih dipakai','Kolom diubah ke text'],1,'RESTRICT adalah perilaku default.'],['Apa akibat CASCADE pada tipe yang dipakai kolom?',['Kolom dan datanya ikut terhapus','Hanya tipe terhapus','Data dipindah ke tabel lain'],0,'CASCADE menghapus objek yang bergantung, termasuk kolomnya.']],
+arr:[['Elemen pertama array tag diambil dengan?',['tag[0]','tag[1]','tag.first'],1,'Indeks array PostgreSQL dimulai dari 1.'],['Operator untuk memeriksa array mengandung semua nilai tertentu?',['&&','@>','= ANY'],1,'@> berarti contains. && hanya memeriksa ada irisan.']],
+xml:[['xpath() mengembalikan tipe apa?',['text','xml[]','integer'],1,'Selalu array xml, walau hanya satu node.'],['Apa yang terjadi jika XML tidak well-formed di-INSERT?',['Disimpan apa adanya','Error invalid XML content','Diperbaiki otomatis'],1,'Tipe xml memvalidasi isinya.']],
+enm:[['Enum (baru, diproses, dikirim). Mana yang lebih besar: dikirim atau baru?',['baru','dikirim','Sama'],1,'Urutan mengikuti deklarasi enum, bukan abjad.'],['Bisakah nilai enum dihapus dengan ALTER TYPE?',['Ya, DROP VALUE','Tidak, hanya bisa menambah atau mengganti nama'],1,'PostgreSQL tidak menyediakan penghapusan nilai enum.']],
+js:[['Perbedaan -> dan ->>?',['-> mengembalikan json(b), ->> mengembalikan teks','Sama saja','->> hanya untuk array'],0,'->> memberi teks tanpa tanda kutip JSON.'],['Mana yang membuang key ganda dan bisa diberi index GIN?',['json','jsonb'],1,'jsonb disimpan dalam bentuk biner terurai.']],
+cast:[["'12.5'::integer menghasilkan?",['12','13','Error'],2,'Teks desimal tidak valid sebagai integer. Cast dari angka 12.5 baru dibulatkan.'],['Tiga bentuk penulisan cast yang valid?',['CAST(x AS t), x::t, t \'x\'','x AS t, x->t, t(x)','Hanya x::t'],0,'Ketiganya menghasilkan hasil yang sama.']]};
+const LAB={comp:labComp,drop:labDrop,arr:labArr,xml:labXml,enm:labEnum,js:labJson,cast:labCast};
+function quiz(){return`<section class="card"><h2>Uji pemahaman</h2>${QZ[tab].map((q,i)=>{const k=tab+i,a=QA[k];return`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'right':j===a?'wrong':''}" data-a="ans" data-k="${k}" data-o="${j}" type="button" ${a==null?'':'disabled'}>${h(o)}</button>`).join('')}${a==null?'':`<p class="sm"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`}</div>`}).join('')}</section>`}
+function page(){const i=INFO[tab];return`<div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="sm"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="sm">${i.coba}</p></section></div>${LAB[tab]()}
+<section class="card"><h2>Pola lain yang sering dipakai</h2>${i.extra.map(e=>`<div><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}<p class="sm">${i.note}</p></section>${quiz()}`}
+$('tabs').innerHTML=Object.keys(INFO).map(k=>`<button class="tab" data-a="tab" data-t="${k}" type="button">${INFO[k].t}</button>`).join('');
+function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));$('app').innerHTML=`<div class="wrap">${page()}</div>`}
+function act(a,el){const v=el.value,d=S.drop;
+if(a==='tab')tab=el.dataset.t;else if(a==='reset'){S=mkS();QA={}}
+else if(a==='set'){const k=el.dataset.k;S[tab][k]=el.type==='checkbox'?el.checked:el.dataset.n?(+v||0):v}
+else if(a==='dchk'){const n=el.dataset.n;d.sel=el.checked?[...d.sel,n]:d.sel.filter(x=>x!==n);d.out=[]}else if(a==='dghost'){d.ghost=el.checked;d.out=[]}else if(a==='dife'){d.ife=el.checked;d.out=[]}else if(a==='dcas'){d.cas=v;d.out=[]}else if(a==='drun')d.out=runDrop();
+else if(a==='eadd')S.enm.out=runEnum('add');else if(a==='eins')S.enm.out=runEnum('ins');
+else if(a==='cq'){const x=QX[+el.dataset.i];S.cast={src:x[0],val:x[1],to:x[2]}}else if(a==='ans')QA[el.dataset.k]=+el.dataset.o;render()}
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(el)act(el.dataset.a,el)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.a&&el.tagName!=='BUTTON')act(el.dataset.a,el)});
+render();
+
+</script></body></html>

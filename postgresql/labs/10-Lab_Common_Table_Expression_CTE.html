@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 10: Common Table Expression (CTE)</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar Common Table Expression (CTE) dan CTE rekursif di PostgreSQL. Pengguna membandingkan CTE dengan subquery, menjalankan WITH RECURSIVE langkah demi langkah pada hierarki karyawan, deret angka, dan graf berputar, lalu mengerjakan kuis. Mirip lembar kerja latihan SQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+tr.bad td{background:var(--warn-bg);color:var(--warn)}
+details .scroll{margin-top:10px}
+.res>h3{margin-top:6px}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 10 dari 20 · PostgreSQL</p><h1>Common Table Expression (CTE)</h1>
+<p class="intro">Pelajari CTE dan CTE rekursif. Ubah query lewat kontrol, bandingkan dengan subquery, dan telusuri rekursi iterasi demi iterasi.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="09-Lab_Subquery.html">← Lab 09: Subquery</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="11-Lab_Selecting_Distinct_Rows.html">Lab 11: Selecting Distinct Rows →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|WHERE|GROUP|BY|HAVING|WITH|RECURSIVE|AS|UNION|ALL|JOIN|ON|CROSS|ORDER|LIMIT|DESC|AVG|SUM|AND|NOT|NULL)\b|\b(\d+)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k,n)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const pre=s=>`<pre>${hl(s)}</pre>`,err=s=>`<div class="msg bad">${h(s)}</div>`,nt=s=>`<div class="msg">${s}</div>`,sum=s=>`<div class="sum">${s}</div>`;
+const fm=v=>typeof v==='number'?v.toLocaleString('id-ID',{maximumFractionDigits:2}):h(v);
+const sel=(p,o,cur)=>`<select data-p="${p}">${o.map(x=>`<option${x===cur?' selected':''}>${h(x)}</option>`).join('')}</select>`;
+const txt=(p,v,w=5)=>`<input type="text" data-p="${p}" data-live value="${h(v)}" style="width:${w}em" autocomplete="off" aria-label="${p}">`;
+const row=(l,x)=>`<div class="row"><b>${l}</b>${x}</div>`;
+const tbl=(hd,rs)=>`<div class="scroll"><table><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map(([c,cells])=>`<tr class="${c}">${cells.map(x=>String(x).startsWith('§')?`<td class="st">${h(x.slice(1))}</td>`:`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const legend=(...a)=>`<div class="legend">${a.map(([c,t])=>`<span><i style="background:var(--${c})"></i>${t}</span>`).join('')}</div>`;
+const mk=(cols,rows)=>rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));
+/* ---- data ---- */
+const PC=['id','pelanggan','kota','status','total'];
+const P=mk(PC,[[1,'Ani','Jakarta','selesai',450000],[2,'Budi','Bandung','selesai',120000],[3,'Ani','Jakarta','selesai',300000],[4,'Citra','Surabaya','batal',800000],[5,'Dedi','Jakarta','selesai',90000],[6,'Budi','Bandung','selesai',510000],[7,'Citra','Surabaya','selesai',250000],[8,'Eka','Bandung','batal',150000],[9,'Dedi','Jakarta','selesai',60000],[10,'Eka','Bandung','selesai',700000],[11,'Ani','Jakarta','batal',200000],[12,'Fani','Surabaya','selesai',330000]]);
+const KC=['id','nama','atasan_id'];
+const K=mk(KC,[[1,'Andi',null],[2,'Sari',1],[3,'Budi',1],[4,'Citra',2],[5,'Dedi',2],[6,'Eka',3],[7,'Fani',4],[8,'Gita',4],[9,'Hadi',6],[10,'Indra',7]]);
+const E=[['A','B'],['B','C'],['C','A'],['C','D']];
+const S0=()=>({cte:{st:'selesai',mode:'di atas rata-rata',style:'CTE tunggal'},rec:{sc:'Bawahan dari seorang manajer',who:'Sari',n:'5',stop:'WHERE n < N',un:'UNION',start:'A',step:0}});
+let S=S0(),tab='cte',QA={};
+/* ---- CTE ---- */
+function stage(){const s=S.cte,rs=s.st==='semua'?P:P.filter(r=>r.status===s.st),m=new Map();rs.forEach(r=>m.set(r.pelanggan,(m.get(r.pelanggan)||0)+r.total));
+const g=[...m].map(([p,t])=>({p,t})).sort((a,b)=>a.p.localeCompare(b.p)),avg=g.length?g.reduce((a,x)=>a+x.t,0)/g.length:0;
+if(s.mode==='2 teratas'){const top=[...g].sort((a,b)=>b.t-a.t).slice(0,2);g.forEach(x=>x.ok=top.includes(x))}else g.forEach(x=>x.ok=s.mode==='di atas rata-rata'?x.t>avg:x.t<avg);return{g,avg}}
+function cteSql(s){const w=s.st!=='semua',B=i=>`SELECT pelanggan, SUM(total) AS total_belanja\n${i}FROM pesanan${w?`\n${i}WHERE status = '${s.st}'`:''}\n${i}GROUP BY pelanggan`,op=s.mode==='di atas rata-rata'?'>':'<',top=s.mode==='2 teratas',N='total_pelanggan';
+const tail=top?'ORDER BY total_belanja DESC\nLIMIT 2;':`WHERE total_belanja ${op} (SELECT AVG(total_belanja) FROM ${N});`;
+if(s.style==='CTE tunggal')return`WITH ${N} AS (\n  ${B('  ')}\n)\nSELECT pelanggan, total_belanja\nFROM ${N}\n${tail}`;
+if(s.style==='CTE berantai (2 CTE)')return`WITH ${N} AS (\n  ${B('  ')}\n),\n`+(top?`teratas AS (\n  SELECT * FROM ${N}\n  ORDER BY total_belanja DESC\n  LIMIT 2\n)\nSELECT pelanggan, total_belanja\nFROM teratas;`:`rata AS (\n  SELECT AVG(total_belanja) AS rata_rata FROM ${N}\n)\nSELECT t.pelanggan, t.total_belanja\nFROM ${N} t\nCROSS JOIN rata r\nWHERE t.total_belanja ${op} r.rata_rata;`);
+if(s.style==='Subquery bersarang')return top?`SELECT pelanggan, total_belanja\nFROM (\n  ${B('  ')}\n) AS t\nORDER BY total_belanja DESC\nLIMIT 2;`:`${B('')}\nHAVING SUM(total) ${op} (\n  SELECT AVG(s)\n  FROM (\n    SELECT SUM(total) AS s\n    FROM pesanan${w?`\n    WHERE status = '${s.st}'`:''}\n    GROUP BY pelanggan\n  ) AS x\n);`;
+return`WITH ${N} AS (\n  ${B('  ')}\n)\nSELECT * FROM ${N};\n\n-- pernyataan kedua, dijalankan terpisah\nSELECT pelanggan, total_belanja\nFROM ${N}\n${tail}`}
+/* ---- rekursif ---- */
+function run(anchor,step,dedupe,cap){const it=[anchor],seen=new Set(anchor.map(r=>JSON.stringify(r)));let cur=anchor,dup=0;
+for(;;){let nx=step(cur);if(dedupe){const b=nx.length;nx=nx.filter(r=>{const k=JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true});dup=b-nx.length}else dup=0;
+if(!nx.length)return{it,capped:false,dup};if(it.length>=cap)return{it,capped:true,dup:0};it.push(nx);cur=nx}}
+function scen(){const s=S.rec,lv=(k,c,x)=>({id:k.id,nama:k.nama,atasan_id:k.atasan_id,level:x+1}),C=['id','nama','atasan_id','level'];
+if(s.sc.startsWith('Bawahan')){const a=K.filter(k=>k.nama===s.who).map(k=>({...k,level:0}));
+return{cols:C,name:'bawahan',...run(a,cur=>K.filter(k=>cur.some(c=>c.id===k.atasan_id)).map(k=>lv(k,0,cur.find(c=>c.id===k.atasan_id).level)),false,15),
+sql:`WITH RECURSIVE bawahan AS (\n  SELECT id, nama, atasan_id, 0 AS level\n  FROM karyawan\n  WHERE nama = '${s.who}'\n  UNION ALL\n  SELECT k.id, k.nama, k.atasan_id, b.level + 1\n  FROM karyawan k\n  JOIN bawahan b ON k.atasan_id = b.id\n)\nSELECT * FROM bawahan;`}}
+if(s.sc.startsWith('Rantai')){const a=K.filter(k=>k.nama===s.who).map(k=>({...k,level:0}));
+return{cols:C,name:'rantai',...run(a,cur=>K.filter(k=>cur.some(c=>c.atasan_id===k.id)).map(k=>lv(k,0,cur.find(c=>c.atasan_id===k.id).level)),false,15),
+sql:`WITH RECURSIVE rantai AS (\n  SELECT id, nama, atasan_id, 0 AS level\n  FROM karyawan\n  WHERE nama = '${s.who}'\n  UNION ALL\n  SELECT k.id, k.nama, k.atasan_id, r.level + 1\n  FROM karyawan k\n  JOIN rantai r ON k.id = r.atasan_id\n)\nSELECT * FROM rantai;`}}
+if(s.sc==='Deret angka'){const n=+s.n.trim();if(!/^\d+$/.test(s.n.trim())||n<1||n>30)return{e:'Isi N dengan angka 1 sampai 30.'};
+const lim=s.stop.includes('LIMIT'),nos=s.stop!=='WHERE n < N',r=run([{n:1}],c=>nos||c[0].n<n?[{n:c[0].n+1}]:[],false,lim?n:15);
+if(lim){r.capped=false;r.limit=true}
+return{cols:['n'],name:'deret',...r,sql:`WITH RECURSIVE deret AS (\n  SELECT 1 AS n\n  UNION ALL\n  SELECT n + 1\n  FROM deret${nos?'':`\n  WHERE n < ${n}`}\n)\nSELECT n FROM deret${lim?`\nLIMIT ${n}`:''};`}}
+const un=s.un==='UNION',a=E.filter(e=>e[0]===s.start).map(e=>({simpul:e[1]}));
+return{cols:['simpul'],name:'dijangkau',...run(a,cur=>E.filter(e=>cur.some(c=>c.simpul===e[0])).map(e=>({simpul:e[1]})),un,12),
+sql:`WITH RECURSIVE dijangkau AS (\n  SELECT ke AS simpul\n  FROM jalur\n  WHERE dari = '${s.start}'\n  ${s.un}\n  SELECT j.ke\n  FROM jalur j\n  JOIN dijangkau d ON j.dari = d.simpul\n)\nSELECT simpul FROM dijangkau;`}}
+const TT={
+cte:{label:'CTE',t:'CTE: memecah query rumit menjadi tahap bernama',link:'postgresql-cte',
+lead:'Common Table Expression (CTE) adalah hasil query sementara yang diberi nama lewat WITH. Query utama lalu memakai nama itu seperti tabel. Hasilnya sama dengan subquery bersarang, tetapi alurnya terbaca dari atas ke bawah.',
+awas:['CTE hanya hidup selama satu pernyataan. Pernyataan berikutnya tidak bisa memakainya.','Beberapa CTE ditulis dengan satu WITH dan dipisah koma. CTE yang di bawah boleh memakai CTE di atasnya.','Satu CTE bisa dirujuk berkali-kali, sehingga logika pengelompokan cukup ditulis sekali. Pada subquery, logika itu harus diulang.'],coba:'Coba: bandingkan gaya CTE tunggal dengan Subquery bersarang, lalu pilih CTE dipakai di pernyataan lain untuk melihat errornya.',
+cfg:()=>row('CTE memuat',sel('cte.st',['semua','selesai','batal'],S.cte.st)+'pesanan berstatus tersebut')+row('hasil akhir',sel('cte.mode',['di atas rata-rata','di bawah rata-rata','2 teratas'],S.cte.mode))+row('gaya',sel('cte.style',['CTE tunggal','CTE berantai (2 CTE)','Subquery bersarang','CTE dipakai di pernyataan lain'],S.cte.style)),
+out(){const s=S.cte,{g,avg}=stage(),sq=s.style==='Subquery bersarang',top=s.mode==='2 teratas';
+if(s.style.startsWith('CTE dipakai'))return pre(cteSql(s))+err('ERROR:  relation "total_pelanggan" does not exist')+nt('CTE hanya ada selama pernyataan yang mendefinisikannya. Untuk memakai ulang di pernyataan lain, tulis ulang WITH-nya, atau simpan sebagai VIEW atau tabel sementara.');
+const ok=g.filter(x=>x.ok);
+return pre(cteSql(s))+`<h3>Tahap 1: ${sq?'hasil subquery dalam':'isi total_pelanggan'}</h3>`+(top?'':sum(`Rata-rata total_belanja: <b>${fm(avg)}</b>.`))+
+tbl(['pelanggan','total_belanja','status'],g.map(x=>[x.ok?'t':'f',[h(x.p),fm(x.t),'§'+(x.ok?(top?'✓ teratas':'✓ lolos'):'✗ tersaring')]]))+
+`<h3>Hasil akhir</h3>`+sum(`<b>${ok.length}</b> baris dikembalikan.`)+tbl(['pelanggan','total_belanja'],(top?[...ok].sort((a,b)=>b.t-a.t):ok).map(x=>['',[h(x.p),fm(x.t)]]))+
+(sq?nt('Hasil sama dengan versi CTE, tetapi subquery yang sama harus ditulis dua kali.'):'')+legend(['ok','lolos ke hasil akhir'],['no','tersaring'])},
+qz:[['Berapa kali WITH ditulis untuk membuat dua CTE?',['Dua kali','Sekali, CTE dipisah koma','Tidak perlu'],1,'Satu WITH, lalu CTE-nya dipisah koma.'],['Sampai kapan CTE bisa dipakai?',['Sampai koneksi ditutup','Hanya dalam pernyataan yang mendefinisikannya','Selamanya seperti tabel'],1,'CTE tidak disimpan. Ia hilang setelah pernyataannya selesai.'],['Apa keuntungan utama CTE dibanding subquery bersarang?',['Selalu lebih cepat','Query terpecah menjadi tahap bernama sehingga mudah dibaca dan dipakai ulang','Hasilnya disimpan permanen'],1,'CTE tidak otomatis lebih cepat. Nilainya ada pada keterbacaan dan pemakaian ulang.']]},
+rec:{label:'Recursive CTE',t:'Recursive CTE: query yang memanggil dirinya sendiri',link:'postgresql-recursive-cte',
+lead:'CTE rekursif punya dua bagian yang digabung UNION atau UNION ALL: anggota anchor yang dijalankan sekali, dan anggota rekursif yang membaca hasil iterasi sebelumnya. Iterasi berulang sampai anggota rekursif tidak menghasilkan baris lagi. Cocok untuk hierarki, rantai, dan graf.',
+awas:['Di PostgreSQL, kata kuncinya WITH RECURSIVE.','Harus ada kondisi berhenti. Tanpanya rekursi tidak pernah selesai.','UNION membuang baris yang sudah ada, sehingga bisa memutus siklus pada graf. UNION ALL tidak.'],coba:'Coba: pilih Deret angka dengan "tanpa pembatas", lalu tambahkan LIMIT. Atau pilih Graf berputar dan bandingkan UNION dengan UNION ALL.',
+cfg(){const s=S.rec,N=K.map(k=>k.nama);let x=row('contoh',sel('rec.sc',['Bawahan dari seorang manajer','Rantai atasan dari seorang karyawan','Deret angka','Graf berputar (UNION vs UNION ALL)'],s.sc));
+if(s.sc==='Deret angka')x+=row('N',txt('rec.n',s.n))+row('pembatas',sel('rec.stop',['WHERE n < N','tanpa pembatas','tanpa pembatas + LIMIT N'],s.stop));
+else if(s.sc.startsWith('Graf'))x+=row('mulai dari',sel('rec.start',['A','B','C','D'],s.start))+row('gabungan',sel('rec.un',['UNION','UNION ALL'],s.un));
+else x+=row(s.sc.startsWith('Bawahan')?'manajer':'karyawan',sel('rec.who',N,s.who));return x},
+out(){const s=S.rec,r=scen();if(r.e)return err(r.e);const it=r.it,fin=r.capped||r.limit||!it[0].length?it.length-1:it.length,st=Math.min(s.step,fin);
+let m,i=0;const rows=[];for(;i<=Math.min(st,it.length-1);i++)it[i].forEach(x=>rows.push([i===st?'t':'',[i,...r.cols.map(c=>x[c]==null?'<span class="null">NULL</span>':h(x[c]))]]));
+if(st===0)m=it[0].length?`Iterasi 0: anggota anchor dijalankan sekali dan menghasilkan <b>${it[0].length}</b> baris.`:'Iterasi 0: anggota anchor tidak menghasilkan baris, jadi tidak ada yang bisa diulang.';
+else if(st<it.length)m=`Iterasi ${st}: anggota rekursif membaca ${it[st-1].length} baris dari iterasi ${st-1} dan menghasilkan <b>${it[st].length}</b> baris baru.`;
+else m=`Iterasi ${st}: anggota rekursif tidak menghasilkan baris baru${r.dup?` (${r.dup} baris yang dihasilkan sudah ada, jadi dibuang oleh UNION)`:''}. Rekursi berhenti.`;
+const total=rows.length,done=st>=fin,warn=r.capped&&done?err(`Rekursi tidak berhenti. Lab menghentikannya setelah ${it.length} iterasi. PostgreSQL asli terus berjalan sampai kehabisan memori atau disk. Tambahkan kondisi berhenti, LIMIT, atau gunakan UNION.`):r.limit&&done?nt('LIMIT di query utama menghentikan rekursi lebih awal, karena PostgreSQL menghitung baris sesuai kebutuhan.'):'';
+return pre(r.sql)+`<div class="row"><button class="btn" data-act="next" type="button"${done?' disabled':''}>Langkah berikutnya</button><button class="btn" data-act="all" type="button">Jalankan semua</button><button class="btn" data-act="rst" type="button">Ulang</button></div>`+nt(m)+warn+
+(it[0].length?sum(`Hasil sementara: <b>${total}</b> baris${done&&!r.capped?' (hasil akhir)':''}. Baris hijau berasal dari iterasi terbaru.`)+tbl(['iterasi',...r.cols],rows):'')+
+(s.sc==='Deret angka'?'':`<details><summary class="why">Lihat tabel sumber</summary>${s.sc.startsWith('Graf')?tbl(['dari','ke'],E.map(e=>['',e])):tbl(KC,K.map(k=>['',KC.map(c=>k[c]==null?'<span class="null">NULL</span>':h(k[c]))]))}</details>`)},
+qz:[['Kapan rekursi berhenti?',['Setelah 100 iterasi','Saat anggota rekursif menghasilkan nol baris','Saat anggota anchor selesai'],1,'Selama masih ada baris baru, iterasi berlanjut.'],['Mengapa UNION bisa mengatasi data yang berputar?',['Karena lebih cepat','Baris yang sudah ada dibuang, sehingga akhirnya iterasi kosong','Karena mengurutkan hasil'],1,'Dengan UNION, baris duplikat tidak ikut ke iterasi berikutnya, sehingga siklus terputus.'],['Kata kunci wajib untuk CTE rekursif di PostgreSQL?',['WITH RECURSIVE','WITH LOOP','CONNECT BY'],0,'PostgreSQL memakai WITH RECURSIVE.']]}};
+const ORDER=['cte','rec'];
+function quiz(){return TT[tab].qz.map((q,i)=>{const a=QA[tab+i];return`<div class="q"><p><b>${i+1}.</b> ${h(q[0])}</p>${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-q="${i}" data-o="${j}" type="button"${a!=null?' disabled':''}>${h(o)}</button>`).join('')}${a!=null?`<p class="why">${a===q[2]?'Benar. ':'Belum tepat. '}${h(q[3])}</p>`:''}</div>`}).join('')}
+function page(){const i=TT[tab];
+$('app').innerHTML=`<div class="wrap"><div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="why"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${h(x)}</li>`).join('')}</ul></div><p class="why">${h(i.coba)}</p></section></div>
+<section class="card"><h2>Lab <span class="ctx">${i.label}</span></h2><div class="ctrl" id="cfg">${i.cfg()}</div><div class="res" id="out">${i.out()}</div>${tab==='cte'?`<details><summary class="why">Lihat tabel pesanan (12 baris)</summary>${tbl(PC,P.map(r=>['',PC.map(c=>fm(r[c]))]))}</details>`:''}</section>
+<section class="card"><h2>Uji pemahaman</h2><div id="quiz">${quiz()}</div></section></div>`}
+function tabs(){$('tabs').innerHTML=ORDER.map(k=>`<button class="tab" data-t="${k}" type="button"${k===tab?' aria-current="page"':''}>${TT[k].label}</button>`).join('')}
+function go(t){tab=t;tabs();page()}
+const upd=()=>{$('out').innerHTML=TT[tab].out()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.t)return go(b.dataset.t);
+if(b.id==='reset'){S=S0();return page()}
+if(b.dataset.act){const r=S.rec;r.step=b.dataset.act==='next'?r.step+1:b.dataset.act==='all'?999:0;return upd()}
+if(b.dataset.q!==undefined){QA[tab+b.dataset.q]=+b.dataset.o;$('quiz').innerHTML=quiz()}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.p)return;const p=t.dataset.p.split('.');S[p[0]][p[1]]=t.value;if(p[0]==='rec')S.rec.step=0;if(!t.dataset.live)$('cfg').innerHTML=TT[tab].cfg();upd()});
+const EXTRA={"cte": {"tag": "Hasil sementara bernama lewat WITH", "syn": "WITH nama_cte AS (\n  SELECT ...\n)\nSELECT * FROM nama_cte;"}, "rec": {"tag": "CTE yang memanggil dirinya sendiri", "syn": "WITH RECURSIVE nama AS (\n  SELECT ...            -- anchor\n  UNION ALL\n  SELECT ... FROM nama  -- bagian rekursif\n)\nSELECT * FROM nama;"}};
+Object.keys(EXTRA).forEach(k=>Object.assign(TT[k],EXTRA[k]));
+go(ORDER.includes(location.hash.slice(1))?location.hash.slice(1):'cte');
+
+</script></body></html>

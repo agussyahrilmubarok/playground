@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 15: Advanced Text Search</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia untuk belajar pencarian teks PostgreSQL: LIKE dan ILIKE, regular expression dengan operator ~, SIMILAR TO, dan full-text search (to_tsvector, to_tsquery). Pengguna mengetik pola, melihat baris yang cocok disorot, serta tsvector hasil stemming. Dilengkapi tantangan dengan pengecekan otomatis dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#141A2A;--muted:#566178;--line:#D6DCE8;--accent:#1B2A4E;--accent-ink:#fff;--l:#2D66D0;--ok:#0E8A68;--nul:#C96A12;--warn:#B3261E;--no:#8A94A8;--code-bg:#EEF1F7;--m:var(--ok);--r:var(--nul);--l-bg:color-mix(in srgb,var(--l) 14%,var(--surface));--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--surface));--m-bg:var(--ok-bg);--nul-bg:color-mix(in srgb,var(--nul) 15%,var(--surface));--r-bg:var(--nul-bg);--warn-bg:color-mix(in srgb,var(--warn) 10%,var(--surface));--key-bg:color-mix(in srgb,var(--l) 10%,var(--surface));
+--fd:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0D121C;--surface:#151C2A;--surface2:#1E2739;--ink:#E8ECF4;--muted:#9BA7BF;--line:#2A3549;--accent:#E8ECF4;--accent-ink:#0D121C;--l:#6D9DFF;--ok:#3FCBA2;--nul:#F2A24F;--warn:#FF8A80;--no:#7C879E;--code-bg:#101725;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--fb);padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--l)}
+code,pre{font-family:var(--fm)}
+:focus-visible{outline:2px solid var(--l);outline-offset:2px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.top p{color:var(--muted);max-width:64ch;margin-top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;font:500 .9rem var(--fb);padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-current=page]{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+.lead{font-size:1.05rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.awas{background:var(--warn-bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.awas h3{color:var(--warn);font-size:.95rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.83rem;line-height:1.65}
+.k{color:var(--l);font-weight:500}
+.s{color:var(--ok)}
+.n{color:var(--nul)}
+.btn{font:500 .85rem var(--fb);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.d{background:var(--warn);color:#fff;border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>b{font:500 .8rem var(--fm);color:var(--muted);min-width:5.5em}
+select,input[type=text]{font:.85rem var(--fm);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+input[type=text]{width:6em}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:.88rem;cursor:pointer;padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+label.chk:has(input:checked){background:var(--surface2);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font:.8rem var(--fm);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--muted);background:var(--surface2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.null{color:var(--nul);font-style:italic}
+.msg{border-radius:8px;padding:10px 12px;font-size:.88rem;background:var(--surface2)}
+.msg.bad{background:var(--warn-bg);color:var(--warn);font-family:var(--fm);font-size:.82rem}
+.q{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--surface2)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-bg);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.sum{font-size:.9rem;color:var(--muted)}
+.sum b{color:var(--ink)}
+tr.t td{background:var(--ok-bg)}
+tr.u td{background:var(--nul-bg)}
+td.st{font-family:var(--fb);font-size:.78rem;font-weight:600}
+tr.t td.st{color:var(--ok)}
+tr.u td.st{color:var(--nul)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+th.key{color:var(--l);box-shadow:inset 0 -2px 0 var(--l)}
+td.key{background:var(--key-bg)}
+td.pos{color:var(--muted)}
+tr.f td,tr.s td{color:var(--no)}
+tr.f td:not(.st){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.venn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.venn svg{width:200px;max-width:100%;flex:none}
+.venn p{flex:1 1 200px;color:var(--muted);font-size:.9rem}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt{display:flex;align-items:center;gap:8px;font:500 .82rem var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.l{background:var(--l)}
+.dot.r{background:var(--r)}
+.dot.m{background:var(--m)}
+td.cb{width:1%;padding-right:0}
+tr.off td:not(.cb){color:var(--muted);text-decoration:line-through;opacity:.55}
+tr.cur td{background:var(--l-bg)}
+tr.hit td{background:var(--m-bg)}
+tr.new td{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--m) 14%,transparent)}
+.narr{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:3.2em;font-size:.92rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+input[type=number]{width:104px}
+.badge{font:600 .72rem var(--fb);padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.sm{color:var(--muted);font-size:.9rem}
+.top .eyebrow{font:600 .74rem var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--l);margin:0 0 8px;max-width:none}
+.top .intro{margin-top:10px}
+.tag{font-weight:600;color:var(--muted)}
+.ctx{font:500 .82rem var(--fm);color:var(--muted);margin-left:8px;letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:.9rem}
+.foot a{color:var(--l);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
+.q>b{display:block}
+@media(max-width:800px){.tab{padding:8px 12px}}
+
+/* ===== khusus lab ini ===== */
+select,input[type=text]{font:.85rem var(--fm)}
+input.pat{flex:1 1 220px;width:auto;min-width:0}
+.chip{font:500 .85rem var(--fb);padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.chip:hover{background:var(--surface2)}
+.narr code{font-size:.85em}
+.cnt{font-size:.92rem;color:var(--muted)}
+.cnt b{font:600 1.6rem var(--fd);color:var(--l);margin-right:4px}
+td.b{white-space:normal;min-width:260px}
+td.tv{white-space:normal;min-width:240px;max-width:420px;color:var(--muted)}
+td.tv b{color:var(--ok);font-weight:600}
+tr.miss td{color:var(--muted)}
+tr.hit td:first-child{box-shadow:inset 3px 0 var(--ok)}
+mark{background:color-mix(in srgb,var(--ok) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.ch{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px}
+.ch:first-of-type{border-top:0;padding-top:0}
+.ch .btn{flex:none}
+.ch .ok{color:var(--ok);font-weight:600}
+.ch .no{color:var(--warn)}
+</style></head><body>
+<div class="wrap">
+<header class="top"><div><p class="eyebrow">Lab 15 dari 20 · PostgreSQL</p><h1>Advanced Text Search</h1>
+<p class="intro">Ketik pola pencarian pada kolom body tabel notes, lalu lihat baris mana yang cocok dan kenapa. Ada empat cara mencari: LIKE, regular expression, SIMILAR TO, dan full-text search.</p></div>
+<div class="row"><button class="btn" id="reset" type="button">Reset lab</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Pilih materi"></nav>
+<main id="app"></main>
+<footer class="foot"><a href="14-Lab_Enhancing_Table_Structure.html">← Lab 14: Enhancing Table Structure</a><a href="00-Daftar_Lab.html">Daftar lab</a><a href="16-Lab_User-defined_Functions.html">Lab 16: User-defined Functions →</a></footer>
+</div>
+<script>
+const KIT={tag:i=>i.tag?`<p class="tag">${i.tag}</p>`:'',syn:i=>{const s=i.syn||i.sql||(i.ex&&i.ex[1]);return s?(i.ex&&!i.syn&&!i.sql?`<h3>${i.ex[0]}</h3>`:'')+`<pre>${hl(s)}</pre>`:''}};
+const $=id=>document.getElementById(id),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/(--[^\n]*)|('[^']*')|\b(SELECT|FROM|WHERE|NOT SIMILAR TO|SIMILAR TO|NOT ILIKE|NOT LIKE|ILIKE|LIKE|ESCAPE|CREATE INDEX|ON|USING|GIN|AS|ORDER BY|DESC|to_tsvector|plainto_tsquery|websearch_to_tsquery|to_tsquery|ts_rank|substring|from)\b/g;
+const hl=s=>h(s).replace(KW,(m,c,q,k)=>c?`<span class="n">${c}</span>`:q?`<span class="s">${q}</span>`:`<span class="k">${k}</span>`);
+const R=['PostgreSQL makes searching text easy','Learning PostgreSQL step by step','The quick brown fox jumps over the lazy dog','postgres tutorial: indexes and queries','Contact: ani@example.com','Contact: budi_99@mail.co.id','Order A1001 shipped on 2026-12-01','Order B2002 cancelled','Running quickly, she runs faster than runners','The fox runs and jumps','SQL is fun','Searching for dogs: dog food and dog toys'].map((body,i)=>({id:i+1,body}));
+const M={
+ like:{ops:['LIKE','NOT LIKE','ILIKE','NOT ILIKE'],note:'<code>%</code> cocok dengan nol atau lebih karakter, <code>_</code> tepat satu karakter. Pola harus cocok dengan <b>seluruh</b> teks, jadi pakai <code>%</code> di ujung untuk pencarian "mengandung". LIKE membedakan huruf besar-kecil, ILIKE tidak.',
+  pre:[['diawali Order','LIKE','Order%'],['mengandung postgres (abaikan case)','ILIKE','%postgres%'],['tepat 10 karakter','LIKE','__________'],['tidak mengandung dog','NOT LIKE','%dog%']]},
+ regex:{ops:['~','~*','!~','!~*'],note:'<code>~</code> cocok (huruf besar-kecil dibedakan), <code>~*</code> abaikan case, <code>!~</code> dan <code>!~*</code> kebalikannya. Regex cocok di <b>bagian mana pun</b> teks; pakai <code>^</code> dan <code>$</code> untuk mengunci awal dan akhir. Contoh: <code>\\d</code> angka, <code>\\m</code> awal kata, <code>\\M</code> akhir kata, <code>{4}</code> pengulangan.',
+  pre:[['email','~','[a-z0-9_]+@[a-z0-9.]+\\.[a-z]+'],['kode order','~','\\m[A-Z]\\d{4}\\M'],['tanggal','~','\\d{4}-\\d{2}-\\d{2}'],['diawali "the" (abaikan case)','~*','^the ']]},
+ similar:{ops:['SIMILAR TO','NOT SIMILAR TO'],note:'Gabungan LIKE dan regex: <code>%</code> dan <code>_</code> seperti LIKE, ditambah <code>|</code> (atau), <code>( )</code> grup, <code>[ ]</code>, <code>*</code>, <code>+</code>, <code>?</code>, <code>{n}</code>. Seperti LIKE, pola harus cocok dengan seluruh teks, dan titik <code>.</code> dianggap titik biasa.',
+  pre:[['Contact atau Order','SIMILAR TO','(Contact|Order)%'],['diawali S','SIMILAR TO','S%'],['kode order','SIMILAR TO','Order [A-Z][0-9]{4}%'],['bukan Order','NOT SIMILAR TO','Order%']]},
+ fts:{ops:['plainto_tsquery','to_tsquery','websearch_to_tsquery'],note:'Teks diubah ke <code>tsvector</code>: huruf kecil, stop word (the, and, is, ...) dibuang, kata dipangkas ke bentuk dasar (stemming), sehingga <b>run</b> cocok dengan runs dan running. <code>@@</code> mencocokkan tsvector dengan tsquery. <code>to_tsquery</code> memakai <code>&amp;</code> <code>|</code> <code>!</code>; <code>websearch_to_tsquery</code> memakai spasi, <code>or</code>, <code>-kata</code>, dan "frasa". Stemmer di lab ini versi sederhana, hasil PostgreSQL asli bisa sedikit berbeda.',
+  pre:[['run','plainto_tsquery','run'],['fox tapi bukan dog','websearch_to_tsquery','fox -dog'],['fox atau dog','to_tsquery','fox | dog'],['frasa','websearch_to_tsquery','"brown fox"']]}};
+const INIT=()=>({op:{like:'LIKE',regex:'~',similar:'SIMILAR TO',fts:'plainto_tsquery'},p:{like:'%PostgreSQL%',regex:'^Order',similar:'(Contact|Order)%',fts:'running dogs'}});
+let S=INIT(),QA={},CR={},tab=location.hash.slice(1);
+const STOP=new Set('the a an is and of on for in to over than she it at by'.split(' '));
+function stem(w){if(/^\d+$/.test(w)||w.length<4)return w;let s=w;
+ if(/ly$/.test(s)&&s.length>5)s=s.slice(0,-2);
+ else if(/ing$/.test(s)&&s.length>5){s=s.slice(0,-3);if(/([^aeiou])\1$/.test(s))s=s.slice(0,-1)}
+ else if(/ed$/.test(s)&&s.length>5){s=s.slice(0,-2);if(/([^aeiou])\1$/.test(s))s=s.slice(0,-1)}
+ else if(/ies$/.test(s))s=s.slice(0,-3)+'i';
+ else if(/(x|ch|sh|ss)es$/.test(s))s=s.slice(0,-2);
+ else if(/[^s]s$/.test(s))s=s.slice(0,-1);
+ return s.replace(/y$/,'i')}
+const lexOf=w=>STOP.has(w)?null:stem(w);
+function tvOf(b){const tv={};(b.toLowerCase().match(/[a-z0-9]+/g)||[]).forEach((w,i)=>{if(!STOP.has(w))(tv[stem(w)]??=[]).push(i+1)});return tv}
+function parseQ(fn,q){
+ const words=s=>(s.toLowerCase().match(/[a-z0-9]+/g)||[]);
+ if(fn==='plainto_tsquery')return{g:[words(q).map(lexOf).filter(Boolean).map(l=>({l:[l]}))]};
+ if(fn==='to_tsquery'){const g=[];for(const grp of q.split('|')){const t=[];for(let part of grp.split('&')){part=part.trim();const neg=part[0]==='!';part=part.replace(/^!/,'').trim();
+   if(!/^[A-Za-z0-9]+$/.test(part))return{err:`syntax error in tsquery: "${q}"`};const l=lexOf(part.toLowerCase());if(l)t.push({l:[l],neg})}g.push(t)}return{g}}
+ const g=[[]];for(const m of q.matchAll(/"([^"]*)"|(\S+)/g)){
+  if(m[1]!==undefined){const l=words(m[1]).map(lexOf).filter(Boolean);if(l.length)g.at(-1).push({l})}
+  else if(m[2].toLowerCase()==='or')g.push([]);
+  else{const neg=m[2][0]==='-';const l=words(m[2]).map(lexOf).filter(Boolean);if(l.length)g.at(-1).push({l:[l[0]],neg})}}
+ return{g}}
+const hit=(tv,t)=>{const ok=t.l.length===1?!!tv[t.l[0]]:(tv[t.l[0]]||[]).some(p=>t.l.every((x,i)=>(tv[x]||[]).includes(p+i)));return t.neg?!ok:ok};
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function likeRe(p,ci){let o='';for(let i=0;i<p.length;i++){const c=p[i];o+=c==='\\'&&i+1<p.length?rx(p[++i]):c==='%'?'[\\s\\S]*':c==='_'?'[\\s\\S]':rx(c)}return new RegExp('^'+o+'$',ci?'i':'')}
+function simRe(p){let o='';for(const c of p)o+=c==='%'?'[\\s\\S]*':c==='_'?'[\\s\\S]':c==='.'?'\\.':c==='^'||c==='$'?'\\'+c:c;return new RegExp('^('+o+')$')}
+const posix=p=>p.replace(/\\[mM]/g,'\\b').replace(/\[:(\w+):\]/g,(a,c)=>({alpha:'a-zA-Z',digit:'0-9',alnum:'a-zA-Z0-9',upper:'A-Z',lower:'a-z',space:'\\s'}[c]||''));
+function mk(b,re){let o='',i=0;for(const m of b.matchAll(new RegExp(re.source,re.flags+'g'))){if(!m[0])continue;o+=h(b.slice(i,m.index))+'<mark>'+h(m[0])+'</mark>';i=m.index+m[0].length}return o+h(b.slice(i))}
+function compute(){
+ const m=tab,op=S.op[m],p=S.p[m];let err=null,rows=R.map(r=>({...r,ok:false,html:h(r.body)})),lx=new Set();
+ try{
+  if(m==='like'||m==='similar'){const re=m==='like'?likeRe(p,op.includes('I')):simRe(p);const neg=op.startsWith('NOT');rows.forEach(r=>r.ok=re.test(r.body)!==neg)}
+  else if(m==='regex'){const re=new RegExp(posix(p),op.includes('*')?'i':'');const neg=op[0]==='!';rows.forEach(r=>{r.ok=re.test(r.body)!==neg;if(r.ok&&!neg)r.html=mk(r.body,re)})}
+  else{const q=parseQ(op,p);if(q.err)err=q.err;else{q.g.forEach(g=>g.forEach(t=>!t.neg&&t.l.forEach(x=>lx.add(x))));
+   rows.forEach(r=>{r.tv=tvOf(r.body);r.ok=q.g.some(g=>g.length&&g.every(t=>hit(r.tv,t)))})}}
+ }catch(e){err='invalid regular expression: '+e.message.replace(/^Invalid regular expression: /,'')}
+ if(err)rows.forEach(r=>r.ok=false);
+ return{rows,err,lx}}
+function sqlText(){const m=tab,op=S.op[m],p=S.p[m].replace(/'/g,"''");
+ return m==='fts'?`SELECT * FROM notes\nWHERE to_tsvector('english', body)\n  @@ ${op}('english', '${p}');`:`SELECT * FROM notes\nWHERE body ${op} '${p}';`}
+function update(){
+ const C=compute(),f=tab==='fts';$('sql').innerHTML=hl(sqlText());
+ $('err').hidden=!C.err;$('err').textContent=C.err?'ERROR: '+C.err:'';
+ const n=C.rows.filter(r=>r.ok).length;
+ $('out').innerHTML=`<p class="cnt"><b>${n}</b> dari ${R.length} baris cocok</p><div class="scroll"><table><thead><tr><th>id</th><th>body</th>${f?'<th>tsvector</th>':''}</tr></thead><tbody>${C.rows.map(r=>`<tr class="${r.ok?'hit':'miss'}"><td>${r.id}</td><td class="b">${r.html}</td>${f&&r.tv?`<td class="tv">${Object.keys(r.tv).sort().map(k=>{const t=`'${k}':${r.tv[k].join(',')}`;return C.lx.has(k)?`<b>${t}</b>`:t}).join(' ')}</td>`:''}</tr>`).join('')}</tbody></table></div>
+ <div class="legend"><span><i style="background:var(--m-bg);border:1px solid var(--m)"></i>baris cocok</span>${f?'<span>Lexeme yang dicari ditebalkan pada kolom tsvector.</span>':tab==='regex'?'<span>Bagian teks yang cocok disorot.</span>':''}</div>`;
+ return C}
+const INFO={
+like:{t:'LIKE',tag:'Cocokkan teks dengan pola % dan _',lead:'LIKE membandingkan teks dengan sebuah pola. Tanda % mewakili nol atau lebih karakter dan _ mewakili tepat satu karakter. Pola harus cocok dengan seluruh teks.',syn:"teks LIKE pola [ESCAPE karakter_escape]\nteks NOT LIKE pola\nteks ILIKE pola   -- abaikan huruf besar-kecil",
+awas:['Tanpa %, pola harus sama dengan seluruh teks. Pola Order tidak cocok dengan Order B2002 cancelled.','LIKE membedakan huruf besar-kecil. ILIKE (khusus PostgreSQL) tidak.','Pola yang diawali % umumnya tidak bisa memakai indeks B-tree biasa, jadi lambat di tabel besar.','Untuk mencari tanda % atau _ secara harfiah, awali dengan backslash.'],coba:'Coba: ketik Order tanpa %, lalu tambahkan % di akhir. Bandingkan LIKE dan ILIKE pada %postgres%.',
+extra:[['Mencari tanda persen secara harfiah',"SELECT * FROM notes\nWHERE body LIKE '%100\\%%';  -- mengandung 100%"],['Diawali dan diakhiri',"SELECT * FROM notes WHERE body LIKE 'SQL%';  -- diawali SQL\nSELECT * FROM notes WHERE body LIKE '%fun';  -- diakhiri fun"],['Operator setara',"SELECT * FROM notes WHERE body ~~ 'Order%';  -- sama dengan LIKE\nSELECT * FROM notes WHERE body ~~* '%postgres%';  -- sama dengan ILIKE"]],link:'postgresql-like'},
+regex:{t:'Regular Expressions',tag:'Pola yang lebih fleksibel dari LIKE',lead:'Operator ~ mencocokkan teks dengan regular expression POSIX. Pola cocok jika ditemukan di bagian mana pun teks, tidak harus seluruhnya.',syn:"teks ~ pola     -- cocok, huruf besar-kecil dibedakan\nteks ~* pola    -- cocok, abaikan huruf besar-kecil\nteks !~ pola    -- tidak cocok\nteks !~* pola   -- tidak cocok, abaikan huruf besar-kecil",
+awas:['Regex cocok di mana saja. Pakai ^ untuk mengunci awal teks dan $ untuk akhir teks.','Titik berarti sembarang karakter. Untuk titik biasa, tulis \\. .','Awal dan akhir kata ditulis \\m dan \\M di PostgreSQL.','Lab ini berjalan di JavaScript dan menerjemahkan \\m, \\M, serta kelas seperti [[:alpha:]]. Mesin regex PostgreSQL asli bisa sedikit berbeda.'],coba:'Coba: ketik Order, lalu ^Order. Ganti operator ke ~* dan cari ^the.',
+extra:[['Kelas karakter POSIX',"SELECT * FROM notes\nWHERE body ~ '[[:digit:]]{4}-[[:digit:]]{2}';"],['Mengambil bagian yang cocok',"SELECT substring(body from '[A-Z][0-9]{4}') AS kode\nFROM notes;"],['Memilih salah satu',"SELECT * FROM notes\nWHERE body ~ '^(Contact|Order)';"]],link:'postgresql-regular-expressions'},
+similar:{t:'SIMILAR TO',tag:'Gabungan sintaks LIKE dan regex',lead:'SIMILAR TO memakai % dan _ seperti LIKE, ditambah sebagian sintaks regex seperti |, ( ), [ ], *, +, ? dan {n}. Seperti LIKE, pola harus cocok dengan seluruh teks.',syn:"teks SIMILAR TO pola\nteks NOT SIMILAR TO pola",
+awas:['Pola harus cocok dengan seluruh teks, jadi biasanya perlu % di awal atau akhir.','Titik bukan karakter khusus di SIMILAR TO, hanya titik biasa. Ini beda dari regex.','Tidak ada singkatan seperti \\d. Tulis [0-9].','Untuk pola yang rumit, banyak orang memilih operator ~ karena lebih lengkap.'],coba:'Coba: ketik Contact|Order tanpa tanda kurung dan %, lalu perbaiki menjadi (Contact|Order)%.',
+extra:[['Beberapa pilihan',"SELECT * FROM notes\nWHERE body SIMILAR TO '%(fox|dog)%';"],['Pengulangan',"SELECT * FROM notes\nWHERE body SIMILAR TO 'Order [A-Z][0-9]{4}%';"],['Padanan dengan regex',"SELECT * FROM notes\nWHERE body ~ '^(Contact|Order)';  -- regex tidak perlu % di akhir"]],link:'postgresql-similar-to'},
+fts:{t:'Full-text search',tag:'Mencari kata berdasarkan bentuk dasarnya',lead:'Full-text search mengubah teks menjadi tsvector (daftar kata dasar beserta posisinya) dan pencarian menjadi tsquery. Operator @@ memeriksa apakah tsvector memenuhi tsquery.',syn:"to_tsvector('english', teks) @@ to_tsquery('english', 'a & b')\n\nplainto_tsquery(config, 'teks biasa')\nto_tsquery(config, 'a & b | !c')\nwebsearch_to_tsquery(config, 'a -b \"frasa\"')",
+awas:['Stemming: run cocok dengan runs dan running, tetapi runners menjadi runner.','Stop word seperti the, and, is dibuang, jadi mencarinya tidak menghasilkan apa-apa.','to_tsquery butuh operator &, | atau ! di antara kata. Running dogs tanpa operator menjadi syntax error.','Untuk tabel besar, simpan hasil to_tsvector dan pasang indeks GIN.'],coba:'Coba: cari run dengan plainto_tsquery, lalu ganti ke to_tsquery dan ketik running dogs untuk melihat error.',
+extra:[['Indeks GIN',"CREATE INDEX idx_notes_fts ON notes\n  USING GIN (to_tsvector('english', body));"],['Peringkat hasil',"SELECT body,\n  ts_rank(to_tsvector('english', body), q) AS skor\nFROM notes, websearch_to_tsquery('english', 'fox dog') AS q\nWHERE to_tsvector('english', body) @@ q\nORDER BY skor DESC;"],['Melihat tsvector',"SELECT to_tsvector('english', 'Running quickly, she runs');"]],link:'postgresql-full-text-search'}};
+const CH={
+like:[{q:'Dengan LIKE, tampilkan catatan yang diawali kata Order.',ids:[7,8],h:'Pola: Order% (ingat % di akhir).'},
+ {q:'Tampilkan catatan yang berakhir dengan kata fun.',ids:[11],h:'Pola: %fun'},
+ {q:'Tampilkan catatan yang mengandung postgres, huruf besar atau kecil.',ids:[1,2,4],h:'Pakai ILIKE dengan pola %postgres%.'}],
+regex:[{q:'Temukan catatan yang berisi alamat email.',ids:[5,6],h:'Cari tanda @ di antara dua bagian teks, misalnya [a-z0-9_]+@[a-z0-9.]+'},
+ {q:'Temukan hanya kode order yang diawali huruf A diikuti 4 angka.',ids:[7],h:'Pola: \\mA\\d{4}\\M atau A[0-9]{4}'},
+ {q:'Temukan catatan yang diawali the, huruf besar atau kecil.',ids:[3,10],h:'Operator ~* dengan pola ^the'}],
+similar:[{q:'Tampilkan catatan yang diawali Contact atau Order.',ids:[5,6,7,8],h:'Pola: (Contact|Order)%'},
+ {q:'Tampilkan catatan yang mengandung postgres atau PostgreSQL.',ids:[1,2,4],h:'Pola: %(postgres|PostgreSQL)%'}],
+fts:[{q:'Cari semua bentuk kata run (runs, running).',ids:[9,10],h:'plainto_tsquery dengan kata run. Runners tidak ikut karena stemming-nya runner.'},
+ {q:'Cari catatan yang memuat fox tetapi tidak memuat dog.',ids:[10],h:'websearch_to_tsquery: fox -dog'}]};
+const QZ={like:[['Apakah pola Order cocok dengan teks Order B2002 cancelled?',['Ya','Tidak, LIKE harus cocok dengan seluruh teks'],1,'Tanpa % pola harus sama dengan seluruh teks. Gunakan Order% agar cocok.'],['Pola a_c cocok dengan teks mana?',['abc','ac','abbc'],0,'_ mewakili tepat satu karakter, jadi hanya abc yang cocok.'],['Cara mencari postgres tanpa peduli huruf besar-kecil?',["body LIKE '%postgres%'","body ILIKE '%postgres%'","body = '%postgres%'"],1,'ILIKE mengabaikan huruf besar-kecil. Tanda = tidak mengenal wildcard.']],
+regex:[['Apa beda posisi pencocokan ~ dengan LIKE?',['~ cocok di bagian mana pun teks','~ harus cocok dengan seluruh teks','~ hanya cocok di awal teks'],0,'LIKE harus cocok seluruh teks, regex cukup menemukan pola di bagian mana pun.'],['Operator mana yang mengabaikan huruf besar-kecil?',['~','~*','!~'],1,'~* adalah versi tanpa membedakan huruf besar-kecil.'],['Apakah ^Order$ cocok dengan Order B2002 cancelled?',['Ya','Tidak, $ mengunci akhir teks'],1,'Teks tidak berakhir dengan Order, jadi tidak cocok.']],
+similar:[['Apa arti tanda | pada SIMILAR TO?',['Atau','Dan','Negasi'],0,'(a|b) berarti a atau b.'],['Apakah titik pada SIMILAR TO berarti sembarang karakter?',['Ya, seperti regex','Tidak, titik dianggap titik biasa'],1,'Di SIMILAR TO, sembarang satu karakter ditulis dengan _.'],['Apakah pola Order (tanpa %) cocok dengan Order B2002 cancelled?',['Ya','Tidak, pola harus cocok dengan seluruh teks'],1,'Seperti LIKE, perlu % agar cocok sebagian teks.']],
+fts:[['Apa yang dilakukan stemming?',['Mengubah kata ke bentuk dasarnya, misalnya running menjadi run','Menghapus semua huruf besar','Mengurutkan kata secara abjad'],0,'Karena itu pencarian run juga menemukan runs dan running.'],['Operator mana yang mencocokkan tsvector dengan tsquery?',['@@','~','LIKE'],0,'@@ adalah operator full-text search.'],['Fungsi mana yang menerima sintaks -kata untuk mengecualikan kata?',['plainto_tsquery','websearch_to_tsquery','to_tsvector'],1,'websearch_to_tsquery memahami sintaks gaya mesin pencari: -kata, "frasa", dan or.']]};
+const chipsH=()=>M[tab].pre.map((x,i)=>`<button class="chip" type="button" data-a="pre" data-i="${i}">${x[0]}</button>`).join('');
+function lab(){const m=M[tab];
+return`<section class="card"><h2>Lab</h2>
+<div class="row"><b>Coba</b>${chipsH()}</div>
+<div class="row"><select id="op" data-a="op" aria-label="Operator">${m.ops.map(o=>`<option${o===S.op[tab]?' selected':''}>${o}</option>`).join('')}</select><input type="text" class="pat" id="pat" data-a="pat" value="${h(S.p[tab])}" aria-label="Pola" spellcheck="false" autocomplete="off"></div>
+<pre id="sql"></pre><div class="msg bad" id="err" role="alert" hidden></div>
+<div class="narr">${m.note}</div><div id="out" class="res"></div></section>`}
+function chal(){return`<section class="card"><h2>Tantangan</h2><p class="sm">Atur operator dan pola sampai baris yang cocok persis seperti diminta, lalu tekan Cek.</p>${CH[tab].map((c,i)=>{const r=CR[tab+i];return`<div class="ch"><button class="btn" type="button" data-a="cek" data-i="${i}">Cek</button><div><div>${i+1}. ${c.q}</div><div class="sm" id="r${i}" aria-live="polite">${r||''}</div></div></div>`}).join('')}</section>`}
+function quiz(){return`<section class="card"><h2>Uji pemahaman</h2>${QZ[tab].map((q,i)=>{const k=tab+i,a=QA[k];return`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'right':j===a?'wrong':''}" data-a="ans" data-k="${k}" data-o="${j}" type="button" ${a==null?'':'disabled'}>${h(o)}</button>`).join('')}${a==null?'':`<p class="why"><b>${a===q[2]?'Benar.':'Belum tepat.'}</b> ${q[3]}</p>`}</div>`}).join('')}</section>`}
+function page(){const i=INFO[tab];return`<div class="two"><section class="card"><h2>${i.t}</h2>${KIT.tag(i)}<p class="lead">${i.lead}</p>${KIT.syn(i)}<p class="sm"><a href="https://www.pgtutorial.com/postgresql-tutorial/${i.link}/" target="_blank" rel="noopener">Baca tutorial lengkap di pgtutorial.com</a></p></section>
+<section class="card"><div class="awas"><h3>Perhatikan</h3><ul>${i.awas.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="why">${i.coba}</p></section></div>${lab()}${chal()}
+<section class="card"><h2>Pola lain yang sering dipakai</h2>${i.extra.map(e=>`<div><h3>${e[0]}</h3><pre>${hl(e[1])}</pre></div>`).join('')}</section>${quiz()}`}
+$('tabs').innerHTML=Object.keys(INFO).map(k=>`<button class="tab" data-a="tab" data-t="${k}" type="button">${INFO[k].t}</button>`).join('');
+function render(){if(!INFO[tab])tab='like';document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));$('app').innerHTML=page();update()}
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(!el)return;const a=el.dataset.a;
+ if(a==='tab'){if(location.hash.slice(1)===el.dataset.t){render()}else location.hash=el.dataset.t;return}
+ if(a==='pre'){const x=M[tab].pre[+el.dataset.i];S.op[tab]=x[1];S.p[tab]=x[2];render()}
+ else if(a==='ans'){QA[el.dataset.k]=+el.dataset.o;render()}
+ else if(a==='cek'){const i=+el.dataset.i,c=CH[tab][i],C=compute(),got=C.rows.filter(r=>r.ok).map(r=>r.id).join(),ok=!C.err&&got===c.ids.join();
+  CR[tab+i]=ok?'<span class="ok">Benar.</span>':`<span class="no">Belum tepat.</span> ${c.h}`;$('r'+i).innerHTML=CR[tab+i]}});
+$('reset').onclick=()=>{S=INIT();QA={};CR={};render()};
+document.addEventListener('input',e=>{if(e.target.id==='pat'){S.p[tab]=e.target.value;update()}});
+document.addEventListener('change',e=>{if(e.target.id==='op'){S.op[tab]=e.target.value;update()}});
+window.addEventListener('hashchange',()=>{tab=location.hash.slice(1);render()});
+render();
+</script></body></html>
