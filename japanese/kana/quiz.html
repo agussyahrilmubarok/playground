@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Quiz Kana: Hiragana dan Katakana</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #e9eef6;
+        --card: #fff;
+        --ink: #17214d;
+        --soft: #5b6486;
+        --main: #2b3a8c;
+        --on: #fff;
+        --ok: #197a55;
+        --no: #c0334d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #10152b;
+          --card: #1b2342;
+          --ink: #eef0fb;
+          --soft: #a7aecf;
+          --main: #9daaff;
+          --on: #10152b;
+          --ok: #62d3a5;
+          --no: #ff8b9e;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, sans-serif;
+        padding: 20px;
+      }
+      main {
+        max-width: 460px;
+        margin: auto;
+        display: grid;
+        gap: 14px;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      button,
+      select {
+        font: inherit;
+        color: var(--ink);
+        background: var(--card);
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 10px 12px;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--main);
+      }
+      select {
+        flex: 1;
+        min-width: 120px;
+      }
+      .tile {
+        background: var(--card);
+        border: 10px solid var(--main);
+        border-radius: 24px;
+        text-align: center;
+        padding: 24px;
+        min-height: 230px;
+        display: grid;
+        place-items: center;
+      }
+      #q {
+        font-size: 7rem;
+        line-height: 1.2;
+        font-family:
+          "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      }
+      #say {
+        background: var(--main);
+        color: var(--on);
+      }
+      #opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      #opts button {
+        font-size: 1.8rem;
+        min-height: 72px;
+      }
+      #opts button.ok {
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      #opts button.no {
+        border-color: var(--no);
+        color: var(--no);
+      }
+      #msg {
+        min-height: 1.5em;
+        font-weight: 600;
+        text-align: center;
+      }
+      .stat {
+        justify-content: space-between;
+        color: var(--soft);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Quiz Kana かな</h1>
+      <div class="row">
+        <select id="set" aria-label="Jenis huruf">
+          <option value="h">Hiragana</option>
+          <option value="k">Katakana</option>
+          <option value="b">Campur</option>
+        </select>
+        <select id="mode" aria-label="Jenis soal">
+          <option value="read">Lihat huruf, pilih bunyi</option>
+          <option value="hear">Dengar suara, pilih huruf</option>
+        </select>
+        <select id="lvl" aria-label="Tingkat">
+          <option value="0">46 huruf dasar</option>
+          <option value="1">Tambah dakuten</option>
+        </select>
+      </div>
+      <div class="row stat">
+        <span id="score"></span><span id="streak"></span>
+      </div>
+      <div class="tile">
+        <div>
+          <div id="q" aria-live="polite"></div>
+          <button id="say">🔊 Putar suara</button>
+        </div>
+      </div>
+      <div id="opts"></div>
+      <p id="msg" role="status"></p>
+      <button id="next">Soal berikutnya</button>
+      <button id="reset">Ulang dari awal</button>
+    </main>
+    <script>
+      const parse = (s) => s.split(" ").map((x) => x.split(":"));
+      const basic = parse(
+        "あ:a い:i う:u え:e お:o か:ka き:ki く:ku け:ke こ:ko さ:sa し:shi す:su せ:se そ:so た:ta ち:chi つ:tsu て:te と:to な:na に:ni ぬ:nu ね:ne の:no は:ha ひ:hi ふ:fu へ:he ほ:ho ま:ma み:mi む:mu め:me も:mo や:ya ゆ:yu よ:yo ら:ra り:ri る:ru れ:re ろ:ro わ:wa を:wo ん:n",
+      );
+      const daku = parse(
+        "が:ga ぎ:gi ぐ:gu げ:ge ご:go ざ:za じ:ji ず:zu ぜ:ze ぞ:zo だ:da で:de ど:do ば:ba び:bi ぶ:bu べ:be ぼ:bo ぱ:pa ぴ:pi ぷ:pu ぺ:pe ぽ:po",
+      );
+      const $ = (id) => document.getElementById(id);
+      const kata = (c) => String.fromCharCode(c.charCodeAt(0) + 96);
+      const shuffle = (a) => {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = (Math.random() * (i + 1)) | 0;
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      let pool = [],
+        deck = [],
+        cur,
+        done,
+        right = 0,
+        total = 0,
+        streak = 0;
+
+      function speak(text) {
+        if (!("speechSynthesis" in window)) {
+          $("msg").textContent = "Browser ini tidak mendukung suara.";
+          return;
+        }
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP";
+        u.rate = 0.7;
+        const v = speechSynthesis
+          .getVoices()
+          .find((v) => v.lang.startsWith("ja"));
+        if (v) u.voice = v;
+        speechSynthesis.speak(u);
+      }
+      function stats() {
+        $("score").textContent = `Benar ${right} dari ${total}`;
+        $("streak").textContent = `Beruntun ${streak} 🔥`;
+      }
+      function start() {
+        const base = $("lvl").value === "1" ? basic.concat(daku) : basic;
+        const set = $("set").value;
+        pool = [];
+        if (set !== "k") pool.push(...base.map(([c, r]) => ({ c, r, s: c })));
+        if (set !== "h")
+          pool.push(...base.map(([c, r]) => ({ c: kata(c), r, s: c })));
+        deck = shuffle([...pool]);
+        right = total = streak = 0;
+        stats();
+        next();
+      }
+      function next() {
+        if (!deck.length) deck = shuffle([...pool]);
+        cur = deck.pop();
+        done = false;
+        const hear = $("mode").value === "hear";
+        $("q").textContent = hear ? "？" : cur.c;
+        $("msg").textContent = "";
+        const same = hear
+          ? pool.filter((p) => p.c >= "ァ" === cur.c >= "ァ")
+          : pool;
+        const picks = [cur],
+          used = new Set([cur.r]);
+        for (const p of shuffle([...same])) {
+          if (picks.length === 4) break;
+          if (
+            !used.has(p.r) &&
+            !(hear && ["o", "wo"].includes(p.r) && ["o", "wo"].includes(cur.r))
+          ) {
+            used.add(p.r);
+            picks.push(p);
+          }
+        }
+        $("opts").replaceChildren(
+          ...shuffle(picks).map((p) => {
+            const b = document.createElement("button");
+            b.textContent = hear ? p.c : p.r;
+            b.dataset.r = p.r;
+            b.onclick = () => answer(b);
+            return b;
+          }),
+        );
+        if (hear) speak(cur.s);
+      }
+      function answer(b) {
+        if (done) return;
+        done = true;
+        total++;
+        const ok = b.dataset.r === cur.r;
+        if (ok) {
+          right++;
+          streak++;
+        } else {
+          streak = 0;
+          b.classList.add("no");
+          deck.splice(Math.max(0, deck.length - 4), 0, cur);
+        }
+        [...$("opts").children]
+          .find((x) => x.dataset.r === cur.r)
+          .classList.add("ok");
+        $("q").textContent = cur.c;
+        $("msg").textContent = ok
+          ? `Benar! ${cur.c} = ${cur.r}`
+          : `Belum tepat. ${cur.c} dibaca ${cur.r}`;
+        stats();
+        speak(cur.s);
+      }
+      $("say").onclick = () => speak(cur.s);
+      $("next").onclick = next;
+      $("reset").onclick = start;
+      ["set", "mode", "lvl"].forEach((id) => ($(id).onchange = start));
+      start();
+    </script>
+  </body>
+</html>
