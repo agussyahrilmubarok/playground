@@ -1,0 +1,1874 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Algoritma dan struktur data interaktif</title>
+    <meta
+      name="claude:search"
+      content="Materi interaktif algoritma dan struktur data berbahasa Indonesia. Pembaca memutar animasi sorting, searching, BFS, dan DFS, serta mencoba stack, queue, linked list, BST, dan hash table. Berisi ringkasan notasi Big O."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f3f5fc;
+        --fg: #161b3a;
+        --mut: #565d80;
+        --card: #fff;
+        --line: #d8dcef;
+        --ac: #4338ca;
+        --on: #fff;
+        --hi: #f5a524;
+        --ok: #12906a;
+        color-scheme: light;
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #10142b;
+          --fg: #e9ebfa;
+          --mut: #a2a8cc;
+          --card: #191e3d;
+          --line: #30376a;
+          --ac: #8f8cff;
+          --on: #10142b;
+          --hi: #ffbd4a;
+          --ok: #3fd0a0;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #10142b;
+        --fg: #e9ebfa;
+        --mut: #a2a8cc;
+        --card: #191e3d;
+        --line: #30376a;
+        --ac: #8f8cff;
+        --on: #10142b;
+        --hi: #ffbd4a;
+        --ok: #3fd0a0;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      a {
+        color: var(--ac);
+      }
+      nav a {
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        text-decoration: none;
+      }
+      nav a[aria-current] {
+        background: var(--ac);
+        color: var(--on);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.6 "Space Grotesk",
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 820px;
+        margin: auto;
+        padding: 24px 16px 64px;
+      }
+      h1 {
+        font-size: clamp(2rem, 7vw, 3.4rem);
+        line-height: 1.05;
+        margin: 16px 0;
+      }
+      h2 {
+        margin: 48px 0 8px;
+      }
+      p {
+        color: var(--mut);
+        margin: 8px 0;
+      }
+      .box {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 12px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: var(--fg);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 12px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: var(--ac);
+        color: var(--on);
+      }
+      :focus-visible {
+        outline: 3px solid var(--hi);
+      }
+      input {
+        width: 100px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .view {
+        min-height: 190px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: safe center;
+        gap: 6px;
+        margin: 14px 0;
+        overflow-x: auto;
+      }
+      .bar {
+        flex: 1;
+        max-width: 52px;
+        background: var(--ac);
+        color: var(--on);
+        text-align: center;
+        border-radius: 6px 6px 0 0;
+        font:
+          13px "JetBrains Mono",
+          monospace;
+      }
+      .c {
+        min-width: 44px;
+        padding: 10px;
+        border: 2px solid var(--line);
+        border-radius: 8px;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .view > .c {
+        min-width: 0;
+        flex: 0 1 48px;
+        padding: 8px 0;
+        font-size: 13px;
+      }
+      .hi {
+        background: var(--hi);
+        color: #161b3a;
+      }
+      .ok {
+        background: var(--ok);
+        color: #fff;
+      }
+      .dim {
+        opacity: 0.3;
+      }
+      .msg {
+        min-height: 3.2em;
+        color: var(--fg);
+      }
+      code,
+      pre {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      svg {
+        width: 100%;
+        max-width: 480px;
+        height: auto;
+      }
+      .kmp .row {
+        flex-wrap: nowrap;
+        gap: 2px;
+      }
+      .kmp .c {
+        min-width: 27px;
+        padding: 4px 0;
+      }
+      svg text {
+        fill: var(--fg);
+        font:
+          17px "JetBrains Mono",
+          monospace;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg line {
+        stroke: var(--line);
+        stroke-width: 2;
+      }
+      svg circle {
+        fill: var(--card);
+        stroke: var(--ac);
+        stroke-width: 2;
+      }
+      svg .hi circle {
+        fill: var(--hi);
+      }
+      svg .ok circle {
+        fill: var(--ok);
+      }
+      svg .hi text {
+        fill: #161b3a;
+      }
+      svg .ok text {
+        fill: #fff;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 3px;
+        text-align: left;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Lihat algoritma bekerja, langkah demi langkah</h1>
+      <p>
+        Algoritma adalah urutan langkah untuk memecahkan masalah. Struktur data
+        adalah cara menyimpan data agar langkah itu efisien. Pilih topik, lalu
+        tekan Putar atau Langkah.
+      </p>
+
+      <nav class="row" aria-label="Daftar bab">
+        <a href="#bigo">1. Big O</a><a href="#array">2. Array</a
+        ><a href="#rekursi">3. Rekursi</a><a href="#sorting">4. Sorting</a
+        ><a href="#searching">5. Searching</a
+        ><a href="#struktur">6. Struktur data</a><a href="#graf">7. Graph</a
+        ><a href="#dijkstra">8. Dijkstra</a><a href="#heap">9. Heap</a
+        ><a href="#dp">10. Dynamic programming</a><a href="#trie">11. Trie</a
+        ><a href="#avl">12. AVL tree</a><a href="#mst">13. MST</a
+        ><a href="#back">14. Backtracking</a><a href="#lanjut">15. Lanjutan</a
+        ><a href="#kuis">16. Kuis</a>
+      </nav>
+      <h2 id="bigo">Notasi Big O</h2>
+      <p>
+        Big O menggambarkan pertumbuhan jumlah langkah saat data (n) membesar.
+        Geser dan bandingkan panjang batangnya (skala logaritmik, jadi selisih
+        aslinya jauh lebih besar).
+      </p>
+      <div class="box">
+        <label
+          >Jumlah data n: <b id="nv"></b><br /><input
+            type="range"
+            id="n"
+            min="1"
+            max="6"
+            value="3"
+            style="width: 100%"
+        /></label>
+        <div style="overflow-x: auto"><table id="big"></table></div>
+      </div>
+      <h2 id="array">Array</h2>
+      <p>
+        🏠 Seperti deretan rumah bernomor: alamat langsung ditemukan, tetapi
+        menyisipkan di tengah memaksa yang lain bergeser.
+      </p>
+      <div id="arr"></div>
+      <h2 id="rekursi">Rekursi</h2>
+      <p>
+        🪆 Seperti boneka Matryoshka: fungsi memanggil dirinya untuk masalah
+        lebih kecil sampai mencapai kasus dasar.
+      </p>
+      <div id="rec"></div>
+      <h2 id="sorting">Sorting (pengurutan)</h2>
+      <p>
+        🃏 Seperti mengurutkan kartu di tangan. Kuning sedang diproses, hijau
+        sudah di posisi akhir.
+      </p>
+      <div id="sort"></div>
+      <div id="count"></div>
+      <h2 id="searching">Searching (pencarian)</h2>
+      <p>
+        📖 Seperti mencari kata di kamus: periksa satu per satu, atau buka
+        tengahnya lalu buang separuh.
+      </p>
+      <div id="search"></div>
+      <h2 id="struktur">Struktur data</h2>
+      <div id="ds" class="box"></div>
+      <h2 id="graf">Graph: BFS dan DFS</h2>
+      <p>
+        🗺️ Seperti menjelajahi peta kota. Kuning sedang dikunjungi, hijau sudah
+        dikunjungi.
+      </p>
+      <div id="graph"></div>
+      <h2 id="dijkstra">Dijkstra: jalur terpendek</h2>
+      <p>
+        🛵 Seperti mencari rute tercepat: angka di garis adalah jarak, angka di
+        bawah huruf adalah jarak terbaik dari A.
+      </p>
+      <div id="dij"></div>
+      <h2 id="heap">Heap</h2>
+      <p>
+        🏥 Seperti antrean UGD: yang paling gawat dilayani dulu, bukan yang
+        datang pertama.
+      </p>
+      <div id="hp"></div>
+      <h2 id="dp">Dynamic programming</h2>
+      <p>
+        📝 Seperti mencatat jawaban soal yang sudah dikerjakan agar tidak
+        dihitung ulang.
+      </p>
+      <div id="koin"></div>
+      <div id="knap"></div>
+      <h2 id="trie">Trie</h2>
+      <p>
+        🔤 Seperti saran kata di ponsel: kata dengan awalan sama berbagi cabang.
+      </p>
+      <div id="tr"></div>
+      <h2 id="avl">AVL tree</h2>
+      <p>
+        ⚖️ Seperti timbangan: jika satu sisi terlalu berat, pohon diputar agar
+        seimbang.
+      </p>
+      <div id="av"></div>
+      <h2 id="mst">Minimum spanning tree</h2>
+      <p>
+        🔌 Seperti memasang kabel ke semua rumah dengan total panjang paling
+        hemat.
+      </p>
+      <div id="mt"></div>
+      <h2 id="back">Backtracking</h2>
+      <p>
+        🧭 Seperti di labirin: coba satu jalan, kalau buntu mundur dan coba
+        jalan lain.
+      </p>
+      <div id="bt"></div>
+      <h2 id="lanjut">Materi lanjutan</h2>
+      <p>Pilih algoritma, lalu tekan Langkah.</p>
+      <div id="adv"></div>
+      <h2 id="kuis">Kuis</h2>
+      <div id="quiz"></div>
+    </main>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      function player(root, algos) {
+        root.className = "box";
+        root.innerHTML =
+          '<div class="row tabs"></div><p class="info"></p><div class="row"><button class="pl">Putar</button><button class="st">Langkah</button><button class="nw">Ulang</button></div><div class="view"></div><p class="msg" aria-live="polite"></p><pre></pre>';
+        const q = (s) => root.querySelector(s);
+        let cur = 0,
+          f = [],
+          i = 0,
+          t;
+        const show = () => {
+          q(".view").innerHTML = f[i][0];
+          q(".msg").textContent = `Langkah ${i + 1}/${f.length}: ${f[i][1]}`;
+        };
+        const stop = () => {
+          clearInterval(t);
+          t = 0;
+          q(".pl").textContent = "Putar";
+        };
+        const load = () => {
+          stop();
+          const a = algos[cur];
+          f = a.run();
+          i = 0;
+          q(".info").textContent = a.info;
+          q("pre").textContent = a.code;
+          [...q(".tabs").children].forEach((b, k) =>
+            b.setAttribute("aria-pressed", k == cur),
+          );
+          show();
+        };
+        const step = () => {
+          if (i < f.length - 1) {
+            i++;
+            show();
+          } else stop();
+        };
+        algos.forEach((a, k) => {
+          const b = document.createElement("button");
+          b.textContent = a.name;
+          b.onclick = () => {
+            cur = k;
+            load();
+          };
+          q(".tabs").append(b);
+        });
+        q(".pl").onclick = () => {
+          if (t) return stop();
+          if (i == f.length - 1) {
+            i = 0;
+            show();
+          }
+          q(".pl").textContent = "Jeda";
+          t = setInterval(step, 700);
+        };
+        q(".st").onclick = () => {
+          stop();
+          step();
+        };
+        q(".nw").onclick = load;
+        load();
+      }
+      const rnd = (n) =>
+        Array.from({ length: n }, () => (10 + Math.random() * 90) | 0);
+      function sorter(kind) {
+        return () => {
+          const a = rnd(9),
+            f = [],
+            done = new Set();
+          const snap = (m, h = []) =>
+            f.push([
+              a
+                .map(
+                  (v, k) =>
+                    `<div class="bar ${h.includes(k) ? "hi" : done.has(k) ? "ok" : ""}" style="height:${v * 1.7 + 20}px">${v}</div>`,
+                )
+                .join(""),
+              m,
+            ]);
+          const swap = (x, y) => {
+            [a[x], a[y]] = [a[y], a[x]];
+          };
+          snap("Data awal yang masih acak.");
+          if (kind == "b")
+            for (let e = a.length - 1; e > 0; e--) {
+              for (let j = 0; j < e; j++) {
+                snap(`Bandingkan ${a[j]} dan ${a[j + 1]}.`, [j, j + 1]);
+                if (a[j] > a[j + 1]) {
+                  swap(j, j + 1);
+                  snap("Kiri lebih besar, tukar.", [j, j + 1]);
+                }
+              }
+              done.add(e);
+            }
+          if (kind == "s")
+            for (let s = 0; s < a.length - 1; s++) {
+              let m = s;
+              for (let j = s + 1; j < a.length; j++) {
+                snap(`Cari terkecil. Sementara: ${a[m]}.`, [m, j]);
+                if (a[j] < a[m]) m = j;
+              }
+              swap(s, m);
+              done.add(s);
+              snap(`Tempatkan ${a[s]} di posisi ${s + 1}.`);
+            }
+          if (kind == "i")
+            for (let k = 1; k < a.length; k++) {
+              snap(`Ambil ${a[k]} untuk disisipkan.`, [k]);
+              for (let j = k; j > 0 && a[j - 1] > a[j]; j--) {
+                swap(j, j - 1);
+                snap(`Geser ${a[j - 1]} ke kiri.`, [j - 1, j]);
+              }
+            }
+          if (kind == "q") {
+            const qs = (l, r) => {
+              if (l > r) return;
+              if (l == r) {
+                done.add(l);
+                return;
+              }
+              const p = a[r];
+              let s = l;
+              for (let j = l; j < r; j++) {
+                snap(`Pivot ${p}: periksa ${a[j]}.`, [j, r]);
+                if (a[j] < p) swap(s++, j);
+              }
+              swap(s, r);
+              done.add(s);
+              snap(`Pivot ${p} sudah di posisi akhirnya.`);
+              qs(l, s - 1);
+              qs(s + 1, r);
+            };
+            qs(0, a.length - 1);
+          }
+          if (kind == "m") {
+            const ms = (l, r) => {
+              if (l >= r) return;
+              const m = (l + r) >> 1;
+              ms(l, m);
+              ms(m + 1, r);
+              let i = l,
+                j = m + 1;
+              while (i < j && j <= r) {
+                snap(`Gabungkan: bandingkan ${a[i]} dan ${a[j]}.`, [i, j]);
+                if (a[j] < a[i]) {
+                  a.splice(i, 0, a.splice(j, 1)[0]);
+                  j++;
+                }
+                i++;
+              }
+              snap(
+                `Posisi ${l + 1} sampai ${r + 1} sudah urut.`,
+                Array.from({ length: r - l + 1 }, (_, k) => l + k),
+              );
+            };
+            ms(0, a.length - 1);
+          }
+          if (kind == "h") {
+            const sift = (k, n) => {
+              for (;;) {
+                let m = k;
+                for (const c of [2 * k + 1, 2 * k + 2])
+                  if (c < n && a[c] > a[m]) m = c;
+                if (m == k) return;
+                swap(k, m);
+                snap("Bentuk heap: nilai besar naik.", [k, m]);
+                k = m;
+              }
+            };
+            for (let k = 3; k >= 0; k--) sift(k, a.length);
+            for (let e = a.length - 1; e > 0; e--) {
+              swap(0, e);
+              done.add(e);
+              snap(`Pindahkan terbesar (${a[e]}) ke belakang.`, [e]);
+              sift(0, e);
+            }
+          }
+          if (kind == "l")
+            for (let g = 4; g; g >>= 1)
+              for (let k = g; k < a.length; k++)
+                for (let j = k; j >= g && a[j - g] > a[j]; j -= g) {
+                  swap(j, j - g);
+                  snap(`Jarak ${g}: tukar ${a[j]} dan ${a[j - g]}.`, [
+                    j,
+                    j - g,
+                  ]);
+                }
+          a.forEach((_, k) => done.add(k));
+          snap("Selesai, data terurut.");
+          return f;
+        };
+      }
+      player($("#sort"), [
+        {
+          name: "Bubble sort",
+          run: sorter("b"),
+          info: "Menukar pasangan bersebelahan sampai nilai besar naik ke ujung. Waktu O(n²).",
+          code: "for i in range(n-1):\n    for j in range(n-1-i):\n        if a[j] > a[j+1]:\n            a[j], a[j+1] = a[j+1], a[j]",
+        },
+        {
+          name: "Selection sort",
+          run: sorter("s"),
+          info: "Memilih nilai terkecil lalu menaruhnya di depan. Waktu O(n²).",
+          code: "for i in range(n):\n    m = min(range(i, n), key=a.__getitem__)\n    a[i], a[m] = a[m], a[i]",
+        },
+        {
+          name: "Insertion sort",
+          run: sorter("i"),
+          info: "Menyisipkan tiap nilai ke bagian kiri yang sudah urut. Terbaik O(n), rata-rata O(n²).",
+          code: "for i in range(1, n):\n    j = i\n    while j > 0 and a[j-1] > a[j]:\n        a[j-1], a[j] = a[j], a[j-1]\n        j -= 1",
+        },
+        {
+          name: "Merge sort",
+          run: sorter("m"),
+          info: "Membagi dua, mengurutkan tiap bagian, lalu menggabungkannya. O(n log n).",
+          code: "def merge_sort(a):\n    if len(a) <= 1: return a\n    m = len(a)//2\n    l, r = merge_sort(a[:m]), merge_sort(a[m:])\n    out = []\n    while l and r:\n        out.append((l if l[0] <= r[0] else r).pop(0))\n    return out + l + r",
+        },
+        {
+          name: "Heap sort",
+          run: sorter("h"),
+          info: "Membentuk max-heap, lalu memindahkan nilai terbesar ke belakang berulang kali. O(n log n).",
+          code: "import heapq\nheapq.heapify(a)\nhasil = [heapq.heappop(a) for _ in range(len(a))]",
+        },
+        {
+          name: "Shell sort",
+          run: sorter("l"),
+          info: "Insertion sort dengan jarak lompat yang makin kecil: 4, 2, lalu 1.",
+          code: "g = len(a)//2\nwhile g:\n    for i in range(g, len(a)):\n        j = i\n        while j >= g and a[j-g] > a[j]:\n            a[j-g], a[j] = a[j], a[j-g]\n            j -= g\n    g //= 2",
+        },
+        {
+          name: "Quick sort",
+          run: sorter("q"),
+          info: "Membagi data berdasarkan pivot. Rata-rata O(n log n), terburuk O(n²).",
+          code: "def quick(a):\n    if len(a) <= 1: return a\n    p = a[-1]\n    kiri = [x for x in a[:-1] if x < p]\n    kanan = [x for x in a[:-1] if x >= p]\n    return quick(kiri) + [p] + quick(kanan)",
+        },
+      ]);
+      function finder(bin) {
+        return () => {
+          const a = rnd(11).sort((x, y) => x - y),
+            x = a[(Math.random() * 11) | 0],
+            f = [];
+          const snap = (m, h, l = 0, r = 10, c = "hi") =>
+            f.push([
+              a
+                .map(
+                  (v, k) =>
+                    `<div class="c ${k == h ? c : k < l || k > r ? "dim" : ""}">${v}</div>`,
+                )
+                .join(""),
+              m,
+            ]);
+          snap(`Target yang dicari: ${x}.`, -1);
+          if (bin) {
+            let l = 0,
+              r = 10;
+            while (l <= r) {
+              const m = (l + r) >> 1;
+              if (a[m] == x) {
+                snap(`Ketemu ${x} di indeks ${m}.`, m, l, r, "ok");
+                break;
+              }
+              snap(
+                `Tengah ${a[m]}: cari di ${a[m] < x ? "kanan" : "kiri"}.`,
+                m,
+                l,
+                r,
+              );
+              a[m] < x ? (l = m + 1) : (r = m - 1);
+            }
+          } else
+            for (let k = 0; k < 11; k++) {
+              if (a[k] == x) {
+                snap(`Ketemu ${x} di indeks ${k}.`, k, 0, 10, "ok");
+                break;
+              }
+              snap(`${a[k]} bukan target, lanjut.`, k, k);
+            }
+          return f;
+        };
+      }
+      player($("#search"), [
+        {
+          name: "Linear search",
+          run: finder(0),
+          info: "Memeriksa satu per satu. Bisa untuk data acak. O(n).",
+          code: "for i, v in enumerate(a):\n    if v == x: return i",
+        },
+        {
+          name: "Binary search",
+          run: finder(1),
+          info: "Membuang setengah data tiap langkah. Data harus terurut. O(log n).",
+          code: "l, r = 0, len(a)-1\nwhile l <= r:\n    m = (l+r)//2\n    if a[m] == x: return m\n    if a[m] < x: l = m+1\n    else: r = m-1",
+        },
+      ]);
+
+      const DS = {
+        Stack: [
+          "LIFO: yang terakhir masuk keluar pertama. Contoh: tombol undo. Push dan pop O(1).",
+          [5, 8],
+        ],
+        Queue: [
+          "FIFO: yang pertama masuk keluar pertama. Contoh: antrean cetak. Enqueue dan dequeue O(1) dengan deque.",
+          [5, 8],
+        ],
+        "Linked list": [
+          "Node saling menunjuk ke node berikutnya. Sisip di depan O(1), pencarian O(n).",
+          [5, 8],
+        ],
+        BST: [
+          "Binary search tree: nilai kecil ke kiri, besar ke kanan. Cari rata-rata O(log n).",
+          [50, 30, 70, 20, 40],
+        ],
+        "Hash table": [
+          "Kunci dipetakan ke ember dengan nilai mod 5. Tabrakan dirangkai dalam satu ember. Akses rata-rata O(1).",
+          [12, 7, 20],
+        ],
+      };
+      const ANALOGI = {
+        Stack: "🍽️ Tumpukan piring",
+        Queue: "🧍🧍🧍 Antrean di kasir",
+        "Linked list": "🚃🚃🚃 Gerbong kereta",
+        BST: "🌳 Tebak angka: lebih kecil ke kiri, lebih besar ke kanan",
+        "Hash table": "🗄️ Loker bernomor",
+      };
+      const KODE = {
+        Stack: "s.append(5)   # push\ns.pop()       # pop",
+        Queue:
+          "from collections import deque\nq = deque()\nq.append(5)   # masuk\nq.popleft()   # keluar",
+        "Linked list":
+          "class Node:\n    def __init__(self, v, next=None):\n        self.v, self.next = v, next\nhead = Node(5, head)  # sisip di depan",
+        BST: "def sisip(n, x):\n    if n is None: return Node(x)\n    if x < n.v: n.left = sisip(n.left, x)\n    else: n.right = sisip(n.right, x)\n    return n",
+        "Hash table":
+          "t = [[] for _ in range(5)]\nt[x % 5].append(x)   # simpan\nx in t[x % 5]        # cari",
+      };
+      let last = null,
+        now = "Stack",
+        note = "Masukkan angka, lalu tekan Tambah.";
+      function draw() {
+        const [info, d] = DS[now],
+          c = (v) => `<div class="c ${v === last ? "hi" : ""}">${v}</div>`;
+        let v;
+        if (now == "Stack")
+          v = `<div style="display:flex;flex-direction:column-reverse;gap:4px">${d.map(c).join("")}</div>`;
+        else if (now == "Queue") v = "depan " + d.map(c).join("") + " belakang";
+        else if (now == "Linked list")
+          v = "head → " + d.map((x) => c(x) + " → ").join("") + "null";
+        else if (now == "Hash table")
+          v =
+            "<div>" +
+            [0, 1, 2, 3, 4]
+              .map(
+                (b) =>
+                  `<div class="row">[${b}] ${d
+                    .filter((x) => x % 5 == b)
+                    .map(c)
+                    .join(" → ")}</div>`,
+              )
+              .join("") +
+            "</div>";
+        else {
+          let root,
+            out = "";
+          for (const x of d) {
+            let p = root,
+              n = { x };
+            if (!p) {
+              root = n;
+              continue;
+            }
+            for (;;) {
+              const s = x < p.x ? "l" : "r";
+              if (!p[s]) {
+                p[s] = n;
+                break;
+              }
+              p = p[s];
+            }
+          }
+          let k = 0,
+            depth = 0;
+          const place = (n, y) => {
+            if (!n) return;
+            place(n.l, y + 1);
+            n.px = 30 + k++ * 46;
+            n.py = 25 + y * 55;
+            depth = Math.max(depth, y);
+            place(n.r, y + 1);
+          };
+          place(root, 0);
+          const paint = (n) => {
+            for (const s of [n.l, n.r])
+              if (s) {
+                out += `<line x1="${n.px}" y1="${n.py}" x2="${s.px}" y2="${s.py}"/>`;
+                paint(s);
+              }
+            out += `<g class="${n.x === last ? "hi" : ""}"><circle cx="${n.px}" cy="${n.py}" r="18"/><text x="${n.px}" y="${n.py}">${n.x}</text></g>`;
+          };
+          if (root) paint(root);
+          v = `<svg viewBox="0 0 ${Math.max(480, k * 46 + 20)} ${depth * 55 + 50}">${out}</svg>`;
+        }
+        $("#ds").innerHTML = `<div class="row">${Object.keys(DS)
+          .map(
+            (n) =>
+              `<button data-t="${n}" aria-pressed="${n == now}">${n}</button>`,
+          )
+          .join(
+            "",
+          )}</div><p style="font-size:1.3rem">${ANALOGI[now]}</p><p>${info}</p><div class="row"><input id="val" type="number" min="0" max="999" aria-label="Angka" placeholder="Angka"><button id="add">Tambah</button><button id="del">${now == "BST" ? "Hapus terakhir" : "Hapus"}</button></div><div class="view" style="align-items:center">${d.length ? v : "Kosong. Tambahkan angka."}</div><p class="msg">${note}</p><pre>${KODE[now]}</pre>`;
+        document.querySelectorAll("[data-t]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              now = b.dataset.t;
+              last = null;
+              note = "Coba tambah atau hapus data.";
+              draw();
+            }),
+        );
+        $("#add").onclick = () => {
+          const s = $("#val").value,
+            x = Math.trunc(+s);
+          if (s === "" || x < 0 || x > 999) note = "Isi angka 0 sampai 999.";
+          else if (d.length >= 10) note = "Penuh, hapus dulu (batas 10).";
+          else if (now == "BST" && d.includes(x))
+            note = "Angka sudah ada di tree.";
+          else {
+            now == "Linked list" ? d.unshift(x) : d.push(x);
+            last = x;
+            note = `${x} ditambahkan${now == "Hash table" ? ` ke ember ${x % 5}` : ""}.`;
+          }
+          draw();
+          $("#val").focus();
+        };
+        $("#del").onclick = () => {
+          if (!d.length) return;
+          const x =
+            now == "Queue" || now == "Linked list" ? d.shift() : d.pop();
+          last = null;
+          note = `${x} dihapus.`;
+          draw();
+        };
+      }
+      draw();
+
+      const P = [
+          [240, 30],
+          [130, 100],
+          [350, 100],
+          [70, 180],
+          [190, 180],
+          [350, 180],
+        ],
+        N = "ABCDEF",
+        E = [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5],
+          [4, 5],
+        ];
+      function walk(bfs) {
+        return () => {
+          const f = [],
+            seen = new Set(),
+            list = [[0, null]];
+          const snap = (cur, m) =>
+            f.push([
+              `<svg viewBox="0 0 480 215">${E.map(([a, b]) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join("")}${P.map(([x, y], k) => `<g class="${k == cur ? "hi" : seen.has(k) ? "ok" : ""}"><circle cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y}">${N[k]}</text></g>`).join("")}</svg>`,
+              m,
+            ]);
+          snap(-1, "Mulai dari simpul A.");
+          while (list.length) {
+            const [u] = bfs ? list.shift() : list.pop();
+            if (seen.has(u)) continue;
+            seen.add(u);
+            const nb = E.flatMap(([a, b]) =>
+              a == u ? [b] : b == u ? [a] : [],
+            ).filter((v) => !seen.has(v));
+            if (!bfs) nb.reverse();
+            nb.forEach((v) => list.push([v]));
+            snap(
+              u,
+              `Kunjungi ${N[u]}. Isi ${bfs ? "queue" : "stack (puncak di kanan)"}: ${list.map(([v]) => N[v]).join(", ") || "kosong"}.`,
+            );
+          }
+          snap(-1, "Semua simpul sudah dikunjungi.");
+          return f;
+        };
+      }
+      player($("#graph"), [
+        {
+          name: "BFS",
+          run: walk(1),
+          info: "Menjelajah per tingkat memakai queue. Menemukan jalur terpendek pada graph tanpa bobot. O(V+E).",
+          code: "q = deque([start]); seen = {start}\nwhile q:\n    u = q.popleft()\n    for v in graph[u]:\n        if v not in seen:\n            seen.add(v); q.append(v)",
+        },
+        {
+          name: "DFS",
+          run: walk(0),
+          info: "Menjelajah sedalam mungkin dulu, memakai stack atau rekursi. O(V+E).",
+          code: "def dfs(u):\n    seen.add(u)\n    for v in graph[u]:\n        if v not in seen:\n            dfs(v)",
+        },
+      ]);
+      const cells = (a, h, c = "hi") =>
+        a
+          .map((v, k) => `<div class="c ${k == h ? c : ""}">${v}</div>`)
+          .join("");
+      player($("#arr"), [
+        {
+          name: "Sisip di tengah",
+          info: "Akses lewat indeks O(1). Menyisipkan di tengah O(n).",
+          code: "a = [10, 20, 30, 40]\nprint(a[2])      # akses langsung: 30\na.insert(1, 15)  # elemen setelahnya bergeser",
+          run: () => {
+            const a = [10, 20, 30, 40],
+              f = [[cells(a, 2), "Akses a[2] langsung mendapat 30."]];
+            a.push("_");
+            f.push([cells(a, 4), "Siapkan satu tempat kosong di ujung."]);
+            for (let k = 4; k > 1; k--) {
+              a[k] = a[k - 1];
+              a[k - 1] = "_";
+              f.push([cells(a, k), `Geser ${a[k]} ke kanan.`]);
+            }
+            a[1] = 15;
+            f.push([cells(a, 1, "ok"), "Masukkan 15 di indeks 1."]);
+            return f;
+          },
+        },
+      ]);
+      player($("#rec"), [
+        {
+          name: "Faktorial",
+          info: "Panggilan menumpuk di call stack, lalu selesai satu per satu dari atas.",
+          code: "def faktorial(n):\n    if n <= 1: return 1          # kasus dasar\n    return n * faktorial(n - 1)",
+          run: () => {
+            const s = [],
+              f = [],
+              snap = (m, c) =>
+                f.push([
+                  `<div style="display:flex;flex-direction:column-reverse;gap:4px">${cells(s, s.length - 1, c)}</div>`,
+                  m,
+                ]);
+            for (let n = 4; n > 0; n--) {
+              s.push(`faktorial(${n})`);
+              snap(`Panggil faktorial(${n}).`);
+            }
+            let h = 1;
+            for (let n = 1; n < 5; n++) {
+              h *= n;
+              s[s.length - 1] = `hasil ${h}`;
+              snap(`faktorial(${n}) selesai: ${h}.`, "ok");
+              if (n < 4) s.pop();
+            }
+            return f;
+          },
+        },
+      ]);
+      const W = [
+        [0, 1, 4],
+        [0, 2, 2],
+        [2, 1, 1],
+        [1, 3, 5],
+        [2, 5, 8],
+        [1, 4, 3],
+        [4, 5, 1],
+      ];
+      player($("#dij"), [
+        {
+          name: "Dari A",
+          info: "Selalu pilih simpul belum selesai dengan jarak terkecil, lalu perbarui tetangganya. Bobot tidak boleh negatif.",
+          code: "pq = [(0, start)]\nwhile pq:\n    d, u = heappop(pq)\n    if d > dist[u]: continue\n    for v, w in graph[u]:\n        if d + w < dist[v]:\n            dist[v] = d + w\n            heappush(pq, (dist[v], v))",
+          run: () => {
+            const d = P.map((_, k) => (k ? Infinity : 0)),
+              done = new Set(),
+              f = [];
+            const snap = (cur, m) =>
+              f.push([
+                `<svg viewBox="0 0 480 215">${W.map(([a, b, w]) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/><text x="${(P[a][0] + P[b][0]) / 2}" y="${(P[a][1] + P[b][1]) / 2 - 9}">${w}</text>`).join("")}${P.map(([x, y], k) => `<g class="${k == cur ? "hi" : done.has(k) ? "ok" : ""}"><circle cx="${x}" cy="${y}" r="23"/><text x="${x}" y="${y - 7}">${N[k]}</text><text x="${x}" y="${y + 9}">${d[k] == Infinity ? "∞" : d[k]}</text></g>`).join("")}</svg>`,
+                m,
+              ]);
+            snap(-1, "Jarak A = 0, lainnya tak hingga.");
+            while (done.size < P.length) {
+              const u = d
+                .map((v, k) => k)
+                .filter((k) => !done.has(k))
+                .sort((x, y) => d[x] - d[y])[0];
+              snap(u, `Pilih ${N[u]}, jarak terkecil: ${d[u]}.`);
+              for (const [a, b, w] of W) {
+                const v = a == u ? b : b == u ? a : -1;
+                if (v >= 0 && !done.has(v) && d[u] + w < d[v]) {
+                  d[v] = d[u] + w;
+                  snap(
+                    u,
+                    `Jarak ${N[v]} diperbarui jadi ${d[v]} lewat ${N[u]}.`,
+                  );
+                }
+              }
+              done.add(u);
+            }
+            snap(-1, "Selesai, semua jarak terpendek ditemukan.");
+            return f;
+          },
+        },
+      ]);
+      player($("#hp"), [
+        {
+          name: "Max-heap",
+          info: "Induk selalu lebih besar atau sama dengan anaknya, sehingga nilai terbesar ada di puncak. Tambah dan ambil O(log n).",
+          code: "import heapq          # heapq adalah min-heap\nh = []\nfor x in data:\n    heapq.heappush(h, -x)   # tanda minus = max-heap\nterbesar = -heapq.heappop(h)",
+          run: () => {
+            const h = [],
+              f = [];
+            const pos = (k) => {
+              const L = Math.floor(Math.log2(k + 1));
+              return [((k + 1.5 - 2 ** L) * 480) / 2 ** L, 25 + L * 60];
+            };
+            const snap = (m, hi = []) =>
+              f.push([
+                `<div style="width:100%;text-align:center"><svg viewBox="0 0 480 170">${h
+                  .map((v, k) => {
+                    if (!k) return "";
+                    const [a, b] = pos(k),
+                      [c, d] = pos((k - 1) >> 1);
+                    return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+                  })
+                  .join("")}${h
+                  .map((v, k) => {
+                    const [x, y] = pos(k);
+                    return `<g class="${hi.includes(k) ? "hi" : ""}"><circle cx="${x}" cy="${y}" r="18"/><text x="${x}" y="${y}">${v}</text></g>`;
+                  })
+                  .join(
+                    "",
+                  )}</svg><div class="row" style="justify-content:center">${h.map((v, k) => `<div class="c ${hi.includes(k) ? "hi" : ""}">${v}</div>`).join("")}</div></div>`,
+                m,
+              ]);
+            const swap = (a, b) => {
+              [h[a], h[b]] = [h[b], h[a]];
+            };
+            for (const x of rnd(7)) {
+              h.push(x);
+              let k = h.length - 1;
+              snap(`Tambah ${x} di posisi terakhir.`, [k]);
+              while (k && h[k] > h[(k - 1) >> 1]) {
+                const p = (k - 1) >> 1;
+                swap(k, p);
+                k = p;
+                snap(`${x} lebih besar dari induknya, naik.`, [k]);
+              }
+            }
+            const top = h[0];
+            snap(`Ambil yang terbesar: ${top}.`, [0]);
+            h[0] = h.pop();
+            let k = 0;
+            snap("Elemen terakhir pindah ke puncak.", [0]);
+            for (;;) {
+              let m = k;
+              for (const c of [2 * k + 1, 2 * k + 2])
+                if (c < h.length && h[c] > h[m]) m = c;
+              if (m == k) break;
+              swap(k, m);
+              k = m;
+              snap("Turunkan, tukar dengan anak terbesar.", [k]);
+            }
+            snap("Heap kembali valid.");
+            return f;
+          },
+        },
+      ]);
+      player($("#koin"), [
+        {
+          name: "Tukar koin",
+          info: "Koin 1, 3, 4. Berapa koin paling sedikit untuk tiap jumlah 0 sampai 6? Cara serakah memberi 4+1+1 (3 koin) untuk 6, padahal 3+3 cukup 2 koin.",
+          code: "dp = [0] + [inf] * n\nfor i in range(1, n+1):\n    for k in [1, 3, 4]:\n        if k <= i:\n            dp[i] = min(dp[i], dp[i-k] + 1)",
+          run: () => {
+            const d = [0],
+              f = [];
+            const snap = (m, i, j) =>
+              f.push([
+                Array.from(
+                  { length: 7 },
+                  (_, k) =>
+                    `<div class="c ${k == i ? "hi" : k === j ? "ok" : ""}"><small>Rp${k}</small><br>${d[k] ?? "?"}</div>`,
+                ).join(""),
+                m,
+              ]);
+            snap("Jumlah 0 butuh 0 koin.", 0);
+            for (let i = 1; i < 7; i++) {
+              for (const k of [1, 3, 4])
+                if (k <= i) {
+                  const v = d[i - k] + 1;
+                  if (d[i] === undefined || v < d[i]) d[i] = v;
+                  snap(
+                    `Untuk ${i}, coba koin ${k}: dp[${i - k}] + 1 = ${v}. Terbaik: ${d[i]}.`,
+                    i,
+                    i - k,
+                  );
+                }
+            }
+            snap("Jawaban untuk 6 adalah 2 koin (3+3).", 6);
+            return f;
+          },
+        },
+      ]);
+      player($("#tr"), [
+        {
+          name: "Simpan kata",
+          info: "Tiap simpul adalah satu huruf. Waktu cari sebanding dengan panjang kata. Tanda ✓ berarti akhir kata.",
+          code: 'root = {}\nfor kata in ["api", "apa", "aku", "ibu"]:\n    node = root\n    for h in kata:\n        node = node.setdefault(h, {})\n    node["$"] = True',
+          run: () => {
+            const r = {},
+              f = [];
+            const draw = (n, on) =>
+              Object.keys(n)
+                .filter((k) => k != "$")
+                .map(
+                  (k) =>
+                    `<div style="margin-left:28px"><span class="c ${on.has(n[k]) ? "hi" : ""}" style="display:inline-block;padding:2px;margin:2px">${k}${n[k].$ ? " ✓" : ""}</span>${draw(n[k], on)}</div>`,
+                )
+                .join("");
+            for (const w of ["api", "apa", "aku", "ibu"]) {
+              let n = r;
+              const on = new Set();
+              for (const h of w) {
+                const lama = !!n[h];
+                n = n[h] ??= {};
+                on.add(n);
+                f.push([
+                  `<div>akar${draw(r, on)}</div>`,
+                  `"${w}": huruf ${h} ${lama ? "sudah ada, ikuti" : "belum ada, buat simpul"}.`,
+                ]);
+              }
+              n.$ = true;
+              f.push([
+                `<div>akar${draw(r, on)}</div>`,
+                `Kata "${w}" tersimpan.`,
+              ]);
+            }
+            return f;
+          },
+        },
+      ]);
+      player($("#av"), [
+        {
+          name: "Sisip 10 sampai 60",
+          info: "Selisih tinggi anak kiri dan kanan tiap simpul maksimal 1, sehingga pencarian tetap O(log n).",
+          code: "def putar_kiri(x):\n    y = x.right\n    x.right = y.left\n    y.left = x\n    return y",
+          run: () => {
+            let root;
+            const f = [],
+              h = (n) => (n ? 1 + Math.max(h(n.l), h(n.r)) : 0),
+              rl = (x) => {
+                const y = x.r;
+                x.r = y.l;
+                y.l = x;
+                return y;
+              },
+              rr = (x) => {
+                const y = x.l;
+                x.l = y.r;
+                y.r = x;
+                return y;
+              };
+            let turned;
+            const bal = (n) => {
+              if (!n) return n;
+              n.l = bal(n.l);
+              n.r = bal(n.r);
+              const d = h(n.l) - h(n.r);
+              if (d > 1) {
+                turned = 1;
+                if (h(n.l.l) < h(n.l.r)) n.l = rl(n.l);
+                return rr(n);
+              }
+              if (d < -1) {
+                turned = 1;
+                if (h(n.r.r) < h(n.r.l)) n.r = rr(n.r);
+                return rl(n);
+              }
+              return n;
+            };
+            const snap = (m, x) => {
+              let out = "",
+                k = 0;
+              const place = (n, y) => {
+                if (!n) return;
+                place(n.l, y + 1);
+                n.px = 40 + k++ * 70;
+                n.py = 25 + y * 50;
+                place(n.r, y + 1);
+              };
+              place(root, 0);
+              const paint = (n) => {
+                for (const s of [n.l, n.r])
+                  if (s) {
+                    out += `<line x1="${n.px}" y1="${n.py}" x2="${s.px}" y2="${s.py}"/>`;
+                    paint(s);
+                  }
+                out += `<g class="${n.x == x ? "hi" : ""}"><circle cx="${n.px}" cy="${n.py}" r="18"/><text x="${n.px}" y="${n.py}">${n.x}</text></g>`;
+              };
+              paint(root);
+              f.push([`<svg viewBox="0 0 480 200">${out}</svg>`, m]);
+            };
+            for (const x of [10, 20, 30, 40, 50, 60]) {
+              if (!root) root = { x };
+              else {
+                let p = root;
+                for (;;) {
+                  const s = x < p.x ? "l" : "r";
+                  if (!p[s]) {
+                    p[s] = { x };
+                    break;
+                  }
+                  p = p[s];
+                }
+              }
+              snap(`Sisipkan ${x}.`, x);
+              turned = 0;
+              root = bal(root);
+              if (turned)
+                snap("Pohon tadi tidak seimbang, ini hasil setelah rotasi.", x);
+            }
+            return f;
+          },
+        },
+      ]);
+      player($("#mt"), [
+        {
+          name: "Kruskal",
+          info: "Ambil garis termurah satu per satu, lewati yang membentuk lingkaran. Garis hijau adalah hasilnya.",
+          code: "for w, u, v in sorted(edges):\n    if find(u) != find(v):\n        union(u, v)\n        total += w",
+          run: () => {
+            const g = P.map((_, k) => k),
+              ok = new Set(),
+              f = [],
+              find = (x) => (g[x] == x ? x : find(g[x]));
+            let total = 0;
+            const snap = (m, cur) =>
+              f.push([
+                `<svg viewBox="0 0 480 215">${W.map((e) => {
+                  const [a, b, w] = e;
+                  return `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" style="${e == cur ? "stroke:var(--hi);stroke-width:6" : ok.has(e) ? "stroke:var(--ok);stroke-width:5" : ""}"/><text x="${(P[a][0] + P[b][0]) / 2}" y="${(P[a][1] + P[b][1]) / 2 - 9}">${w}</text>`;
+                }).join(
+                  "",
+                )}${P.map(([x, y], k) => `<g><circle cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y}">${N[k]}</text></g>`).join("")}</svg>`,
+                m,
+              ]);
+            snap("Urutkan garis dari yang termurah.");
+            for (const e of [...W].sort((x, y) => x[2] - y[2])) {
+              const [a, b, w] = e;
+              snap(`Periksa ${N[a]}-${N[b]} (${w}).`, e);
+              if (find(a) != find(b)) {
+                g[find(a)] = find(b);
+                ok.add(e);
+                total += w;
+                snap(`Diambil. Total: ${total}.`);
+              } else snap("Dilewati karena membentuk lingkaran.");
+            }
+            snap(`Selesai, total minimum ${total}.`);
+            return f;
+          },
+        },
+      ]);
+      player($("#bt"), [
+        {
+          name: "4 ratu",
+          info: "Letakkan 4 ratu di papan 4×4 tanpa saling menyerang, satu ratu per baris.",
+          code: "def solve(baris):\n    if baris == 4: return True\n    for kol in range(4):\n        if aman(baris, kol):\n            q.append(kol)\n            if solve(baris+1): return True\n            q.pop()    # mundur\n    return False",
+          run: () => {
+            const q = [],
+              f = [],
+              snap = (m) =>
+                f.push([
+                  `<div style="display:grid;grid-template-columns:repeat(4,48px);gap:3px">${Array.from({ length: 16 }, (_, k) => `<div class="c ${q[k >> 2] === k % 4 ? "hi" : ""}">${q[k >> 2] === k % 4 ? "♛" : "·"}</div>`).join("")}</div>`,
+                  m,
+                ]);
+            const solve = (r) => {
+              if (r == 4) return true;
+              for (let c = 0; c < 4; c++)
+                if (q.every((x, i) => x != c && Math.abs(x - c) != r - i)) {
+                  q.push(c);
+                  snap(`Baris ${r + 1}: coba kolom ${c + 1}.`);
+                  if (solve(r + 1)) return true;
+                  q.pop();
+                  snap(`Buntu, cabut ratu di baris ${r + 1}.`);
+                }
+              return false;
+            };
+            snap("Papan kosong.");
+            solve(0);
+            snap("Solusi ditemukan.");
+            return f;
+          },
+        },
+      ]);
+      const QZ = [
+        ["Struktur data dengan prinsip LIFO?", ["Queue", "Stack", "Heap"], 1],
+        [
+          "Syarat binary search?",
+          ["Data terurut", "Data unik", "Data genap"],
+          0,
+        ],
+        ["Kompleksitas merge sort?", ["O(n)", "O(n²)", "O(n log n)"], 2],
+        ["BFS memakai?", ["Queue", "Stack", "Trie"], 0],
+        [
+          "Isi puncak max-heap?",
+          ["Nilai terkecil", "Nilai terbesar", "Nilai tengah"],
+          1,
+        ],
+        [
+          "Dijkstra tidak cocok untuk?",
+          ["Graph tak berarah", "Graph kecil", "Bobot negatif"],
+          2,
+        ],
+        ["DFS memakai?", ["Stack", "Queue", "Heap"], 0],
+        ["Pencarian rata-rata di hash table?", ["O(n)", "O(1)", "O(log n)"], 1],
+        [
+          "B-tree banyak dipakai pada?",
+          ["Call stack", "Antrean cetak", "Indeks database"],
+          2,
+        ],
+        [
+          "Cara kerja greedy?",
+          [
+            "Ambil pilihan terbaik saat ini",
+            "Coba semua kemungkinan",
+            "Simpan semua submasalah",
+          ],
+          0,
+        ],
+      ];
+      $("#quiz").innerHTML = QZ.map(
+        ([t, o], i) =>
+          `<div class="box"><b>${i + 1}. ${t}</b><div class="row">${o.map((x, j) => `<button data-q="${i}" data-j="${j}">${x}</button>`).join("")}</div><p class="msg" aria-live="polite"></p></div>`,
+      ).join("");
+      document.querySelectorAll("[data-q]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            const box = b.closest(".box");
+            box.querySelectorAll("button").forEach((x) => (x.className = ""));
+            const benar = +b.dataset.j == QZ[b.dataset.q][2];
+            b.className = benar ? "ok" : "hi";
+            box.querySelector(".msg").textContent = benar
+              ? "Benar."
+              : "Belum tepat, coba lagi.";
+          }),
+      );
+      player($("#count"), [
+        {
+          name: "Counting sort",
+          info: "Menghitung berapa kali tiap angka muncul, tanpa membandingkan. O(n + k), cocok untuk rentang angka kecil.",
+          code: "hitung = [0] * 5\nfor x in a: hitung[x] += 1\nhasil = [v for v in range(5) for _ in range(hitung[v])]",
+          run: () => {
+            const a = rnd(8).map((v) => v % 5),
+              h = [0, 0, 0, 0, 0],
+              out = [],
+              f = [];
+            const snap = (m, i, v) =>
+              f.push([
+                `<div><div class="row">data: ${cells(a, i)}</div><div class="row">hitung: ${h.map((n, k) => `<div class="c ${k === v ? "hi" : ""}"><small>angka ${k}</small><br>${n}</div>`).join("")}</div><div class="row">hasil: ${cells(out, -1)}</div></div>`,
+                m,
+              ]);
+            snap("Semua hitungan mulai dari 0.");
+            a.forEach((x, i) => {
+              h[x]++;
+              snap(`Temukan ${x}, tambah hitungannya.`, i, x);
+            });
+            h.forEach((n, v) => {
+              for (let k = 0; k < n; k++) out.push(v);
+              snap(`Tulis angka ${v} sebanyak ${n} kali.`, -1, v);
+            });
+            return f;
+          },
+        },
+      ]);
+      player($("#knap"), [
+        {
+          name: "Knapsack 0/1",
+          info: "Tas muat 5 kg. Barang (berat, nilai): (1, 15), (3, 40), (4, 50). Tiap barang hanya boleh diambil sekali.",
+          code: "dp = [0] * 6\nfor berat, nilai in barang:\n    for c in range(5, berat-1, -1):\n        dp[c] = max(dp[c], dp[c-berat] + nilai)",
+          run: () => {
+            const d = [0, 0, 0, 0, 0, 0],
+              f = [],
+              snap = (m, c) =>
+                f.push([
+                  d
+                    .map(
+                      (v, k) =>
+                        `<div class="c ${k === c ? "hi" : ""}"><small>${k} kg</small><br>${v}</div>`,
+                    )
+                    .join(""),
+                  m,
+                ]);
+            snap("Belum ada barang, semua nilai 0.");
+            for (const [w, v] of [
+              [1, 15],
+              [3, 40],
+              [4, 50],
+            ])
+              for (let c = 5; c >= w; c--) {
+                const coba = d[c - w] + v,
+                  lama = d[c];
+                d[c] = Math.max(lama, coba);
+                snap(
+                  `Barang ${w} kg, kapasitas ${c}: max(${lama}, ${coba}) = ${d[c]}.`,
+                  c,
+                );
+              }
+            snap("Nilai terbaik 65: barang 1 kg dan 4 kg.", 5);
+            return f;
+          },
+        },
+      ]);
+      const baris = (t, s) => `<div class="row">${t} ${s}</div>`,
+        kol = (...x) => `<div>${x.join("")}</div>`;
+      const DE = [
+          [0, 1, 4],
+          [0, 2, 5],
+          [2, 1, -3],
+          [1, 3, 2],
+        ],
+        teksE = baris(
+          "garis:",
+          DE.map(
+            ([a, b, w]) => `<span class="c">${N[a]}→${N[b]}: ${w}</span>`,
+          ).join(""),
+        );
+      const inf = (v) => (v === Infinity ? "∞" : v);
+      player($("#adv"), [
+        {
+          name: "Red-black tree",
+          info: "Varian left-leaning: warna simpul dan rotasi menjaga tinggi pohon tetap O(log n).",
+          code: "if merah(h.kanan) and not merah(h.kiri): h = putar_kiri(h)\nif merah(h.kiri) and merah(h.kiri.kiri): h = putar_kanan(h)\nif merah(h.kiri) and merah(h.kanan): balik_warna(h)",
+          run: () => {
+            let root;
+            const f = [],
+              red = (n) => n && n.red,
+              ins = (h, x) => {
+                if (!h) return { x, red: true };
+                if (x < h.x) h.l = ins(h.l, x);
+                else h.r = ins(h.r, x);
+                if (red(h.r) && !red(h.l)) {
+                  const y = h.r;
+                  h.r = y.l;
+                  y.l = h;
+                  y.red = h.red;
+                  h.red = true;
+                  h = y;
+                }
+                if (red(h.l) && red(h.l.l)) {
+                  const y = h.l;
+                  h.l = y.r;
+                  y.r = h;
+                  y.red = h.red;
+                  h.red = true;
+                  h = y;
+                }
+                if (red(h.l) && red(h.r)) {
+                  h.red = !h.red;
+                  h.l.red = h.r.red = false;
+                }
+                return h;
+              };
+            for (const x of [10, 20, 30, 40, 50, 25]) {
+              root = ins(root, x);
+              root.red = false;
+              let out = "",
+                k = 0;
+              const place = (n, y) => {
+                if (!n) return;
+                place(n.l, y + 1);
+                n.px = 40 + k++ * 70;
+                n.py = 25 + y * 55;
+                place(n.r, y + 1);
+              };
+              place(root, 0);
+              const paint = (n) => {
+                for (const s of [n.l, n.r])
+                  if (s) {
+                    out += `<line x1="${n.px}" y1="${n.py}" x2="${s.px}" y2="${s.py}"/>`;
+                    paint(s);
+                  }
+                out += `<circle cx="${n.px}" cy="${n.py}" r="18" style="fill:${n.red ? "#c0392b" : "#111"}"/><text x="${n.px}" y="${n.py}" style="fill:#fff">${n.x}</text>`;
+              };
+              paint(root);
+              f.push([
+                `<svg viewBox="0 0 480 210">${out}</svg>`,
+                `Setelah ${x} disisipkan dan diseimbangkan.`,
+              ]);
+            }
+            return f;
+          },
+        },
+        {
+          name: "B-tree",
+          info: "Satu simpul memuat beberapa kunci (di sini maksimal 3). Simpul penuh dipecah. Dipakai pada indeks database.",
+          code: "if len(node.kunci) > 3:\n    tengah = node.kunci[2]\n    kiri, kanan = pecah(node)\n    naikkan(tengah, induk)",
+          run: () => {
+            let root = { k: [], c: [] };
+            const f = [],
+              ins = (n, x) => {
+                const i = n.k.filter((v) => v < x).length;
+                if (!n.c.length) n.k.splice(i, 0, x);
+                else {
+                  const s = ins(n.c[i], x);
+                  if (s) {
+                    n.k.splice(i, 0, s[0]);
+                    n.c.splice(i, 1, s[1], s[2]);
+                  }
+                }
+                if (n.k.length > 3)
+                  return [
+                    n.k[2],
+                    { k: n.k.slice(0, 2), c: n.c.slice(0, 3) },
+                    { k: n.k.slice(3), c: n.c.slice(3) },
+                  ];
+              },
+              draw = (n) =>
+                `<div style="text-align:center;margin:0 4px"><div class="c" style="display:inline-block;white-space:nowrap">${n.k.join(" | ")}</div><div style="display:flex;justify-content:center;margin-top:12px">${n.c.map(draw).join("")}</div></div>`;
+            for (const x of [10, 20, 30, 40, 50, 60, 70, 80]) {
+              const s = ins(root, x);
+              if (s) root = { k: [s[0]], c: [s[1], s[2]] };
+              f.push([
+                draw(root),
+                `Sisipkan ${x}${s ? ", akar dipecah dan pohon bertambah tinggi" : ""}.`,
+              ]);
+            }
+            return f;
+          },
+        },
+        {
+          name: "Union-find",
+          info: "Melacak kelompok yang saling terhubung. Tiap elemen menunjuk ke induknya.",
+          code: "def find(x):\n    if p[x] != x: p[x] = find(p[x])\n    return p[x]\ndef union(a, b): p[find(a)] = find(b)",
+          run: () => {
+            const p = [0, 1, 2, 3, 4, 5],
+              r = (x) => (p[x] == x ? x : r(p[x])),
+              f = [],
+              snap = (m, h) =>
+                f.push([
+                  p
+                    .map(
+                      (v, k) =>
+                        `<div class="c ${k === h ? "hi" : ""}">${N[k]}<br><small>induk ${N[v]}</small></div>`,
+                    )
+                    .join(""),
+                  m,
+                ]);
+            snap("Awalnya tiap elemen berdiri sendiri.");
+            for (const [a, b] of [
+              [0, 1],
+              [2, 3],
+              [1, 3],
+              [4, 5],
+            ]) {
+              const x = r(a);
+              p[x] = r(b);
+              snap(`Gabungkan ${N[a]} dan ${N[b]}.`, x);
+            }
+            return f;
+          },
+        },
+        {
+          name: "Deque",
+          info: "Antrean dua ujung: tambah dan hapus bisa dari depan maupun belakang, O(1).",
+          code: "from collections import deque\nd = deque()\nd.append(1); d.appendleft(2)\nd.pop(); d.popleft()",
+          run: () =>
+            [
+              [[5], "Mulai berisi 5."],
+              [[5, 8], "Tambah 8 di belakang."],
+              [[3, 5, 8], "Tambah 3 di depan."],
+              [[3, 5], "Hapus dari belakang."],
+              [[5], "Hapus dari depan."],
+            ].map(([a, m]) => [cells(a, -1), m]),
+        },
+        {
+          name: "Doubly linked list",
+          info: "Tiap node menunjuk ke depan dan belakang, sehingga node yang sudah diketahui bisa dihapus dalam O(1).",
+          code: "x.prev.next = x.next\nx.next.prev = x.prev",
+          run: () =>
+            [
+              [[10, 20, 30], -1, "Tiga node saling terhubung dua arah."],
+              [[10, 20, 30], 1, "Pilih node 20 untuk dihapus."],
+              [[10, 30], -1, "10 dan 30 kini saling menunjuk."],
+            ].map(([a, h, m]) => [
+              a
+                .map(
+                  (v, k) => `<div class="c ${k == h ? "hi" : ""}">${v}</div>`,
+                )
+                .join(" ⇄ "),
+              m,
+            ]),
+        },
+        {
+          name: "Greedy",
+          info: "Memilih kegiatan terbanyak tanpa bentrok: selalu ambil yang selesai paling awal.",
+          code: "akhir = 0\nfor s, e in sorted(jadwal, key=lambda x: x[1]):\n    if s >= akhir:\n        pilih.append((s, e)); akhir = e",
+          run: () => {
+            const J = [
+                [1, 3],
+                [2, 5],
+                [4, 7],
+                [6, 8],
+                [8, 10],
+              ],
+              ok = [],
+              f = [];
+            let end = 0;
+            const snap = (m, h) =>
+              f.push([
+                kol(
+                  ...J.map(
+                    ([s, e], k) =>
+                      `<div class="c ${ok.includes(k) ? "ok" : k === h ? "hi" : ""}">jam ${s} sampai ${e}</div>`,
+                  ),
+                ),
+                m,
+              ]);
+            snap("Jadwal sudah diurutkan menurut waktu selesai.");
+            J.forEach(([s, e], k) => {
+              if (s >= end) {
+                ok.push(k);
+                end = e;
+                snap(`Ambil ${s} sampai ${e}.`, k);
+              } else snap(`Lewati ${s} sampai ${e}, bentrok.`, k);
+            });
+            return f;
+          },
+        },
+        {
+          name: "Radix sort",
+          info: "Mengurutkan per digit: satuan, puluhan, lalu ratusan. O(d(n + k)).",
+          code: "for e in (1, 10, 100):\n    ember = [[] for _ in range(10)]\n    for x in a: ember[x//e % 10].append(x)\n    a = [x for b in ember for x in b]",
+          run: () => {
+            let a = [170, 45, 75, 90, 802, 24, 2, 66];
+            const f = [[cells(a, -1), "Data awal."]];
+            for (const [e, t] of [
+              [1, "satuan"],
+              [10, "puluhan"],
+              [100, "ratusan"],
+            ]) {
+              const b = Array.from({ length: 10 }, () => []);
+              a.forEach((x) => {
+                const d = Math.floor(x / e) % 10;
+                b[d].push(x);
+                f.push([
+                  kol(...b.map((v, k) => baris(`[${k}]`, cells(v, -1)))),
+                  `Digit ${t} dari ${x} adalah ${d}.`,
+                ]);
+              });
+              a = b.flat();
+              f.push([cells(a, -1), `Kumpulkan lagi setelah digit ${t}.`]);
+            }
+            return f;
+          },
+        },
+        {
+          name: "Prim",
+          info: "Membangun MST dari satu simpul, selalu menambah garis termurah yang menuju simpul baru.",
+          code: "pq = [(0, start)]\nwhile pq:\n    w, u = heappop(pq)\n    if u in seen: continue\n    seen.add(u); total += w\n    for v, b in graph[u]:\n        heappush(pq, (b, v))",
+          run: () => {
+            const s = new Set([0]),
+              ok = new Set(),
+              f = [];
+            let t = 0;
+            const snap = (m) =>
+              f.push([
+                `<svg viewBox="0 0 480 215">${W.map((e) => {
+                  const [a, b, w] = e;
+                  return `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" style="${ok.has(e) ? "stroke:var(--ok);stroke-width:5" : ""}"/><text x="${(P[a][0] + P[b][0]) / 2}" y="${(P[a][1] + P[b][1]) / 2 - 9}">${w}</text>`;
+                }).join(
+                  "",
+                )}${P.map(([x, y], k) => `<g class="${s.has(k) ? "ok" : ""}"><circle cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y}">${N[k]}</text></g>`).join("")}</svg>`,
+                m,
+              ]);
+            snap("Mulai dari A.");
+            while (s.size < P.length) {
+              const e = W.filter(([a, b]) => s.has(a) != s.has(b)).sort(
+                (x, y) => x[2] - y[2],
+              )[0];
+              ok.add(e);
+              const v = s.has(e[0]) ? e[1] : e[0];
+              s.add(v);
+              t += e[2];
+              snap(`Tambah ${N[v]} dengan biaya ${e[2]}. Total: ${t}.`);
+            }
+            return f;
+          },
+        },
+        {
+          name: "Bellman-Ford",
+          info: "Jalur terpendek yang boleh memiliki bobot negatif. Semua garis diperiksa V-1 kali. O(VE).",
+          code: "for _ in range(V-1):\n    for u, v, w in edges:\n        if dist[u] + w < dist[v]:\n            dist[v] = dist[u] + w",
+          run: () => {
+            const d = [0, Infinity, Infinity, Infinity],
+              f = [],
+              snap = (m, h) =>
+                f.push([
+                  kol(
+                    teksE,
+                    baris(
+                      "jarak:",
+                      d
+                        .map(
+                          (v, k) =>
+                            `<div class="c ${k === h ? "hi" : ""}">${N[k]}: ${inf(v)}</div>`,
+                        )
+                        .join(""),
+                    ),
+                  ),
+                  m,
+                ]);
+            snap("Jarak A = 0.");
+            for (let p = 1; p < 4; p++)
+              for (const [a, b, w] of DE) {
+                const baru = d[a] + w < d[b];
+                if (baru) d[b] = d[a] + w;
+                snap(
+                  `Putaran ${p}, ${N[a]}→${N[b]}: ${baru ? "diperbarui" : "tetap"}.`,
+                  b,
+                );
+              }
+            return f;
+          },
+        },
+        {
+          name: "Floyd-Warshall",
+          info: "Jarak terpendek antara semua pasangan simpul, lewat simpul perantara satu per satu. O(V³).",
+          code: "for k in range(V):\n    for i in range(V):\n        for j in range(V):\n            d[i][j] = min(d[i][j], d[i][k] + d[k][j])",
+          run: () => {
+            const d = [0, 1, 2, 3].map((i) =>
+              [0, 1, 2, 3].map((j) => (i == j ? 0 : Infinity)),
+            );
+            DE.forEach(([a, b, w]) => (d[a][b] = w));
+            const f = [],
+              snap = (m, x, y) =>
+                f.push([
+                  kol(
+                    teksE,
+                    ...d.map((r, i) =>
+                      baris(
+                        N[i],
+                        r
+                          .map(
+                            (v, j) =>
+                              `<div class="c ${i === x && j === y ? "hi" : ""}">${inf(v)}</div>`,
+                          )
+                          .join(""),
+                      ),
+                    ),
+                  ),
+                  m,
+                ]);
+            snap("Baris = asal, kolom (A sampai D) = tujuan.");
+            for (let k = 0; k < 4; k++) {
+              for (let i = 0; i < 4; i++)
+                for (let j = 0; j < 4; j++)
+                  if (d[i][k] + d[k][j] < d[i][j]) {
+                    d[i][j] = d[i][k] + d[k][j];
+                    snap(
+                      `Lewat ${N[k]}: ${N[i]} ke ${N[j]} jadi ${d[i][j]}.`,
+                      i,
+                      j,
+                    );
+                  }
+              snap(`Perantara ${N[k]} selesai.`);
+            }
+            return f;
+          },
+        },
+        {
+          name: "Topological sort",
+          info: "Mengurutkan tugas sehingga prasyarat selalu lebih dulu. Hanya untuk graph berarah tanpa siklus.",
+          code: "q = deque(u for u in graph if masuk[u] == 0)\nwhile q:\n    u = q.popleft(); hasil.append(u)\n    for v in graph[u]:\n        masuk[v] -= 1\n        if masuk[v] == 0: q.append(v)",
+          run: () => {
+            const n = ["Dasar", "Array", "Rekursi", "Sorting", "Tree"],
+              pra = [[], [0], [0], [1], [1, 2]],
+              out = [],
+              f = [];
+            const snap = (m) =>
+              f.push([
+                kol(
+                  ...n.map(
+                    (x, k) =>
+                      `<div class="c ${out.includes(k) ? "ok" : ""}">${x}: butuh ${pra[k].map((p) => n[p]).join(", ") || "-"}</div>`,
+                  ),
+                  baris("urutan:", out.map((k) => n[k]).join(" → ")),
+                ),
+                m,
+              ]);
+            snap("Cari yang prasyaratnya sudah terpenuhi.");
+            while (out.length < 5) {
+              const k = n.findIndex(
+                (_, k) =>
+                  !out.includes(k) && pra[k].every((p) => out.includes(p)),
+              );
+              out.push(k);
+              snap(`Ambil ${n[k]}.`);
+            }
+            return f;
+          },
+        },
+        {
+          name: "KMP",
+          info: "Mencari pola dalam teks tanpa mengulang huruf teks yang sudah cocok. O(n + m).",
+          code: "j = 0\nfor i, h in enumerate(teks):\n    while j and h != pola[j]: j = lps[j-1]\n    if h == pola[j]: j += 1\n    if j == len(pola): return i-j+1",
+          run: () => {
+            const t = [..."ABABCABABD"],
+              p = [..."ABABD"],
+              l = [0, 0, 1, 2, 0],
+              f = [];
+            let j = 0;
+            const snap = (m, i, c) =>
+              f.push([
+                `<div class="kmp">${baris("", cells(t, i))}${baris("", cells([...Array(i - j).fill(" "), ...p], i, c))}</div>`,
+                m,
+              ]);
+            for (let i = 0; i < t.length; i++) {
+              while (j && t[i] != p[j]) {
+                snap(`${t[i]} tidak cocok, geser pola.`, i);
+                j = l[j - 1];
+              }
+              const ok = t[i] == p[j];
+              snap(
+                `Bandingkan ${t[i]} dengan ${p[j]}: ${ok ? "cocok" : "beda"}.`,
+                i,
+                ok ? "ok" : "hi",
+              );
+              if (ok) j++;
+              if (j == p.length) {
+                f.push([
+                  f[f.length - 1][0],
+                  `Pola ditemukan mulai indeks ${i - j + 1}.`,
+                ]);
+                break;
+              }
+            }
+            return f;
+          },
+        },
+      ]);
+      function big() {
+        const n = 10 ** $("#n").value,
+          f = (x) => Math.round(x).toLocaleString("id-ID");
+        $("#nv").textContent = f(n);
+        $("#big").innerHTML =
+          '<tr><th>Kompleksitas</th><th>Contoh</th><th>Perkiraan langkah</th><th style="width:35%">Perbandingan</th></tr>' +
+          [
+            ["O(1)", "akses array", 1],
+            ["O(log n)", "binary search", Math.log2(n)],
+            ["O(n)", "linear search", n],
+            ["O(n log n)", "merge sort", n * Math.log2(n)],
+            ["O(n²)", "bubble sort", n * n],
+          ]
+            .map(
+              (r) =>
+                `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${f(r[2])}</td><td><div class="ok" style="height:12px;width:${Math.max(1, (Math.log10(r[2] + 1) / Math.log10(n * n + 1)) * 100)}%"></div></td></tr>`,
+            )
+            .join("");
+      }
+      $("#n").oninput = big;
+      big();
+      const HAL = [
+        ["dasar", "Dasar", ["bigo", "array", "rekursi"]],
+        ["urut", "Urut dan cari", ["sorting", "searching"]],
+        ["struktur", "Struktur data", ["struktur", "heap", "trie", "avl"]],
+        ["graf", "Graph", ["graf", "dijkstra", "mst"]],
+        ["strategi", "Strategi", ["dp", "back"]],
+        ["lanjutan", "Lanjutan", ["lanjut"]],
+        ["uji", "Kuis", ["kuis"]],
+      ];
+      let bab = "";
+      const isi = [];
+      for (const el of [...$("main").children]) {
+        if (el.tagName == "H2") bab = el.id;
+        if (bab) isi.push([el, bab]);
+      }
+      const pager = document.createElement("nav");
+      pager.className = "row";
+      pager.style.marginTop = "32px";
+      $("main").append(pager);
+      function buka() {
+        const i = Math.max(
+          0,
+          HAL.findIndex((h) => "#" + h[0] == location.hash),
+        );
+        isi.forEach(([el, b]) => (el.hidden = !HAL[i][2].includes(b)));
+        $("nav").innerHTML = HAL.map(
+          (h, k) =>
+            `<a href="#${h[0]}" ${k == i ? 'aria-current="page"' : ""}>${k + 1}. ${h[1]}</a>`,
+        ).join("");
+        pager.innerHTML = [
+          [i - 1, "Sebelumnya"],
+          [i + 1, "Berikutnya"],
+        ]
+          .filter(([k]) => HAL[k])
+          .map(([k, t]) => `<a href="#${HAL[k][0]}">${t}: ${HAL[k][1]}</a>`)
+          .join("");
+        scrollTo(0, 0);
+      }
+      addEventListener("hashchange", buka);
+      buka();
+    </script>
+  </body>
+</html>
