@@ -43,6 +43,9 @@ h1{display:none}
 <button id="say">🔊 Putar suara</button>
 <div class="row"><button id="again">Belum hafal</button><button id="known" class="main">Sudah hafal</button></div>
 <div class="row"><button id="shuf">Acak</button><button id="reset">Ulang</button></div>
+<div class="row"><button id="exp">Ekspor hafalan</button><button id="imp">Impor hafalan</button></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<p id="note" role="status"></p>
 </main>
 <script>
 // kata kerja: V1 V2 V3 V-ing arti
@@ -81,7 +84,13 @@ const words=Object.entries(cats).flatMap(([cat,[data,labels]])=>parseList(data,l
 for(const [level,groups] of Object.entries(extra))for(const [t,data] of Object.entries(groups))words.push(...parseList(data,types[t][1],level,types[t][0]));
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const $=id=>document.getElementById(id);
+const KEY="flashcard-hafal";
 const known=new Set();
+try{const data=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(data))data.forEach(w=>known.add(w))}catch{}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify([...known]))}
+  catch{$("note").textContent="Hafalan tidak bisa disimpan di browser ini."}
+}
 let all=[],deck=[],open=false;
 $("cat").add(new Option("Semua jenis",""));
 for(const name in cats)$("cat").add(new Option(name,name));
@@ -118,7 +127,7 @@ function speak(){
 function move(memorized){
   if(!deck.length)return;
   const c=deck.shift();
-  if(memorized)known.add(c.en);else deck.push(c);
+  if(memorized){known.add(c.en);save()}else deck.push(c);
   open=false;show();
 }
 $("card").onclick=()=>{open=!open;show()};
@@ -126,9 +135,28 @@ $("say").onclick=speak;
 $("known").onclick=()=>move(true);
 $("again").onclick=()=>move(false);
 $("shuf").onclick=()=>{mix(deck);open=false;show()};
-$("reset").onclick=()=>{all.forEach(c=>known.delete(c.en));start()};
+$("reset").onclick=()=>{all.forEach(c=>known.delete(c.en));save();start()};
 $("lvl").onchange=start;
 $("cat").onchange=start;
 $("dir").onchange=()=>{open=false;show()};
+$("exp").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify([...known])],{type:"application/json"}));
+  a.download="hafalan-flashcard.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  try{
+    const data=JSON.parse(await $("file").files[0].text());
+    if(!Array.isArray(data))throw 0;
+    const valid=data.filter(w=>words.some(c=>c.en===w));
+    valid.forEach(w=>known.add(w));
+    $("note").textContent=`${valid.length} kata diimpor.`;
+    save();start();
+  }catch{$("note").textContent="File cadangan tidak bisa dibaca."}
+  $("file").value="";
+};
 start();
 </script></body></html>
