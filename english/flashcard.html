@@ -45,8 +45,6 @@ h1{display:none}
 <button id="known" class="main">Sudah hafal</button>
 <button id="undo" disabled>Batalkan hafal terakhir</button>
 <div class="row"><button id="shuf">Acak</button><button id="reset">Ulang</button></div>
-<div class="row"><button id="exp">Ekspor hafalan</button><button id="imp">Impor hafalan</button></div>
-<input id="file" type="file" accept=".json,application/json" hidden>
 <p id="note" role="status"></p>
 </main>
 <script>
@@ -155,24 +153,5 @@ $("reset").onclick=()=>{all.forEach(c=>known.delete(c.en));save();start()};
 $("lvl").onchange=start;
 $("cat").onchange=start;
 $("dir").onchange=()=>{open=false;show()};
-$("exp").onclick=()=>{
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([JSON.stringify([...known])],{type:"application/json"}));
-  a.download="hafalan-flashcard.json";
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
-$("imp").onclick=()=>$("file").click();
-$("file").onchange=async()=>{
-  try{
-    const data=JSON.parse(await $("file").files[0].text());
-    if(!Array.isArray(data))throw 0;
-    const valid=data.filter(w=>words.some(c=>c.en===w));
-    valid.forEach(w=>known.add(w));
-    $("note").textContent=`${valid.length} kata diimpor.`;
-    save();start();
-  }catch{$("note").textContent="File cadangan tidak bisa dibaca."}
-  $("file").value="";
-};
 start();
 </script></body></html>
