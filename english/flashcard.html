@@ -41,7 +41,9 @@ h1{display:none}
 <p id="info" role="status"></p>
 <button id="card" aria-live="polite"></button>
 <button id="say">🔊 Putar suara</button>
-<div class="row"><button id="again">Belum hafal</button><button id="known" class="main">Sudah hafal</button></div>
+<div class="row"><button id="prev">Sebelumnya</button><button id="next">Berikutnya</button></div>
+<button id="known" class="main">Sudah hafal</button>
+<button id="undo" disabled>Batalkan hafal terakhir</button>
 <div class="row"><button id="shuf">Acak</button><button id="reset">Ulang</button></div>
 <div class="row"><button id="exp">Ekspor hafalan</button><button id="imp">Impor hafalan</button></div>
 <input id="file" type="file" accept=".json,application/json" hidden>
@@ -91,7 +93,7 @@ function save(){
   try{localStorage.setItem(KEY,JSON.stringify([...known]))}
   catch{$("note").textContent="Hafalan tidak bisa disimpan di browser ini."}
 }
-let all=[],deck=[],open=false;
+let all=[],deck=[],open=false,history=[];
 $("cat").add(new Option("Semua jenis",""));
 for(const name in cats)$("cat").add(new Option(name,name));
 
@@ -111,6 +113,7 @@ function show(){
   }else add("small","Ketuk untuk membalik");
 }
 function start(){
+  history=[];$("undo").disabled=true;
   const lv=$("lvl").value,cat=$("cat").value;
   all=words.filter(c=>(!lv||c.level===lv)&&(!cat||c.cat===cat));
   deck=mix(all.filter(c=>!known.has(c.en)));open=false;show();
@@ -124,16 +127,29 @@ function speak(){
   u.lang="en-US";u.rate=.8;
   speechSynthesis.speak(u);
 }
-function move(memorized){
+function move(){
   if(!deck.length)return;
   const c=deck.shift();
-  if(memorized){known.add(c.en);save()}else deck.push(c);
+  known.add(c.en);save();history.push(c);$("undo").disabled=false;
   open=false;show();
 }
 $("card").onclick=()=>{open=!open;show()};
 $("say").onclick=speak;
-$("known").onclick=()=>move(true);
-$("again").onclick=()=>move(false);
+$("known").onclick=move;
+$("undo").onclick=()=>{
+  const c=history.pop();if(!c)return;
+  known.delete(c.en);save();
+  deck.unshift(c);open=false;show();
+  $("undo").disabled=!history.length;
+};
+const step=back=>{
+  if(!deck.length)return;
+  window.speechSynthesis?.cancel();
+  if(back)deck.unshift(deck.pop());else deck.push(deck.shift());
+  open=false;show();
+};
+$("prev").onclick=()=>step(true);
+$("next").onclick=()=>step(false);
 $("shuf").onclick=()=>{mix(deck);open=false;show()};
 $("reset").onclick=()=>{all.forEach(c=>known.delete(c.en));save();start()};
 $("lvl").onchange=start;
