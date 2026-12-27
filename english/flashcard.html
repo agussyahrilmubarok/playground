@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcard Kosakata Inggris</title>
+<style>
+:root{color-scheme:light;--bg:#eaf1ee;--card:#fff;--ink:#12362c;--main:#17664f;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1b17;--card:#172a24;--ink:#e8f3ef;--main:#6fd3b0;--on:#0e1b17}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:20px}
+main{max-width:460px;margin:auto;display:grid;gap:12px;text-align:center}
+h1{font-size:1.4rem}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer}
+:focus-visible{outline:3px solid var(--main)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+#card{min-height:270px;border:3px solid var(--main);display:grid;place-content:center;gap:12px;font-size:1.1rem}
+#word{font-size:2.6rem;font-weight:700;overflow-wrap:anywhere}
+#forms{display:grid;grid-template-columns:auto auto;gap:4px 16px;justify-content:center;text-align:left}
+.main{background:var(--main);color:var(--on)}
+body{padding:clamp(10px,4vw,32px)}
+main{width:100%;max-width:640px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:clamp(1.2rem,5vw,1.8rem)}
+button,select{min-height:48px;text-overflow:ellipsis}
+#card{min-height:clamp(220px,45vh,420px);padding:16px}
+#word{font-size:clamp(1.8rem,10vw,3.6rem)}
+#forms{grid-template-columns:auto minmax(0,auto);overflow-wrap:anywhere}
+@media(max-width:480px){.row:first-of-type{flex-direction:column}}
+@media(orientation:landscape) and (max-height:500px){
+body{padding:8px}
+main{gap:6px}
+h1{display:none}
+#card{min-height:150px;gap:4px;padding:8px}
+#word{font-size:2rem}
+}
+</style></head><body>
+<main>
+<h1>Flashcard kosakata Inggris</h1>
+<div class="row">
+<select id="lvl" aria-label="Level"><option value="">Semua level</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
+<select id="cat" aria-label="Jenis kata"></select>
+<select id="dir" aria-label="Arah"><option value="en">Inggris → Indonesia</option><option value="id">Indonesia → Inggris</option></select>
+</div>
+<p id="info" role="status"></p>
+<button id="card" aria-live="polite"></button>
+<button id="say">🔊 Putar suara</button>
+<div class="row"><button id="again">Belum hafal</button><button id="known" class="main">Sudah hafal</button></div>
+<div class="row"><button id="shuf">Acak</button><button id="reset">Ulang</button></div>
+</main>
+<script>
+// kata kerja: V1 V2 V3 V-ing arti
+const verbs=`be,was/were,been,being,adalah;have,had,had,having,punya;do,did,done,doing,melakukan;go,went,gone,going,pergi;come,came,come,coming,datang;eat,ate,eaten,eating,makan;drink,drank,drunk,drinking,minum;sleep,slept,slept,sleeping,tidur;wake,woke,woken,waking,bangun;read,read,read,reading,membaca;write,wrote,written,writing,menulis;speak,spoke,spoken,speaking,berbicara;say,said,said,saying,mengatakan;tell,told,told,telling,memberi tahu;ask,asked,asked,asking,bertanya;answer,answered,answered,answering,menjawab;see,saw,seen,seeing,melihat;hear,heard,heard,hearing,mendengar;listen,listened,listened,listening,menyimak;make,made,made,making,membuat;take,took,taken,taking,mengambil;give,gave,given,giving,memberi;get,got,gotten,getting,mendapatkan;buy,bought,bought,buying,membeli;sell,sold,sold,selling,menjual;pay,paid,paid,paying,membayar;work,worked,worked,working,bekerja;study,studied,studied,studying,belajar;learn,learned,learned,learning,mempelajari;teach,taught,taught,teaching,mengajar;play,played,played,playing,bermain;run,ran,run,running,berlari;walk,walked,walked,walking,berjalan;sit,sat,sat,sitting,duduk;stand,stood,stood,standing,berdiri;open,opened,opened,opening,membuka;close,closed,closed,closing,menutup;bring,brought,brought,bringing,membawa;think,thought,thought,thinking,berpikir;know,knew,known,knowing,tahu;want,wanted,wanted,wanting,ingin;like,liked,liked,liking,suka;help,helped,helped,helping,membantu;find,found,found,finding,menemukan;leave,left,left,leaving,meninggalkan;meet,met,met,meeting,bertemu;begin,began,begun,beginning,memulai;swim,swam,swum,swimming,berenang;drive,drove,driven,driving,mengemudi;cook,cooked,cooked,cooking,memasak`;
+// kata benda: tunggal jamak arti
+const nouns=`person,people,orang;man,men,pria;woman,women,wanita;child,children,anak;friend,friends,teman;family,families,keluarga;father,fathers,ayah;mother,mothers,ibu;teacher,teachers,guru;student,students,murid;house,houses,rumah;room,rooms,kamar;door,doors,pintu;window,windows,jendela;table,tables,meja;chair,chairs,kursi;bed,beds,tempat tidur;book,books,buku;pen,pens,pulpen;bag,bags,tas;phone,phones,telepon;school,schools,sekolah;office,offices,kantor;market,markets,pasar;city,cities,kota;road,roads,jalan;car,cars,mobil;bus,buses,bus;food,foods,makanan;water,-,air;rice,-,nasi;bread,-,roti;egg,eggs,telur;fish,fish,ikan;fruit,fruits,buah;money,-,uang;time,times,waktu;day,days,hari;night,nights,malam;week,weeks,minggu;month,months,bulan;year,years,tahun;hand,hands,tangan;foot,feet,kaki;tooth,teeth,gigi;eye,eyes,mata;cat,cats,kucing;dog,dogs,anjing;bird,birds,burung;tree,trees,pohon`;
+// kata sifat: dasar komparatif superlatif arti
+const adjs=`big,bigger,biggest,besar;small,smaller,smallest,kecil;long,longer,longest,panjang;short,shorter,shortest,pendek;new,newer,newest,baru;old,older,oldest,tua / lama;young,younger,youngest,muda;good,better,best,baik;bad,worse,worst,buruk;hot,hotter,hottest,panas;cold,colder,coldest,dingin;easy,easier,easiest,mudah;difficult,more difficult,most difficult,sulit;fast,faster,fastest,cepat;slow,slower,slowest,lambat;happy,happier,happiest,senang;sad,sadder,saddest,sedih;cheap,cheaper,cheapest,murah;expensive,more expensive,most expensive,mahal;clean,cleaner,cleanest,bersih;dirty,dirtier,dirtiest,kotor;beautiful,more beautiful,most beautiful,indah / cantik;far,farther,farthest,jauh;near,nearer,nearest,dekat`;
+// lainnya: kata arti
+const others=`always,selalu;usually,biasanya;often,sering;sometimes,kadang-kadang;never,tidak pernah;now,sekarang;today,hari ini;tomorrow,besok;yesterday,kemarin;here,di sini;there,di sana;very,sangat;I,saya;you,kamu;he,dia (laki-laki);she,dia (perempuan);we,kami / kita;they,mereka;in,di dalam;on,di atas;under,di bawah;behind,di belakang;between,di antara;and,dan;but,tetapi;or,atau;because,karena;if,jika;what,apa;who,siapa;where,di mana;when,kapan;why,mengapa;how,bagaimana`;
+
+// kosakata tambahan per level: v=kerja, n=benda, a=sifat
+const extra={
+A2:{v:`arrive,arrived,arrived,arriving,tiba;borrow,borrowed,borrowed,borrowing,meminjam;lend,lent,lent,lending,meminjamkan;choose,chose,chosen,choosing,memilih;forget,forgot,forgotten,forgetting,lupa;remember,remembered,remembered,remembering,ingat;send,sent,sent,sending,mengirim;travel,traveled,traveled,traveling,bepergian;wear,wore,worn,wearing,memakai;win,won,won,winning,menang;lose,lost,lost,losing,kalah / kehilangan;visit,visited,visited,visiting,mengunjungi`,
+n:`airport,airports,bandara;ticket,tickets,tiket;holiday,holidays,liburan;weather,-,cuaca;neighbor,neighbors,tetangga;kitchen,kitchens,dapur;medicine,medicines,obat;message,messages,pesan;price,prices,harga;station,stations,stasiun;meal,meals,hidangan;vacation,vacations,cuti / libur`,
+a:`busy,sibuk;hungry,lapar;thirsty,haus;tired,lelah;crowded,ramai;quiet,sunyi;dangerous,berbahaya;safe,aman;heavy,berat;light,ringan`},
+B1:{v:`achieve,achieved,achieved,achieving,mencapai;avoid,avoided,avoided,avoiding,menghindari;decide,decided,decided,deciding,memutuskan;improve,improved,improved,improving,meningkatkan;explain,explained,explained,explaining,menjelaskan;suggest,suggested,suggested,suggesting,menyarankan;prepare,prepared,prepared,preparing,menyiapkan;protect,protected,protected,protecting,melindungi;grow,grew,grown,growing,tumbuh;spend,spent,spent,spending,menghabiskan;complain,complained,complained,complaining,mengeluh;manage,managed,managed,managing,mengelola`,
+n:`experience,experiences,pengalaman;environment,environments,lingkungan;opportunity,opportunities,kesempatan;advice,-,nasihat;knowledge,-,pengetahuan;goal,goals,tujuan;habit,habits,kebiasaan;skill,skills,keterampilan;culture,cultures,budaya;government,governments,pemerintah;salary,salaries,gaji;behavior,behaviors,perilaku`,
+a:`confident,percaya diri;convenient,praktis;familiar,akrab;generous,dermawan;honest,jujur;nervous,gugup;patient,sabar;polite,sopan;recent,terbaru;similar,mirip`},
+B2:{v:`acquire,acquired,acquired,acquiring,memperoleh;assume,assumed,assumed,assuming,mengira;emphasize,emphasized,emphasized,emphasizing,menekankan;encourage,encouraged,encouraged,encouraging,mendorong;establish,established,established,establishing,mendirikan;evaluate,evaluated,evaluated,evaluating,menilai;maintain,maintained,maintained,maintaining,memelihara;overcome,overcame,overcome,overcoming,mengatasi;pursue,pursued,pursued,pursuing,mengejar;reveal,revealed,revealed,revealing,mengungkap;seek,sought,sought,seeking,mencari;withdraw,withdrew,withdrawn,withdrawing,menarik diri`,
+n:`approach,approaches,pendekatan;awareness,-,kesadaran;consequence,consequences,akibat;evidence,-,bukti;issue,issues,persoalan;policy,policies,kebijakan;priority,priorities,prioritas;requirement,requirements,persyaratan;resource,resources,sumber daya;strategy,strategies,strategi;tendency,tendencies,kecenderungan;trend,trends,tren`,
+a:`accurate,akurat;adequate,memadai;apparent,tampak jelas;consistent,konsisten;crucial,sangat penting;efficient,efisien;reluctant,enggan;significant,signifikan;sustainable,berkelanjutan;vulnerable,rentan`},
+C1:{v:`advocate,advocated,advocated,advocating,memperjuangkan;alleviate,alleviated,alleviated,alleviating,meringankan;comprise,comprised,comprised,comprising,terdiri atas;concede,conceded,conceded,conceding,mengakui;constitute,constituted,constituted,constituting,merupakan;deter,deterred,deterred,deterring,mencegah;elicit,elicited,elicited,eliciting,memancing (respons);foster,fostered,fostered,fostering,memupuk;hinder,hindered,hindered,hindering,menghambat;scrutinize,scrutinized,scrutinized,scrutinizing,meneliti cermat;undermine,undermined,undermined,undermining,melemahkan;uphold,upheld,upheld,upholding,menegakkan`,
+n:`ambiguity,ambiguities,ketaksaan;bias,biases,prasangka;constraint,constraints,kendala;discrepancy,discrepancies,ketidaksesuaian;incentive,incentives,insentif;integrity,-,integritas;notion,notions,gagasan;paradigm,paradigms,paradigma;prejudice,prejudices,purbasangka;resilience,-,ketangguhan;scrutiny,-,pengawasan ketat;threshold,thresholds,ambang batas`,
+a:`arbitrary,sewenang-wenang;coherent,runtut;compelling,meyakinkan;detrimental,merugikan;elaborate,rumit dan rinci;feasible,dapat dilaksanakan;inherent,melekat;meticulous,sangat teliti;profound,mendalam;ubiquitous,ada di mana-mana`},
+C2:{v:`abscond,absconded,absconded,absconding,kabur;ameliorate,ameliorated,ameliorated,ameliorating,memperbaiki;capitulate,capitulated,capitulated,capitulating,menyerah;conflate,conflated,conflated,conflating,mencampuradukkan;eschew,eschewed,eschewed,eschewing,menjauhi;exacerbate,exacerbated,exacerbated,exacerbating,memperparah;extol,extolled,extolled,extolling,memuji-muji;obfuscate,obfuscated,obfuscated,obfuscating,mengaburkan;placate,placated,placated,placating,menenangkan;repudiate,repudiated,repudiated,repudiating,menolak tegas;vacillate,vacillated,vacillated,vacillating,bimbang;vindicate,vindicated,vindicated,vindicating,membuktikan benar`,
+n:`acumen,-,kecerdikan;anathema,anathemas,hal yang sangat dibenci;conundrum,conundrums,teka-teki pelik;dichotomy,dichotomies,dikotomi;hubris,-,keangkuhan;impetus,-,dorongan;juxtaposition,juxtapositions,penyandingan;malaise,-,kelesuan;paucity,-,kelangkaan;penchant,penchants,kegemaran;quandary,quandaries,dilema;zeitgeist,-,semangat zaman`,
+a:`ephemeral,fana;equivocal,bermakna ganda;fastidious,sangat pemilih;gregarious,suka bergaul;intransigent,keras kepala;obsequious,menjilat;perfunctory,asal-asalan;recalcitrant,membangkang;sanguine,optimistis;taciturn,pendiam`}
+};
+
+const cats={"Kata kerja (verb)":[verbs,["V1","V2","V3","V-ing"]],"Kata benda (noun)":[nouns,["Tunggal","Jamak"]],"Kata sifat (adjective)":[adjs,["Dasar","Komparatif","Superlatif"]],"Keterangan, ganti, depan, dll.":[others,["Kata"]]};
+const types={v:["Kata kerja (verb)",["V1","V2","V3","V-ing"]],n:["Kata benda (noun)",["Tunggal","Jamak"]],a:["Kata sifat (adjective)",["Dasar"]]};
+const parseList=(data,labels,level,cat)=>data.split(";").map(x=>{const p=x.split(",");const id=p.pop();return{en:p[0],id,forms:p,labels,level,cat}});
+// daftar awal dihitung sebagai A1
+const words=Object.entries(cats).flatMap(([cat,[data,labels]])=>parseList(data,labels,"A1",cat));
+for(const [level,groups] of Object.entries(extra))for(const [t,data] of Object.entries(groups))words.push(...parseList(data,types[t][1],level,types[t][0]));
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+const known=new Set();
+let all=[],deck=[],open=false;
+$("cat").add(new Option("Semua jenis",""));
+for(const name in cats)$("cat").add(new Option(name,name));
+
+function show(){
+  const c=deck[0],card=$("card"),total=all.length;
+  $("info").textContent=`Sudah hafal ${total-deck.length} dari ${total}`;
+  card.replaceChildren();
+  const add=(tag,text,id,parent=card)=>{const e=document.createElement(tag);e.textContent=text;if(id)e.id=id;parent.append(e);return e};
+  if(!c){add("span","Semua sudah hafal. Tekan Ulang untuk mengulang.");return}
+  const idFirst=$("dir").value==="id";
+  add("small",`Level ${c.level}`);
+  add("span",open?(idFirst?c.en:c.id):(idFirst?c.id:c.en),"word");
+  if(open){
+    add("span",idFirst?c.id:c.en);
+    const box=add("span","","forms");
+    c.forms.forEach((f,i)=>{add("span",c.labels[i],"",box);add("b",f==="-"?"tak terhitung":f,"",box)});
+  }else add("small","Ketuk untuk membalik");
+}
+function start(){
+  const lv=$("lvl").value,cat=$("cat").value;
+  all=words.filter(c=>(!lv||c.level===lv)&&(!cat||c.cat===cat));
+  deck=mix(all.filter(c=>!known.has(c.en)));open=false;show();
+}
+function speak(){
+  const c=deck[0];if(!c)return;
+  if(!("speechSynthesis"in window)){$("info").textContent="Browser ini tidak mendukung suara.";return}
+  speechSynthesis.cancel();
+  // setelah kartu dibalik, semua bentuk kata dibacakan
+  const u=new SpeechSynthesisUtterance(open?c.forms.filter(f=>f!=="-").join(". "):c.en);
+  u.lang="en-US";u.rate=.8;
+  speechSynthesis.speak(u);
+}
+function move(memorized){
+  if(!deck.length)return;
+  const c=deck.shift();
+  if(memorized)known.add(c.en);else deck.push(c);
+  open=false;show();
+}
+$("card").onclick=()=>{open=!open;show()};
+$("say").onclick=speak;
+$("known").onclick=()=>move(true);
+$("again").onclick=()=>move(false);
+$("shuf").onclick=()=>{mix(deck);open=false;show()};
+$("reset").onclick=()=>{all.forEach(c=>known.delete(c.en));start()};
+$("lvl").onchange=start;
+$("cat").onchange=start;
+$("dir").onchange=()=>{open=false;show()};
+start();
+</script></body></html>
